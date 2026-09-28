@@ -1,0 +1,51 @@
+import mongoose from 'mongoose'
+
+// vouchers: id, code, name, description, discountValue, status, startDate, endDate, createdAt, updatedAt
+
+const voucherSchema = new mongoose.Schema({
+    code: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    name: {
+        type: String,
+        required: true,
+        unique: true,
+        trim: true
+    },
+    description: {
+        type: String,
+        required: true,
+    },
+    discountValue: {
+        type: Number,
+        required: true,
+        min: 0
+    },
+    startDate: {
+        type: Date,
+        required: true
+    },
+    endDate: {
+        type: Date,
+        required: true
+    },
+    totalQuantity: {
+        type: Number,
+        required: true,
+        min: 1
+    },
+    status: {
+        type: String,
+        enum: ['active', 'inactive'],
+        default: 'active'
+    }
+},
+{
+    timestamps: true
+})
+
+const Voucher = mongoose.model('Voucher', voucherSchema)
+
+export default Voucher
