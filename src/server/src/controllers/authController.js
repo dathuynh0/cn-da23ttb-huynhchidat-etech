@@ -162,9 +162,39 @@ const refresh = async (req, res) => {
     }
 }
 
+const changePassword = async (req, res) => {
+    try {
+        const { password, newPassword } = req.body
+
+        if (!password || !newPassword) {
+            return res.status(400).json({ message: 'Mật khẩu và mật khẩu mới không được thiếu' })
+        }
+
+        const user = await User.findById(req.user._id)
+
+        // kiểm tra mật khẩu
+        const correctPassword = await bcrypt.compare(password, user.password)
+
+        if (!correctPassword) {
+            return res.status(401).json({ message: 'Mật khẩu hiện tại không đúng' })
+        }
+
+        const hashPassword = await bcrypt.hash(newPassword, 10)
+
+        user.password = hashPassword
+        await user.save()
+
+        return res.status(200).json({ message: 'Đổi mật khẩu thành công' })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm changePassword: ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 export {
     register,
     login,
     logout,
-    refresh
+    refresh,
+    changePassword
 }

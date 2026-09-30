@@ -2,6 +2,7 @@ import 'dotenv/config'
 import express from 'express'
 import connectionDB from './config/db.js'
 import authRoute from './routes/authRoute.js'
+import userRoute from './routes/userRoute.js'
 import cookieParser from 'cookie-parser'
 
 const app = express()
@@ -12,6 +13,7 @@ app.use(cookieParser())
 
 // api
 app.use('/api/auth', authRoute)
+app.use('/api/users', userRoute)
 
 
 connectionDB().then(() => {
