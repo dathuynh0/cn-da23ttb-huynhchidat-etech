@@ -1,5 +1,20 @@
 import mongoose from "mongoose"
 
+const addressSchema = new mongoose.Schema({
+    province: {
+        type: String
+    },
+    ward: {
+        type: String
+    },
+    detail: {
+        type: String
+    }
+},
+{
+    _id: false
+})
+
 const userSchema = new mongoose.Schema({
     username: {
         type: String,
@@ -32,19 +47,9 @@ const userSchema = new mongoose.Schema({
         type: String,
         trim: true
     },
-    address: [
-        {
-            province: {
-                type: String
-            },
-            ward: {
-                type: String
-            },
-            detail: {
-                type: String
-            }
-        }
-    ],
+    address: {
+        type: addressSchema
+    },
     status: {
         type: String,
         enum: ['active', 'inactive'],
