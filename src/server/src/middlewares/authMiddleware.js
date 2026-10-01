@@ -31,7 +31,22 @@ const authorization = async (req, res, next) => {
     }
 }
 
+const isAdmin = (req, res, next) => {
+    try {
+        const user = req.user
+
+        if (!user || user.role !== 'admin') {
+            return res.status(403).json({ message: 'Bạn không có quyền truy cập' })
+        }
+
+        next()
+    } catch (error) {
+        console.error('Lỗi khi gọi middleware isAdmin ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
 
 export {
-    authorization
+    authorization,
+    isAdmin
 }

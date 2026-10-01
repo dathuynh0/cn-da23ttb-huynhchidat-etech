@@ -3,7 +3,10 @@ import express from 'express'
 import connectionDB from './config/db.js'
 import authRoute from './routes/authRoute.js'
 import userRoute from './routes/userRoute.js'
+import categoryRoute from './routes/categoryRoute.js'
+import adminRoute from './routes/adminRoute.js'
 import cookieParser from 'cookie-parser'
+import { v2 as cloudinary } from 'cloudinary'
 
 const app = express()
 const PORT = process.env.PORT || 8080
@@ -11,10 +14,21 @@ const PORT = process.env.PORT || 8080
 app.use(express.json())
 app.use(cookieParser())
 
-// api
+// config cloudinary
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+})
+
+// api routes
 app.use('/api/auth', authRoute)
 app.use('/api/users', userRoute)
+app.use('/api/categories', categoryRoute)
 
+
+// admin routes
+app.use('/api/admin', adminRoute)
 
 connectionDB().then(() => {
     app.listen(PORT, () => {

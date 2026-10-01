@@ -1,0 +1,160 @@
+import Category from '../models/Category.js'
+import {
+    uploadImageFromBuffer
+} from '../middlewares/uploadMiddleware.js'
+import toSlug from '../utils/toSlug.js'
+
+const getAllCategories = async (req, res) => {
+    try {
+        const categories = await Category.find({ status: 'active' })
+            .sort({ name: 1 })
+            .lean()
+        
+        const map = {}
+        categories.forEach(category => {
+            map[category._id.toString()] = { ...category, children: [] }
+        })
+
+        const tree = []
+        categories.forEach(category => {
+            const node = map[category._id.toString()]
+            if (category.parentId) {
+                const parent = map[category.parentId.toString()];
+                if (parent) parent.children.push(node)
+                else tree.push(node)
+            }
+            else {
+                tree.push(node)
+            }
+        })
+
+        return res.status(200).json({ tree })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getAllCategories: ', error)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const createCategory = async (req, res) => {
+    try {
+        const { name, description, parentId } = req.body
+        const file = req.file
+
+        if (!name || !description || !file) {
+            return res.status(400).json({ message: 'Tên, mô tả và hình ảnh là bắt buộc' })
+        }
+
+        const existingCategory = await Category.findOne({ name })
+        if (existingCategory) {
+            return res.status(400).json({ message: 'Danh mục sản phẩm đã tồn tại' })
+        }
+
+        let parent = null
+        if (parentId !== null && parentId !== undefined && parentId !== '') {
+            parent = await Category.findById(parentId)
+            if (!parent) {
+                return res.status(400).json({ message: 'Danh mục cha không tồn tại' })
+            }
+        }
+
+        const result = await uploadImageFromBuffer(file.buffer)
+        const slug = toSlug(name)
+
+        const category = await Category.create({
+            parentId: parent ? parent._id : null,
+            name,
+            description,
+            imageUrl: result.secure_url,
+            slug
+        })
+
+        return res.status(201).json({ message: 'Danh mục sản phẩm được tạo thành công', category })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm createCategory: ', error)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const updateCategory = async (req, res) => {
+    try {
+        const { categoryId } = req.params
+        const { name, description } = req.body
+        const file = req.file
+
+        const category = await Category.findById(categoryId)
+
+        if (!category) {
+            return res.status(404).json({ message: 'Danh mục sản phẩm không tồn tại' })
+        }
+
+        if (file) {
+            const result = await uploadImageFromBuffer(file.buffer)
+            category.imageUrl = result.secure_url
+        }
+        category.name = name || category.name
+        category.description = description || category.description
+        await category.save()
+
+        return res.status(200).json({ message: 'Cập nhật danh mục sản phẩm thành công', category })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm updateCategory: ', error)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const updateStatusCategory = async (req, res) => {
+    try {
+        const { categoryId } = req.params
+
+        const category = await Category.findById(categoryId)
+
+        if (!category) {
+            return res.status(404).json({ message: 'Danh mục sản phẩm không tồn tại' })
+        }
+
+        const status = category.status === 'active' ? 'hidden' : 'active'
+
+        if (status === 'hidden') {
+            await Category.updateMany({ parentId: category._id }, { status: 'hidden' })
+        }
+
+        category.status = status
+        await category.save()
+
+        return res.status(200).json({ message: 'Cập nhật trạng thái danh mục sản phẩm thành công', category })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm updateStatusCategory: ', error)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const deleteCategory = async (req, res) => {
+    try {
+        const { categoryId } = req.params
+
+        const category = await Category.findById(categoryId)
+        if (!category) {
+            return res.status(404).json({ message: 'Danh mục sản phẩm không tồn tại' })
+        }
+
+        const children = await Category.find({ parentId: category._id })
+        if (children) {
+            return res.status(400).json({ message: 'Không thể xóa danh mục sản phẩm có danh mục con' })
+        }
+
+        await category.remove()
+        return res.status(200).json({ message: 'Xóa danh mục sản phẩm thành công', category })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm deleteCategory: ', error)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+export {
+    getAllCategories,
+    // admin
+    createCategory,
+    updateCategory,
+    updateStatusCategory,
+    deleteCategory
+}

@@ -18,7 +18,8 @@ const categoriesSchema = new mongoose.Schema({
         default: ''
     },
     imageUrl: {
-        type: String
+        type: String,
+        default: ''
     },
     slug: {
         type: String,
@@ -34,6 +35,12 @@ const categoriesSchema = new mongoose.Schema({
 {
     timestamps: true
 })
+
+// categoriesSchema.virtual('children', {
+//   ref: 'Category',
+//   localField: '_id',
+//   foreignField: 'parentId',
+// });
 
 const Category = mongoose.model('Category', categoriesSchema)
 
