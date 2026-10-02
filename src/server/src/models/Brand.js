@@ -1,5 +1,17 @@
 import mongoose from "mongoose"
 
+const logoSchema = new mongoose.Schema({
+    url: {
+        type: String
+    },
+    publicId: {
+        type: String
+    }
+}, 
+{ 
+    _id: false
+})
+
 const brandSchema = new mongoose.Schema({
     name: {
         type: String,
@@ -9,8 +21,9 @@ const brandSchema = new mongoose.Schema({
     description: {
         type: String
     },
-    logoUrl: {
-        type: String
+    logo: {
+        type: logoSchema,
+        default: null
     },
     slug: {
         type: String,

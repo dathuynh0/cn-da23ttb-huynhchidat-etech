@@ -1,6 +1,17 @@
 import mongoose from "mongoose"
 
 // posts: id, title, slug, content, image, authorId, tags[], viewCount, status, createdAt, updatedAt 
+const imageSchema = new mongoose.Schema({
+    url: {
+        type: String
+    },
+    publicId: {
+        type: String
+    }
+},
+{
+    _id: false
+})
 
 const postSchema = new mongoose.Schema({
     authorId: {
@@ -20,7 +31,7 @@ const postSchema = new mongoose.Schema({
         required: true
     },
     image: {
-        type: String,
+        type: imageSchema,
         required: true
     },
     viewCount: {

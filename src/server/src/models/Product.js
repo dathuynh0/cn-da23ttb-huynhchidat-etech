@@ -4,6 +4,18 @@ import mongoose from 'mongoose'
 // categoryId, brandId, supplierId, countView, soldCount, ratingAvg, ratingCount, hot, status, 
 // createdAt, updatedAt
 
+const imageSchema = new mongoose.Schema({
+    url: {
+        type: String
+    },
+    publicId: {
+        type: String
+    }
+},
+{
+    _id: false
+})
+
 // Thong so ky thuat
 const specificationSchema = new mongoose.Schema({
     group: {
@@ -33,7 +45,6 @@ const specificationSchema = new mongoose.Schema({
 const variantSchema = new mongoose.Schema({
     sku: {
         type: String,
-        unique: true,
         required: true,
         trim: true
     },
@@ -43,11 +54,9 @@ const variantSchema = new mongoose.Schema({
     },
     storage: {
         type: String,
-        trim: true
     },
     ram: {
         type: String,
-        required: true
     },
     price: {
         type: Number,
@@ -67,6 +76,10 @@ const variantSchema = new mongoose.Schema({
     isActive: {
         type: Boolean,
         default: true
+    },
+    main: {
+        type: Boolean,
+        default: false
     }
 })
 
@@ -108,12 +121,11 @@ const productSchema = new mongoose.Schema({
         trim: true
     },
     image: {
-        type: String,
-        required: true,
-        trim: true
+        type: imageSchema,
+        required: true
     },
     images: {
-        type: [String],
+        type: [imageSchema],
         default: []
     },
     specifications: {
@@ -163,9 +175,13 @@ productSchema.index({
     categoryId: 1, createdAt: -1
 })
 
+productSchema.index({ createdAt: -1 })
+
 productSchema.index({
     name: 'text' // Hỗ trợ full-text search
 })
+
+productSchema.index({ 'variants.sku': 1 }, { unique: true });
 
 const Product = mongoose.model('Product', productSchema)
 

@@ -33,12 +33,11 @@ const supplierSchema = new mongoose.Schema({
     },
     phone: {
         type: String,
-        trim: true,
-        minLength: 10,
-        maxLength: 10
+        trim: true
     },
     address: {
-        type: addressSchema
+        type: addressSchema,
+        default: null
     },
     status: {
         type: String,

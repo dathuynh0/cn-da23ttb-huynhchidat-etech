@@ -4,7 +4,7 @@ import { v2 as cloudinary } from 'cloudinary'
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
-        fileSize: 1024 * 1024 * 5, // 5MB
+        fileSize: 1024 * 1024 * 2, // 2MB
     }
 })
 
@@ -26,7 +26,17 @@ const uploadImageFromBuffer = (buffer, options) => {
     })
 }
 
+const deleteImageFromCloudinary = async (publicId) => {
+    try {
+        await cloudinary.uploader.destroy(publicId)
+    } catch (error) {
+        console.error('Lỗi khi xóa ảnh từ Cloudinary: ', error)
+        throw new Error('Lỗi khi xóa ảnh từ Cloudinary')
+    }
+}
+
 export {
     upload,
-    uploadImageFromBuffer
+    uploadImageFromBuffer,
+    deleteImageFromCloudinary
 }

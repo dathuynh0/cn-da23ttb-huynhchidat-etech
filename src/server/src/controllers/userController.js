@@ -55,14 +55,15 @@ const uploadAvatar = async (req, res) => {
 
         const result = await uploadImageFromBuffer(file.buffer)
 
-        user.avatarUrl = result.secure_url
+        user.avatar.url = result.secure_url
+        user.avatar.publicId = result.public_id
         await user.save()
 
-        if (!user.avatarUrl) {
+        if (!user.avatar.url) {
             return res.status(500).json({ message: 'Không thể cập nhật avatar' })
         }
 
-        return res.status(200).json({ message: 'Cập nhật avatar thành công', avatarUrl: user.avatarUrl })
+        return res.status(200).json({ message: 'Cập nhật avatar thành công', avatarUrl: user.avatar.url })
     } catch (error) {
         console.error('Lỗi khi gọi hàm uploadAvatar: ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })

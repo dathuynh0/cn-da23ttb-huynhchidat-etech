@@ -1,6 +1,7 @@
 import Category from '../models/Category.js'
 import {
-    uploadImageFromBuffer
+    uploadImageFromBuffer,
+    deleteImageFromCloudinary
 } from '../middlewares/uploadMiddleware.js'
 import toSlug from '../utils/toSlug.js'
 
@@ -28,7 +29,7 @@ const getAllCategories = async (req, res) => {
             }
         })
 
-        return res.status(200).json({ tree })
+        return res.status(200).json({ categories: tree })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getAllCategories: ', error)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -64,7 +65,10 @@ const createCategory = async (req, res) => {
             parentId: parent ? parent._id : null,
             name,
             description,
-            imageUrl: result.secure_url,
+            image: {
+                url: result.secure_url,
+                publicId: result.public_id
+            },
             slug
         })
 
@@ -89,7 +93,11 @@ const updateCategory = async (req, res) => {
 
         if (file) {
             const result = await uploadImageFromBuffer(file.buffer)
-            category.imageUrl = result.secure_url
+            await deleteImageFromCloudinary(category.image.publicId)
+            category.image = {
+                url: result.secure_url,
+                publicId: result.public_id
+            }
         }
         category.name = name || category.name
         category.description = description || category.description
@@ -142,6 +150,7 @@ const deleteCategory = async (req, res) => {
             return res.status(400).json({ message: 'Không thể xóa danh mục sản phẩm có danh mục con' })
         }
 
+        await deleteImageFromCloudinary(category.image.publicId)
         await category.remove()
         return res.status(200).json({ message: 'Xóa danh mục sản phẩm thành công', category })
     } catch (error) {

@@ -15,6 +15,18 @@ const addressSchema = new mongoose.Schema({
     _id: false
 })
 
+const avatarSchema = new mongoose.Schema({
+    url: {
+        type: String
+    },
+    publicId: {
+        type: String
+    }
+},
+{
+    _id: false
+})
+
 const userSchema = new mongoose.Schema({
     username: {
         type: String,
@@ -43,9 +55,9 @@ const userSchema = new mongoose.Schema({
         minLength: 10,
         maxLength: 10
     },
-    avatarUrl: {
-        type: String,
-        trim: true
+    avatar: {
+        type: avatarSchema,
+        default: null
     },
     address: {
         type: addressSchema

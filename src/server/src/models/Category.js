@@ -1,5 +1,17 @@
 import mongoose from "mongoose"
 
+const imageSchema = new mongoose.Schema({
+    url: {
+        type: String
+    },
+    publicId: {
+        type: String
+    }
+},
+{
+    _id: false
+})
+
 const categoriesSchema = new mongoose.Schema({
     parentId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -17,9 +29,9 @@ const categoriesSchema = new mongoose.Schema({
         type: String,
         default: ''
     },
-    imageUrl: {
-        type: String,
-        default: ''
+    image: {
+        type: imageSchema,
+        default: null
     },
     slug: {
         type: String,
