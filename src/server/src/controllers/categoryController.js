@@ -151,7 +151,7 @@ const deleteCategory = async (req, res) => {
         }
 
         await deleteImageFromCloudinary(category.image.publicId)
-        await category.remove()
+        await category.deleteOne()
         return res.status(200).json({ message: 'Xóa danh mục sản phẩm thành công', category })
     } catch (error) {
         console.error('Lỗi khi gọi hàm deleteCategory: ', error)

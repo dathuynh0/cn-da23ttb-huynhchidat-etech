@@ -20,7 +20,11 @@ import {
     updateStatusBrand
 } from '../controllers/brandController.js'
 import { 
-    createProduct 
+    createProduct, 
+    deleteProduct,
+    updateMainImage,
+    updateProduct,
+    updateStatusProduct
 } from '../controllers/productController.js'
 import { 
     createSupplier 
@@ -46,5 +50,9 @@ router.post('/supplies', authorization, isAdmin, createSupplier)
 
 // product routes
 router.post('/products', authorization, isAdmin, upload.array('images'), createProduct)
+router.put('/products/:productId', authorization, isAdmin, upload.array('images'), updateProduct)
+router.patch('/products/:productId/status', authorization, isAdmin, updateStatusProduct)
+router.patch('/products/:productId/main-image', authorization, isAdmin, upload.single('image'), updateMainImage)
+router.delete('/products/:productId', authorization, isAdmin, deleteProduct)
 
 export default router

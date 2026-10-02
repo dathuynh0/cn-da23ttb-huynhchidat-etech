@@ -21,6 +21,10 @@ const authorization = async (req, res, next) => {
                 return res.status(404).json({ message: 'Không tìm thấy người dùng' })
             }
 
+            if (user.status !== 'active') {
+                return res.status(403).json({ message: 'Tài khoản của bạn đang bị khóa' })
+            }
+
             req.user = user
 
             next()

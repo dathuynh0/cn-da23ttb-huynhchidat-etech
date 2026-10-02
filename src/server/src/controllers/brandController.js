@@ -111,7 +111,7 @@ const deleteBrand = async (req, res) => {
         }
 
         await deleteImageFromCloudinary(brand.logo.publicId)
-        await brand.remove()
+        await brand.deleteOne()
 
         return res.status(200).json({ message: 'Xóa thành công thương hiệu' })
     } catch (error) {
