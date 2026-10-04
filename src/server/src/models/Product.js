@@ -46,7 +46,8 @@ const variantSchema = new mongoose.Schema({
     sku: {
         type: String,
         required: true,
-        trim: true
+        trim: true,
+        uppercase: true
     },
     color: {
         type: String,

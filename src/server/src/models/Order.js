@@ -74,10 +74,11 @@ const orderSchema = new mongoose.Schema({
         index: true
     },
     shippingAddress: {
-        type: [shippingAddressSchema]
+        type: shippingAddressSchema
     },
     items: {
-        type: [orderItemSchema]
+        type: [orderItemSchema],
+        required: true
     },
     subtotal: {
         type: Number,
@@ -87,9 +88,20 @@ const orderSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
-    discountAmount: {
-        type: String,
-        default: 0
+    voucher: {
+        voucherId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Voucher',
+            required: true
+        },
+        code: {
+            type: String,
+            required: true
+        },
+        discount: {
+            type: Number,
+            default: 0
+        }
     },
     totalAmount: {
         type: String,

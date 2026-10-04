@@ -1,0 +1,151 @@
+import Cart from '../models/Cart.js'
+import Product from '../models/Product.js'
+
+const getProductFromCart = async (req, res) => {
+    try {
+        const user = req.user
+
+        const carts = await Cart.find({ userId: user._id })
+            .populate('items.productId', 'name image slug')
+        
+        const sort = carts.sort((a, b) => b.createdAt - a.createdAt)
+
+        return res.status(200).json({ message: 'Lấy thông tin giỏ hàng thành công', carts: sort })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getProductFromCart ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const addToCart = async (req, res) => {
+    try {
+        const user = req.user
+        const { productId, sku, quantity, price } = req.body
+
+        if (!productId || !sku || !quantity || !price) {
+            return res.status(400).json({ message: 'Vui lòng gửi đầy đủ thông tin' })
+        }
+
+        if (price < 0) {
+            return res.status(400).json({ message: 'Giá phải lớn hơn 0' })
+        } 
+
+        const product = await Product.findById(productId)
+        if (!product) {
+            return res.status(404).json({ message: 'Không tìm thấy sản phẩm' })
+        }
+
+        const check = product.variants.find(pro => pro.sku === sku)
+        if (!check) {
+            return res.status(400).json({ message: 'Mã sản phẩm không đúng' })
+        }
+
+        let cart = await Cart.findOne({ userId: user._id })
+
+        if (cart) {
+            const hasAdd = cart.items.find(item => item.sku === sku)
+
+            if (hasAdd) {
+                return res.status(400).json({ message: 'Sản sản đã có trong giỏ hàng' })
+            }
+            cart.items.push({
+                productId,
+                sku,
+                quantity,
+                price
+            })
+            await cart.save()
+        }
+        else {
+            cart = await Cart.create({
+                userId: user._id,
+                items: [{
+                    productId,
+                    sku,
+                    quantity,
+                    price
+                }]
+            })
+        }
+
+        return res.status(201).json({ message: 'Thêm sản phẩm vào giỏ hàng thành công', cart })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm addToCart ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const updateQuantityCart = async(req, res) => {
+    try {
+        const { sku, quantity } = req.body
+        const user = req.user
+
+        if (!sku || !quantity || quantity < 1) {
+            return res.status(400).json({ message: 'Mã sản phẩm và số lượng không được bỏ trống hoặc nhỏ hơn 1' })
+        }
+
+        const product = await Product.findOne({
+            variants: { $elemMatch: { sku, isActive: true } }
+        })
+        if (!product) {
+            return res.status(400).json({ message: 'Sản phẩm không tồn tại hoặc ngừng bán' })
+        }
+
+        const updateCart = await Cart.findOneAndUpdate(
+            {
+                userId: user._id, 'items.sku': sku
+            },
+            {
+                $set: { 'items.$.quantity': quantity }
+            },
+            {
+                new: true
+            }
+        )
+        if (!updateCart) {
+            return res.status(404).json({ message: 'Sản phẩm không có trong giỏ hàng' })
+        }
+        
+        return res.status(200).json({ message: 'Cập nhật số lượng trong giỏ hàng thành công' })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm updateQuantityCart ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const deleteProductFromCart = async (req, res) => {
+    try {
+        const { sku } = req.body
+        const user = req.user
+
+        if (!sku) {
+            return res.status(400).json({ message: 'Mã sản phẩm không được trống' })
+        }
+
+        let cart = await Cart.findOne({ userId: user._id })
+        if (!cart) {
+            return res.status(404).json({ message: 'Bạn chưa có giỏ hàng' })
+        }
+
+        const isProductInCart = cart.items.find(item => item.sku === sku)
+        if (!isProductInCart) {
+            return res.status(404).json({ message: 'Sản phẩm không tồn tại trong giỏ hàng' })
+        }
+
+        const filter = cart.items.filter(item => item.sku !== sku)
+        cart.items = filter
+        await cart.save()
+
+        return res.status(200).json({ message: 'Xóa sản phẩm khỏi giỏ hàng thành công', cart })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm deleteProductFromCart ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+export {
+    addToCart,
+    getProductFromCart,
+    updateQuantityCart,
+    deleteProductFromCart
+}

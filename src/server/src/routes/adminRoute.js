@@ -29,6 +29,9 @@ import {
 import { 
     createSupplier 
 } from '../controllers/supplierController.js'
+import { 
+    createVoucher 
+} from '../controllers/voucherController.js'
 
 const router = express.Router()
 
@@ -54,5 +57,8 @@ router.put('/products/:productId', authorization, isAdmin, upload.array('images'
 router.patch('/products/:productId/status', authorization, isAdmin, updateStatusProduct)
 router.patch('/products/:productId/main-image', authorization, isAdmin, upload.single('image'), updateMainImage)
 router.delete('/products/:productId', authorization, isAdmin, deleteProduct)
+
+// voucher routes
+router.post('/vouchers/', authorization, isAdmin, createVoucher)
 
 export default router

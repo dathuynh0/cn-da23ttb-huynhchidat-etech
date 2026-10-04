@@ -14,6 +14,7 @@ const cartItemSchema = new mongoose.Schema({
     },
     quantity: {
         type: Number,
+        required: true,
         min: 1,
         default: 1
     },
@@ -21,13 +22,18 @@ const cartItemSchema = new mongoose.Schema({
         type: Number,
         required: true
     }
+},
+{
+    _id: false,
+    timestamps: true
 })
 
 const cartSchema = new mongoose.Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
-        required: true
+        required: true,
+        unique: true
     },
     items: {
         type: [cartItemSchema],
