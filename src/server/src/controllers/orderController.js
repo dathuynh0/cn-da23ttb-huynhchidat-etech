@@ -1,15 +1,141 @@
+import Cart from '../models/Cart.js'
+import Product from '../models/Product.js'
+import Order from '../models/Order.js'
+import Voucher from '../models/Voucher.js'
+import UserVoucher from '../models/UserVoucher.js'
 import crypto from 'crypto'
 
 const createOrder = async (req, res) => {
     try {
         const user = req.user
-        const { address, productItems, subtotal, voucher, paymentMethod } = req.body
+        const { address, items, voucherId, paymentMethod, shippingFee = 0 } = req.body
 
-        if (!address || !productItems || !subtotal || paymentMethod) {
+        /* items = [
+            {
+                productId: '6abf6d25c6c915e3bf322dce',
+                quantity: 2
+            }
+        ]
+        */
+        if (!address || !items || !paymentMethod) {
             return res.status(400).json({ message: 'Vui lòng cung cấp đầy đủ thông tin' })
         }
 
+        const cart = await Cart.findOne({ userId: user._id })
+
+        if (!cart || cart.items.length === 0) {
+            return res.status(400).json({ message: 'Giỏ hàng trống' })
+        }
+
+        for (const i of items) {
+            if (i.quantity < 1) {
+                return res.status(400).json({ message: 'Số lượng không hợp lệ' })
+            }
+            // sản phẩm phải đang nằm trong giỏ của chính user
+            const inCart = cart.items.some(c => c.productId.toString() === i.productId.toString() && c.sku === i.sku)
+
+            if (!inCart) {
+                return res.status(400).json({ message: `Sản phẩm ${i.sku} không có trong giỏ hàng` })
+            }
+        }
+
+        const products = await Product.find({ _id: { $in: items.map(i => i.productId) } })
+
+        const productItems = []
+
+        for (const i of items) {
+            const product = products.find(pro => pro._id.toString() === i.productId.toString()) // 1 sản phẩm
+            
+            if (!product || product.status !== 'active') {
+                return res.status(400).json({ message: 'Sản phẩm không còn bán' })
+            }
+
+            const variant = product.variants.find(v => v.sku === i.sku.toUpperCase() && v.isActive)
+            
+            if (!variant) {
+                return res.status(400).json({ message: `Phiên bản ${i.sku} không còn bán` })
+            }
+
+            if (variant.quantity < i.quantity) {
+                return res.status(400).json({ message: `Sản phẩm ${product.name} không đủ số lượng để bán` })
+            }
+
+            productItems.push({
+                productId: product._id,
+                sku: variant.sku,
+                name: product.name,
+                image: product.image.url,
+                price: variant.salePrice > 0 ? variant.salePrice : variant.price,
+                quantity: i.quantity
+            })
+        }
+
         const orderCode = crypto.randomBytes(4).toString('hex').toUpperCase()
+        const totalPrice = productItems.reduce((sum, i) => sum + i.price * i.quantity, 0)
+        let discount = 0
+        let voucher = null
+
+        if (voucherId) {
+            voucher = await Voucher.findById(voucherId)
+
+            if (!voucher) {
+                return res.status(404).json({ message: 'Không thấy voucher' })
+            }
+
+            const userVoucher = await UserVoucher.findOne({ userId: user._id, voucherId })
+            if (!userVoucher) {
+                return res.status(400).json({ message: 'Bạn chưa thua thập voucher' })
+            }
+
+            if (new Date(voucher.endDate) < Date.now() || voucher.minOrderValue > totalPrice) {
+                return res.status(400).json({ message: 'Voucher hết hạn hoặc không đủ điều kiện áp mã' })
+            }
+
+            if (voucher.disCountType === 'percentage') {
+                discount = (totalPrice * voucher.discountValue) / 100
+            } else {
+                discount = voucher.discountValue
+            }
+        }
+        const finalPrice = totalPrice + shippingFee - discount
+
+        // trừ tồn kho
+        for (const p of productItems) {
+            const product = await Product.findById(p.productId)
+            const variant = product?.variants.find(v => v.sku === p.sku)
+
+            variant.quantity -= p.quantity
+
+            // cập nhật trạng thái nếu hết hàng
+            if (variant.quantity === 0) {
+                product.status = 'outOfStock'
+            }
+
+            await product.save()
+        }
+
+        if (paymentMethod === 'cod') {
+            const order = await Order.create({
+                userId: user._id,
+                orderCode,
+                shippingAddress: address,
+                items: productItems,
+                totalPrice,
+                shippingFee,
+                voucher: voucher ? {
+                    voucherId,
+                    code: voucher.code,
+                    discount: discount
+                } : null,
+                finalPrice,
+                paymentMethod,
+                paymentStatus: 'pending'
+            })
+
+            return res.status(201).json({ message: 'Tạo đơn hàng thành công', order })
+        }
+
+        
     } catch (error) {
         console.error('Lỗi khi gọi hàm createOrder ', error)
         return res.status(500).json({ message: 'Lỗi server' })   

@@ -30,7 +30,8 @@ import {
     createSupplier 
 } from '../controllers/supplierController.js'
 import { 
-    createVoucher 
+    createVoucher, 
+    deleteVoucher
 } from '../controllers/voucherController.js'
 
 const router = express.Router()
@@ -60,5 +61,6 @@ router.delete('/products/:productId', authorization, isAdmin, deleteProduct)
 
 // voucher routes
 router.post('/vouchers/', authorization, isAdmin, createVoucher)
+router.delete('/vouchers/:voucherId', authorization, isAdmin, deleteVoucher)
 
 export default router

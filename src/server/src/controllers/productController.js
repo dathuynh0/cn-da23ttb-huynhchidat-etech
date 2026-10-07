@@ -128,14 +128,6 @@ const createProduct = async (req, res) => {
         variants = JSON.parse(variants)
         specifications = JSON.parse(specifications)
 
-        const mainImg = files?.[0]
-        const mainResult = await uploadImageFromBuffer(mainImg.buffer)
-        const image = {
-            url: mainResult.secure_url,
-            publicId: mainResult.public_id
-        }
-        uploadedIds.push(mainResult.public_id)
-
         // hình ảnh con
         const images = []
         for (const file of files) {
@@ -146,6 +138,9 @@ const createProduct = async (req, res) => {
             })
             uploadedIds.push(result.public_id)
         }
+
+        const image = images[0]
+
 
         const slug = toSlug(name)
         const product = await Product.create({

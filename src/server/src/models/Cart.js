@@ -39,7 +39,6 @@ const cartSchema = new mongoose.Schema({
         type: [cartItemSchema],
         default: []
     }
-    
 })
 
 const Cart = mongoose.model('Cart', cartSchema)

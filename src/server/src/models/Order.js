@@ -80,7 +80,7 @@ const orderSchema = new mongoose.Schema({
         type: [orderItemSchema],
         required: true
     },
-    subtotal: {
+    totalPrice: {
         type: Number,
         required: true,
     },
@@ -91,8 +91,7 @@ const orderSchema = new mongoose.Schema({
     voucher: {
         voucherId: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'Voucher',
-            required: true
+            ref: 'Voucher'
         },
         code: {
             type: String,
@@ -103,14 +102,14 @@ const orderSchema = new mongoose.Schema({
             default: 0
         }
     },
-    totalAmount: {
-        type: String,
+    finalPrice: {
+        type: Number,
         required: true,
         min: 0
     },
     paymentMethod: {
         type: String,
-        enum: ['COD', 'VNPay', 'Momo'],
+        enum: ['cod', 'vnpay'],
         required: true
     },
     paymentStatus: {

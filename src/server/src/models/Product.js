@@ -66,7 +66,7 @@ const variantSchema = new mongoose.Schema({
     },
     salePrice: {
         type: Number,
-        min: 0
+        default: 0
     },
     quantity: {
         type: Number,

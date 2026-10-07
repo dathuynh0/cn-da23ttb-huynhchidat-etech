@@ -1,4 +1,6 @@
 import User from "../models/User.js"
+import Voucher from '../models/Voucher.js'
+import UserVoucher from "../models/UserVoucher.js"
 import bcrypt from 'bcrypt'
 import {
     uploadImageFromBuffer
@@ -70,7 +72,46 @@ const uploadAvatar = async (req, res) => {
     }
 }
 
+const addVoucher = async (req, res) => {
+    try {
+        const { voucherId } = req.body
+        const user = req.user
+
+        const voucher = await Voucher.findById(voucherId)
+        if (!voucher) {
+            return res.status(404).json({ message: 'Không tìm thấy voucher bạn cần thêm' })
+        }
+
+        const existingVoucher = await UserVoucher.findOne({ userId: user._id, voucherId })
+        if (existingVoucher) {
+            return res.status(400).json({ message: 'Bạn đã thêm voucher này rồi' })
+        }
+
+        if (new Date(voucher.endDate) < Date.now()) {
+            return res.status(400).json({ message: 'Voucher đã hết hạn' })
+        }
+
+        if (voucher.remainingQuantity === 0) {
+            return res.status(400).json({ message: 'Voucher hết số lượng' })
+        }
+
+        const userVoucher = await UserVoucher.create({
+            userId: user._id,
+            voucherId,
+        })
+
+        voucher.totalQuantity -= 1
+        await voucher.save()
+
+        return res.status(200).json({ message: 'Bạn đã thêm voucher thành công', userVoucher })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm addVoucher: ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 export {
+    addVoucher,
     fetchMe,
     changePassword,
     uploadAvatar

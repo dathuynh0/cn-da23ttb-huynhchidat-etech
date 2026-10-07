@@ -48,6 +48,10 @@ const voucherSchema = new mongoose.Schema({
         required: true,
         min: 1
     },
+    remainingQuantity: {
+        type: Number,
+        required: true
+    },
     status: {
         type: String,
         enum: ['active', 'inactive'],

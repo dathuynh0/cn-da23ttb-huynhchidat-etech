@@ -30,7 +30,8 @@ const createVoucher = async (req, res) => {
             minOrderValue,
             startDate,
             endDate,
-            totalQuantity
+            totalQuantity,
+            remainingQuantity: totalQuantity
         })
 
         return res.status(201).json({ message: 'Tạo voucher thành công', voucher })
@@ -40,6 +41,26 @@ const createVoucher = async (req, res) => {
     }
 }
 
+const deleteVoucher = async (req, res) => {
+    try {
+        const { voucherId } = req.params
+
+        const voucher = await Voucher.findById(voucherId)
+
+        if (!voucher) {
+            return res.status(404).json({ message: 'Không tìm thấy voucher cần xóa' })
+        }
+
+        await voucher.deleteOne()
+
+        return res.status(200).json({ message: 'Xóa voucher thành công' })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm deleteVoucher ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 export {
-    createVoucher
+    createVoucher,
+    deleteVoucher
 }

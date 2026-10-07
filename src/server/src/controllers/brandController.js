@@ -70,6 +70,9 @@ const updateBrand = async (req, res) => {
             }
         }
 
+        if (name !== brand.name) {
+            brand.slug = toSlug(name)
+        }
         brand.name = name || brand.name
         brand.description = description || brand.description
         await brand.save()
