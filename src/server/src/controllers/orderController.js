@@ -4,6 +4,22 @@ import Order from '../models/Order.js'
 import Voucher from '../models/Voucher.js'
 import UserVoucher from '../models/UserVoucher.js'
 import crypto from 'crypto'
+import {
+    createPaymentUrl
+} from './paymentController.js'
+
+const getOrderByUser = async (req, res) => {
+    try {
+        const user = req.user
+
+        const orders = await Order.find({ userId: user._id })
+
+        return res.status(200).json({ message: 'Lấy dữ liệu đơn hàng thành công', orders })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getOrderByUser ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
 
 const createOrder = async (req, res) => {
     try {
@@ -13,6 +29,7 @@ const createOrder = async (req, res) => {
         /* items = [
             {
                 productId: '6abf6d25c6c915e3bf322dce',
+		sku: "IPHONE_13",
                 quantity: 2
             }
         ]
@@ -21,7 +38,7 @@ const createOrder = async (req, res) => {
             return res.status(400).json({ message: 'Vui lòng cung cấp đầy đủ thông tin' })
         }
 
-        const cart = await Cart.findOne({ userId: user._id })
+        let cart = await Cart.findOne({ userId: user._id })
 
         if (!cart || cart.items.length === 0) {
             return res.status(400).json({ message: 'Giỏ hàng trống' })
@@ -115,6 +132,11 @@ const createOrder = async (req, res) => {
         }
 
         if (paymentMethod === 'cod') {
+            // xóa giỏ hàng
+            cart.items.pull({ sku: productItems.sku });
+        
+            await cart.save()
+
             const order = await Order.create({
                 userId: user._id,
                 orderCode,
@@ -133,9 +155,31 @@ const createOrder = async (req, res) => {
             })
 
             return res.status(201).json({ message: 'Tạo đơn hàng thành công', order })
-        }
+        } else if (paymentMethod === 'vnpay') {
+            const order = await Order.create({
+                userId: user._id,
+                orderCode,
+                shippingAddress: address,
+                items: productItems,
+                totalPrice,
+                shippingFee,
+                voucher: voucher ? {
+                    voucherId,
+                    code: voucher.code,
+                    discount: discount
+                } : null,
+                finalPrice,
+                paymentMethod,
+                paymentStatus: 'pending'
+            })
 
-        
+            const paymentUrl = createPaymentUrl({
+                orderCode: order.orderCode,
+                amount: order.finalPrice
+            })
+
+            return res.status(201).json({ message: 'Chuyển sang cổng thanh toán ', paymentUrl })
+        }
     } catch (error) {
         console.error('Lỗi khi gọi hàm createOrder ', error)
         return res.status(500).json({ message: 'Lỗi server' })   
@@ -143,5 +187,6 @@ const createOrder = async (req, res) => {
 }
 
 export {
-    createOrder
+    createOrder,
+    getOrderByUser
 }

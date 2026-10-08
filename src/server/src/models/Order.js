@@ -54,7 +54,7 @@ const orderItemSchema = new mongoose.Schema({
         min: 0
     },
     quantity: {
-        type: String,
+        type: Number,
         required: true,
         min: 1
     }
@@ -95,11 +95,9 @@ const orderSchema = new mongoose.Schema({
         },
         code: {
             type: String,
-            required: true
         },
         discount: {
-            type: Number,
-            default: 0
+            type: Number
         }
     },
     finalPrice: {

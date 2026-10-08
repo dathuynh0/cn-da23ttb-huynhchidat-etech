@@ -9,6 +9,7 @@ import productRoute from './routes/productRoute.js'
 import cartRoute from './routes/cartRoute.js'
 import orderRoute from './routes/orderRoute.js'
 import voucherRoute from './routes/voucherRoute.js'
+import paymentRoute from './routes/paymentRoute.js'
 import adminRoute from './routes/adminRoute.js'
 import cookieParser from 'cookie-parser'
 import { v2 as cloudinary } from 'cloudinary'
@@ -35,6 +36,7 @@ app.use('/api/products', productRoute)
 app.use('/api/carts', cartRoute)
 app.use('/api/orders', orderRoute)
 app.use('/api/vouchers', voucherRoute)
+app.use('/api/payment', paymentRoute)
 
 
 // admin routes
