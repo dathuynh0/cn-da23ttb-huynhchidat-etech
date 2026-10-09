@@ -33,6 +33,14 @@ import {
     createVoucher, 
     deleteVoucher
 } from '../controllers/voucherController.js'
+import { 
+    createPost, 
+    deletePost, 
+    togglePost
+} from '../controllers/postController.js'
+import { 
+    toggleReview 
+} from '../controllers/productReviewController.js'
 
 const router = express.Router()
 
@@ -59,8 +67,18 @@ router.patch('/products/:productId/status', authorization, isAdmin, updateStatus
 router.patch('/products/:productId/main-image', authorization, isAdmin, upload.single('image'), updateMainImage)
 router.delete('/products/:productId', authorization, isAdmin, deleteProduct)
 
+// productReview route
+router.patch('/reviews/:reviewId/toggle', authorization, isAdmin, toggleReview)
+
 // voucher routes
 router.post('/vouchers/', authorization, isAdmin, createVoucher)
 router.delete('/vouchers/:voucherId', authorization, isAdmin, deleteVoucher)
+
+// post route
+router.post('/posts/', authorization, isAdmin, upload.single('thumbnail'), createPost)
+router.patch('/posts/:postId/toggle', authorization, isAdmin, togglePost)
+router.delete('/posts/:postId', authorization, isAdmin, deletePost)
+
+
 
 export default router

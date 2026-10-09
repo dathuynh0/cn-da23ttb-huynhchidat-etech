@@ -29,7 +29,7 @@ const createOrder = async (req, res) => {
         /* items = [
             {
                 productId: '6abf6d25c6c915e3bf322dce',
-		sku: "IPHONE_13",
+		        sku: "IPHONE_13",
                 quantity: 2
             }
         ]

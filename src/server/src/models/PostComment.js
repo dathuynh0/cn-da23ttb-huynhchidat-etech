@@ -20,20 +20,6 @@ const postCommentSchema = new mongoose.Schema({
         maxLength: 500,
         trim: true
     },
-    likeBy: [
-        {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'User',
-            required: true
-        }
-    ],
-    dislikeBy: [
-        {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'User',
-            required: true
-        }
-    ],
     status: {
         type: String,
         enum: ['active', 'hidden'],

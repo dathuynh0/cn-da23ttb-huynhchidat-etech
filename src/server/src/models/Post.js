@@ -30,7 +30,7 @@ const postSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    image: {
+    thumbnail: {
         type: imageSchema,
         required: true
     },
@@ -41,11 +41,33 @@ const postSchema = new mongoose.Schema({
     },
     tags: [
         {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'Tag',
-            required: true
+            type: String,
+            trim: true
         }
     ],
+    likeBy: {
+        type: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: 'User',
+            }
+        ],
+        default: []
+    },
+    dislikeBy: {
+        type: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: 'User',
+            }
+        ],
+        default: []
+    },
+    slug: {
+        type: String,
+        trim: true,
+        required: true
+    },
     status: {
         type: String,
         enum: ['active', 'hidden'],

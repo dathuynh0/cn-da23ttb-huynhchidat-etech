@@ -26,20 +26,24 @@ const productReviewSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
-    likeBy: [
-        {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'User',
-            required: true
-        }
-    ],
-    dislikeBy: [
-        {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'User',
-            required: true
-        }
-    ],
+    likeBy: {
+        type: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: 'User',
+            }
+        ],
+        default: []
+    },
+    dislikeBy: {
+        type: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: 'User',
+            }
+        ],
+        default: []
+    },    
     status: {
         type: String,
         enum: ['active', 'hidden'],
