@@ -41,6 +41,9 @@ import {
 import { 
     toggleReview 
 } from '../controllers/productReviewController.js'
+import { 
+    deleteComment 
+} from '../controllers/postCommentController.js'
 
 const router = express.Router()
 
@@ -78,6 +81,9 @@ router.delete('/vouchers/:voucherId', authorization, isAdmin, deleteVoucher)
 router.post('/posts/', authorization, isAdmin, upload.single('thumbnail'), createPost)
 router.patch('/posts/:postId/toggle', authorization, isAdmin, togglePost)
 router.delete('/posts/:postId', authorization, isAdmin, deletePost)
+
+// comment route
+router.delete('/comments/:commentId', authorization, isAdmin, deleteComment)
 
 
 
