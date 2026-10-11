@@ -9,13 +9,41 @@ import {
   FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useForm } from "react-hook-form"
+import { useAuthStore } from "@/stores/useAuthStore"
+import { useNavigate } from "react-router-dom"
+import { Spinner } from "./ui/spinner"
+
+type Login = {
+  username: string,
+  password: string
+}
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
+  const { register, handleSubmit } = useForm<Login>({
+    defaultValues: {
+      username: '',
+      password: ''
+    }
+  })
+
+  const { login, loading } = useAuthStore()
+  const navigate = useNavigate()
+
+  const onSubmit = async (data: Login) => {
+    const { username, password } = data
+
+    const success = await login(username, password)
+    if (success) {
+      navigate('/')
+    }
+  } 
+
   return (
-    <form className={cn("flex flex-col gap-6", className)} {...props}>
+    <form onSubmit={handleSubmit(onSubmit)} className={cn("flex flex-col gap-6", className)} {...props}>
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold">Đăng nhập</h1>
@@ -25,7 +53,13 @@ export function LoginForm({
         </div>
         <Field>
           <FieldLabel htmlFor="username">Tên tài khoản</FieldLabel>
-          <Input id="username" type="text" placeholder="huynhvana123" required />
+          <Input 
+            id="username" 
+            type="text" 
+            placeholder="huynhvana123" 
+            required
+            {...register('username')}
+          />
         </Field>
         <Field>
           <div className="flex items-center">
@@ -37,7 +71,12 @@ export function LoginForm({
               Quên mật khẩu?
             </a>
           </div>
-          <Input id="password" type="password" required />
+          <Input 
+            id="password" 
+            type="password" 
+            required
+            {...register('password', { maxLength: 6 })}
+          />
         </Field>
         <Field>
           <Button
@@ -46,7 +85,7 @@ export function LoginForm({
             className={`bg-blue-800 text-white`}
             type="submit"
           >
-            Đăng nhập
+            { loading ? <Spinner /> : "Đăng nhập" }
           </Button>
         </Field>
         <Field>

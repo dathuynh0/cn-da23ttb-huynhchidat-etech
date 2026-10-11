@@ -9,18 +9,58 @@ import {
   FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useForm } from 'react-hook-form'
+import { useAuthStore } from "@/stores/useAuthStore"
+import { toast } from "sonner"
+import { useNavigate } from "react-router-dom"
+import { Spinner } from "./ui/spinner"
+
+type RegisterType = {
+  username: string,
+  email: string,
+  password: string,
+  fullName: string,
+  confirmPassword: string
+}
 
 export function SignupForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
+  const { register, handleSubmit } = useForm<RegisterType>({
+    defaultValues: {
+      username: '',
+      email: '',
+      password: '',
+      fullName: '',
+      confirmPassword: ''
+    }
+  })
+  const signup = useAuthStore.getState().register
+  const { loading } = useAuthStore()
+  const navigate = useNavigate()
+
+  const onSubmit = async (data : RegisterType) => {
+    const { username, email, password, fullName, confirmPassword } = data
+
+    if (password.trim() !== confirmPassword.trim()) {
+      toast.error('Mật khẩu nhập lại không đúng')
+      return
+    }
+
+    const success = await signup(username, email, password, fullName)
+    if (success) {
+      navigate('/login')
+    }
+  }
+
   return (
-    <form className={cn("flex flex-col gap-6", className)} {...props}>
+    <form onSubmit={handleSubmit(onSubmit)} className={cn("flex flex-col gap-6", className)} {...props}>
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold">Đăng ký</h1>
           <p className="text-sm text-balance text-muted-foreground">
-            Chào mừng bạn đến với e-tech. Hãy tiến hành đăng ký để tiếp tục mua sắm
+            Hãy tiến hành đăng ký để tiếp tục trải nghiệm mua sắm
           </p>
         </div>
         <Field>
@@ -31,6 +71,7 @@ export function SignupForm({
             placeholder="Nguyễn Văn A"
             required
             className="bg-background"
+            {...register('fullName', { required: true })}
           />
         </Field>
         <Field>
@@ -41,6 +82,7 @@ export function SignupForm({
             placeholder="nguyenvana123"
             required
             className="bg-background"
+            {...register('username', { required: true })}
           />
         </Field>
         <Field>
@@ -51,6 +93,7 @@ export function SignupForm({
             placeholder="m@example.com"
             required
             className="bg-background"
+            {...register('email', { required: true })}
           />
         </Field>
         <Field>
@@ -60,6 +103,7 @@ export function SignupForm({
             type="password"
             required
             className="bg-background"
+            {...register('password', { required: true, minLength: 6 })}
           />
           <FieldDescription>
             Mật khẩu ít nhất 6 ký tự.
@@ -72,6 +116,7 @@ export function SignupForm({
             type="password"
             required
             className="bg-background"
+            {...register('confirmPassword', { required: true, minLength: 6 })}
           />
         </Field>
         <Field>
@@ -81,7 +126,7 @@ export function SignupForm({
             className={`bg-blue-800 text-white`}
             type="submit"
           >
-            Đăng ký
+            { loading ? <Spinner /> : 'Đăng ký' }
           </Button>
         </Field>
         <Field>
