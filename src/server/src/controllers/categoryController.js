@@ -1,4 +1,5 @@
 import Category from '../models/Category.js'
+import Product from '../models/Product.js'
 import {
     uploadImageFromBuffer,
     deleteImageFromCloudinary
@@ -11,10 +12,27 @@ const getAllCategories = async (req, res) => {
             .sort({ name: 1 })
             .lean()
         
+        const productCounts = await Product.aggregate([
+            { $match: { status: 'active' } }, // (Tuỳ chọn) Chỉ đếm sản phẩm đang hoạt động
+            { $group: { _id: '$categoryId', count: { $sum: 1 } } }
+        ]);
+
+        // Chuyển kết quả aggregate thành một object bản đồ (dictionary) để tra cứu nhanh
+        const countMap = {};
+        productCounts.forEach(item => {
+            countMap[item._id.toString()] = item.count;
+        });
+        
         const map = {}
         categories.forEach(category => {
-            map[category._id.toString()] = { ...category, children: [] }
-        })
+            const catId = category._id.toString();
+            map[catId] = { 
+                ...category, 
+                productCount: countMap[catId] || 0,        // Số sản phẩm nằm trực tiếp trong danh mục này
+                totalProductCount: countMap[catId] || 0,   // Tổng sản phẩm (sẽ cộng dồn từ danh mục con ở bước sau)
+                children: [] 
+            };
+        });
 
         const tree = []
         categories.forEach(category => {
@@ -145,8 +163,8 @@ const deleteCategory = async (req, res) => {
             return res.status(404).json({ message: 'Danh mục sản phẩm không tồn tại' })
         }
 
-        const children = await Category.find({ parentId: category._id })
-        if (children) {
+        const hasChildren = await Category.countDocuments({ parentId: category._id })
+        if (hasChildren > 0) {
             return res.status(400).json({ message: 'Không thể xóa danh mục sản phẩm có danh mục con' })
         }
 

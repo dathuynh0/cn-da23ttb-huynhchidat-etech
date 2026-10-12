@@ -9,15 +9,15 @@ const REFRESH_TOKEN_TTL = 14 * 24 * 60 * 60 * 1000
 
 const register = async (req, res) => {
     try {
-        const { username, password, email, fullName, phone } = req.body
+        const { username, password, email, fullName } = req.body
 
-        if (!username || !password || !email || !fullName || !phone) {
+        if (!username || !password || !email || !fullName) {
             return res.status(400).json({ message: 'Vui lòng điền đầy đủ thông tin. Không được bỏ trống' })
         }
 
         const existingUser = await User.findOne({ username })
         if (existingUser) {
-            return res.status(409).json({ message: 'Username đã tồn tại' })
+            return res.status(409).json({ message: 'Tên tài khoản đã tồn tại' })
         }
 
         if (!validator.isEmail(email)) {
@@ -29,17 +29,12 @@ const register = async (req, res) => {
             return res.status(409).json({ message: 'Email đã tồn tại' })
         }
 
-        if (phone.length !== 10) {
-            return res.status(400).json({ message: 'Số điện thoại không đủ ký tự' })
-        }
-
         const hashPassword = await bcrypt.hash(password, 10)
         const user = await User.create({
             username,
             password: hashPassword,
             email,
-            fullName,
-            phone
+            fullName
         })
 
         return res.status(201).json({ message: 'Tạo tài khoản thành công', user })
@@ -54,17 +49,17 @@ const login = async (req, res) => {
         const { username, password } = req.body
 
         if (!username || !password) {
-            return res.status(400).json({ message: 'Username và password không được bỏ trống' })
+            return res.status(400).json({ message: 'Tên tài khoản và mật khẩu không được bỏ trống' })
         }
 
         const user = await User.findOne({ username })
         if (!user) {
-            return res.status(401).json({ message: 'Username hoặc mật khẩu không chính xác' })
+            return res.status(401).json({ message: 'Tên tài khoản hoặc mật khẩu không chính xác' })
         }
 
         const comparePassword = await bcrypt.compare(password, user.password)
         if (!comparePassword) {
-            return res.status(401).json({ message: 'Username hoặc mật khẩu không chính xác' })
+            return res.status(401).json({ message: 'Tên tài khoản hoặc mật khẩu không chính xác' })
         }
 
         // kiểm tra user có hợp lệ hay không

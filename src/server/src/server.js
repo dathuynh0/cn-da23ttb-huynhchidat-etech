@@ -16,6 +16,7 @@ import postCommentRoute from './routes/postCommentRoute.js'
 import favoriteRoute from './routes/favoriteRoute.js'
 import adminRoute from './routes/adminRoute.js'
 import cookieParser from 'cookie-parser'
+import cors from 'cors'
 import { v2 as cloudinary } from 'cloudinary'
 
 const app = express()
@@ -23,6 +24,12 @@ const PORT = process.env.PORT || 8080
 
 app.use(express.json())
 app.use(cookieParser())
+
+// cors
+app.use(cors({
+    origin: process.env.CLIENT_URL,
+    credentials: true
+}))
 
 // config cloudinary
 cloudinary.config({
