@@ -1,6 +1,6 @@
 import type { User } from "@/types/user"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui/dropdown-menu";
-import { Bell, ChevronDown, LogOut, Settings, UserIcon } from "lucide-react";
+import { Bell, ChevronDown, Home, LogOut, Settings, UserIcon } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Button } from "../ui/button";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -23,7 +23,7 @@ const Header = ({ user }: HeaderProp) => {
             </Button>
             <DropdownMenu>
                 <DropdownMenuTrigger
-                    className="w-full flex items-center justify-between gap-1 cursor-pointer"
+                    className="flex items-center justify-between gap-1 cursor-pointer"
                     render={<Button variant={'ghost'} className={`h-auto hover:bg-gray-100`} />}
                 >
                     <div className="flex items-center gap-4 min-w-0">
@@ -52,11 +52,15 @@ const Header = ({ user }: HeaderProp) => {
                     <DropdownMenuSeparator />
 
                     <DropdownMenuGroup>
+                        <DropdownMenuItem onClick={() => navigate("/")}>
+                            <Home />
+                            Trang chủ
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => navigate("/profile")}>
                             <UserIcon />
                             Hồ sơ cá nhân
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => navigate("/settings")}>
+                        <DropdownMenuItem onClick={() => navigate("/setting")}>
                             <Settings />
                             Cài đặt
                         </DropdownMenuItem>

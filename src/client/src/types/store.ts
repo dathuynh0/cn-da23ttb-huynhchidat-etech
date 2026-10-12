@@ -1,4 +1,5 @@
-import type { User } from "./user";
+import type { User } from "./user"
+import type { Category } from "./category"
 
 export interface AuthState {
     accessToken: string | null;
@@ -18,5 +19,19 @@ export interface AuthState {
     logout: () => Promise<void>;
     fetchMe: () => Promise<void>;
     refresh: () => Promise<void>;
-    clearState: () => void
-} 
+    clearState: () => void;
+}
+
+export interface CategoryState {
+    categories: Category[];
+    categoryLoading: boolean;
+
+    getCategories: () => Promise<void>;
+    createCategory: (
+        name: string,
+        description: string,
+        parentId: string,
+        image: FileList
+    ) => Promise<void>;
+    deleteCategory: (categoryId: string) => Promise<void>;
+}

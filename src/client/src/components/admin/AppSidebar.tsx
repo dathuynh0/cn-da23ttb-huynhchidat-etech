@@ -103,15 +103,6 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarContent>
             {/* footer sidebar */}
-            <SidebarFooter>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton>
-                            <User2 /> {user?.fullName}
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-            </SidebarFooter>
         </Sidebar>
     )
 }
