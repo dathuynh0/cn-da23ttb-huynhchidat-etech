@@ -3,10 +3,10 @@ import { useAuthStore } from '@/stores/useAuthStore'
 import React from 'react'
 
 const ClientLayout = () => {
+  document.title = 'E-Tech'
   const logout = useAuthStore.getState().logout
   const user = useAuthStore.getState().user
 
-  console.log(user)
   return (
     <div>
         ClientLayout

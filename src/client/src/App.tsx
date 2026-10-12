@@ -4,6 +4,15 @@ import Login from './layouts/login'
 import ClientLayout from './layouts/client'
 import AdminLayout from './layouts/admin'
 import Register from './layouts/register'
+import ProtectedRoute from './layouts/protectedRoute'
+import Dashboard from './pages/admin/Dashboard'
+import ProductManager from './pages/admin/ProductManager'
+import CategoryManager from './pages/admin/CategoryManager'
+import BrandManager from './pages/admin/BrandManager'
+import SupplierManager from './pages/admin/SupplierManager'
+import OrderManager from './pages/admin/OrderManager'
+import PostManager from './pages/admin/PostManager'
+import CustomerManager from './pages/admin/CumtomerManager'
 
 function App() {
 
@@ -11,8 +20,19 @@ function App() {
     <>
       <Toaster position='top-right' richColors/>
       <Routes>
-        <Route path='/*' element={<ClientLayout />}/>
-        <Route path='/admin/*' element={<AdminLayout />}/>
+        <Route element={<ProtectedRoute />}>
+          <Route path='/*' element={<ClientLayout />}/>
+          <Route path='/admin' element={<AdminLayout />}>
+            <Route index element={<Dashboard />}/>
+            <Route path='categories' element={<CategoryManager />}/>
+            <Route path='brands' element={<BrandManager />}/>
+            <Route path='suppliers' element={<SupplierManager />}/>
+            <Route path='products' element={<ProductManager />}/>
+            <Route path='orders' element={<OrderManager />}/>
+            <Route path='customers' element={<CustomerManager />}/>
+            <Route path='posts' element={<PostManager />}/>
+          </Route>
+        </Route>
 
         <Route path='/login' element={<Login />}/>
         <Route path='/register' element={<Register />}/>

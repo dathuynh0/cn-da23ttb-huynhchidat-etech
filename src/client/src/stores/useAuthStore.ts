@@ -8,6 +8,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     accessToken: null,
     loading: false,
 
+    clearState: () => {
+        set({ user: null, accessToken: null, loading: false })
+    },
+
     register: async (
         username,
         email,
@@ -39,10 +43,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             const { message, accessToken } = await authService.login(username, password)
             set({ accessToken })
             toast.success(message || 'Đăng nhập hệ thống thành công')
+            localStorage.setItem('isLogin', 'true')
 
             const fetchMe = useAuthStore.getState().fetchMe
             await fetchMe()
-            
             return true
         } catch (error: any) {
             console.error(error)
@@ -58,6 +62,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             set({ loading: true })
 
             await authService.logout()
+            const { clearState } = useAuthStore.getState()
+            clearState()
+
+            localStorage.setItem('isLogin', 'false')
             toast.success('Đăng xuất thành công')
         } catch (error) {
             console.error(error)
@@ -75,6 +83,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             set({ user })
         } catch (error) {
             console.error(error)
+        } finally {
+            set({ loading: false })
+        }
+    },
+
+    refresh: async () => {
+        try {
+            const { accessToken } = await authService.refresh()
+            set({ accessToken })
+
+            const fetchMe = useAuthStore.getState().fetchMe
+            await fetchMe()
+        } catch (error) {
+            console.error(error)
+            const clearState = useAuthStore.getState().clearState
+            clearState()
         } finally {
             set({ loading: false })
         }

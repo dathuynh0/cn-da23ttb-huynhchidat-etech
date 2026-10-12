@@ -16,5 +16,7 @@ export interface AuthState {
         password: string
     ) => Promise<boolean>;
     logout: () => Promise<void>;
-    fetchMe: () => Promise<void>
+    fetchMe: () => Promise<void>;
+    refresh: () => Promise<void>;
+    clearState: () => void
 } 
