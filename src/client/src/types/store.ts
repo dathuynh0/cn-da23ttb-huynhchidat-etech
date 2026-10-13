@@ -1,5 +1,6 @@
 import type { User } from "./user"
-import type { Category } from "./category"
+import type { Category } from "./other"
+import type { Supplier } from "./other"
 
 export interface AuthState {
     accessToken: string | null;
@@ -24,14 +25,41 @@ export interface AuthState {
 
 export interface CategoryState {
     categories: Category[];
+    categoriesAdmin: Category[];
+    total: number;
     categoryLoading: boolean;
 
-    getCategories: () => Promise<void>;
+    getCategories: (
+        page: number
+    ) => Promise<void>;
     createCategory: (
         name: string,
         description: string,
         parentId: string,
         image: FileList
     ) => Promise<void>;
+    updateCategory: (
+        categoryId: string,
+        name: string,
+        description: string,
+        image: File,
+        status: string
+    ) => Promise<void>;
     deleteCategory: (categoryId: string) => Promise<void>;
+}
+
+export interface SupplierState {
+    suppliers: Supplier[];
+    total: number;
+    supplierLoading: boolean;
+
+    getSupplier: (page: number) => Promise<void>;
+    createSupplier: (
+        name: string,
+        email: string,
+        phone: string,
+        province: string,
+        ward: string,
+        detail: string
+    ) => Promise<void>;
 }

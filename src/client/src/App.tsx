@@ -13,7 +13,9 @@ import SupplierManager from './pages/admin/SupplierManager'
 import OrderManager from './pages/admin/OrderManager'
 import PostManager from './pages/admin/PostManager'
 import CustomerManager from './pages/admin/CustomerManager'
-import CreateCategory from './components/admin/CreateCategory'
+import CreateCategory from './pages/admin/CreateCategory'
+import WarehouseManager from './pages/admin/WarehouseManager'
+import CreateSupplier from './pages/admin/CreateSupplier'
 
 function App() {
 
@@ -29,7 +31,9 @@ function App() {
             <Route path='categories/create' element={<CreateCategory />}/>
             <Route path='brands' element={<BrandManager />}/>
             <Route path='suppliers' element={<SupplierManager />}/>
+            <Route path='suppliers/create' element={<CreateSupplier />}/>
             <Route path='products' element={<ProductManager />}/>
+            <Route path='warehouses' element={<WarehouseManager />}/>
             <Route path='orders' element={<OrderManager />}/>
             <Route path='customers' element={<CustomerManager />}/>
             <Route path='posts' element={<PostManager />}/>

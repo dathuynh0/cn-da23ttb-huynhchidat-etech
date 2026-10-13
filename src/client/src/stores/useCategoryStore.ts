@@ -5,14 +5,16 @@ import { toast } from 'sonner'
 
 export const useCategoryStore = create<CategoryState>((set, get) => ({
     categories: [],
+    categoriesAdmin: [],
+    total: 1,
     categoryLoading: false,
 
-    getCategories: async () => {
+    getCategories: async (currentPage) => {
         try {
             set({ categoryLoading: true })
-
-            const { categories } = await categoryService.getCategory()
-            set({ categories })
+            
+            const { categories, total } = await categoryService.getCategory(currentPage)
+            set({ categoriesAdmin: categories, total })
         } catch (error) {
             console.error(error)
         } finally {
@@ -32,7 +34,7 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
             const { message, category } = await categoryService.createCategory(name, description, parentId, image)
             if (!parentId) {
                 set((state) => ({
-                    categories: [...state.categories, category]
+                    categoriesAdmin: [...state.categoriesAdmin, category]
                 }))
             }
 
@@ -45,14 +47,45 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
         }
     },
 
+    updateCategory: async (
+        categoryId,
+        name,
+        description,
+        image,
+        status
+    ) => {
+        try {
+            set({ categoryLoading: true })
+
+            const { message, category } = await categoryService.updateCategory(categoryId, name, description, image, status)
+            
+            set(state => ({
+                categoriesAdmin: state.categoriesAdmin.map(c => c._id === categoryId ? { ...c, ...category } : c)
+            }))
+
+            toast.success(message || 'Cập nhật danh mục thành công')
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message || 'Cập nhật danh mục thất bại')
+        } finally {
+            set({ categoryLoading: false })
+        }
+    },
+
     deleteCategory: async (categoryId) => {
         try {
             set({ categoryLoading: true })
 
             const { message, category } = await categoryService.deleteCategory(categoryId)
-            set((state) => ({
-                categories: state.categories.filter(c => c._id !== category._id)
+            set(state => ({
+                categoriesAdmin: state.categoriesAdmin
+                .filter(c => c._id !== category._id)
+                .map(c => ({
+                    ...c,
+                    children: c.children?.filter(ch => ch._id !== category._id) || [],
+                })),
             }))
+            
             toast.success(message || 'Xóa danh mục thất bại')
         } catch (error: any) {
             console.error(error)

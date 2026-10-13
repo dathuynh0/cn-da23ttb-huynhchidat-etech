@@ -1,13 +1,13 @@
 import { useCategoryStore } from "@/stores/useCategoryStore"
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "../ui/breadcrumb"
-import { Field, FieldLabel } from "../ui/field"
-import { Input } from "../ui/input"
-import { NativeSelect, NativeSelectOption } from "../ui/native-select"
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "../../components/ui/breadcrumb"
+import { Field, FieldLabel } from "../../components/ui/field"
+import { Input } from "../../components/ui/input"
+import { NativeSelect, NativeSelectOption } from "../../components/ui/native-select"
 import { useEffect } from "react"
 import { useForm } from "react-hook-form"
-import { Textarea } from "../ui/textarea"
-import { Button } from "../ui/button"
-import { Spinner } from "../ui/spinner"
+import { Textarea } from "../../components/ui/textarea"
+import { Button } from "../../components/ui/button"
+import { Spinner } from "../../components/ui/spinner"
 
 interface CategoryForm {
     name: string;
@@ -43,11 +43,11 @@ const CreateCategory = () => {
 
     if (categoryLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                <Spinner /> {' '} Đang xử lý...
+            <div className="h-full flex items-center justify-center">
+                <Spinner /> {" "} Đang xử lý...
             </div>
         )
-    } 
+    }
 
     return (
         <section className="p-4">

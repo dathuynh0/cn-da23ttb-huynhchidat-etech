@@ -15,22 +15,41 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Edit, Eye, Plus, Trash, Trash2 } from "lucide-react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import ManagerChildCategory from "@/components/admin/ManagerChildCategory"
+import type { Category } from "@/types/other"
+import EditCategory from "@/components/admin/EditCategory"
+import { useSearchParams } from 'react-router-dom'
+import PaginationAdmin from "@/components/admin/PaginationAdmin"
 
 const CategoryManager = () => {
     const navigate = useNavigate()
-    const { categories, categoryLoading, getCategories, deleteCategory } = useCategoryStore()
+    const { categoriesAdmin, categoryLoading, getCategories, deleteCategory, total } = useCategoryStore()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const page = parseInt(searchParams.get('page')) || 1
+
+    const [child, setChild] = useState<Category[] | null>(null)
+    const [edit, setEdit] = useState<Category | null>(null)
 
     useEffect(() => {
-        getCategories()
-    }, [])
+        getCategories(page)
+    }, [page])
 
+    const handlePageChange = (pageNumber: string) => {
+        setSearchParams((prev: any) => {
+            prev.set('page', pageNumber)
+            return prev
+        });
+        
+        // Tùy chọn: Cuộn mượt lên đầu trang khi chuyển trang
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
     if (categoryLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                <Spinner /> {' '} Đang xử lý...
+            <div className="min-h-[90%] z-20 flex items-center justify-center">
+                <Spinner />  <span> Đang xử lý...</span>
             </div>
         )
     }
@@ -70,18 +89,18 @@ const CategoryManager = () => {
             <table className="w-full text-sm border-2">
                 <thead>
                     <tr className="border-b border-slate-200 bg-gray-200 text-left font-semibold tracking-wider text-slate-700">
-                    <th className="px-5 py-3.5">Tên danh mục</th>
-                    <th className="px-5 py-3.5 text-center">Số danh mục con</th>
-                    <th className="px-5 py-3.5 text-center">Tổng sản phẩm</th>
-                    <th className="px-5 py-3.5">Trạng thái</th>
-                    <th className="px-5 py-3.5">Danh mục con</th>
-                    <th className="px-5 py-3.5 text-right">Thao tác</th>
+                        <th className="px-5 py-3">Tên danh mục</th>
+                        <th className="px-5 py-3 text-center">Số danh mục con</th>
+                        <th className="px-5 py-3 text-center">Tổng sản phẩm</th>
+                        <th className="px-5 py-3">Trạng thái</th>
+                        <th className="px-5 py-3">Danh mục con</th>
+                        <th className="px-5 py-3 text-right">Thao tác</th>
                     </tr>
                 </thead>
 
                 <tbody>
-                    {categories?.length ? (
-                        categories.map((c) => {
+                    {categoriesAdmin?.length ? (
+                        categoriesAdmin.map((c) => {
                             const total = Number(c.productCount) + Number(c.totalProductCount)
 
                             return (
@@ -107,12 +126,13 @@ const CategoryManager = () => {
                                     { 
                                         c.status === 'active' ? 
                                         <Badge variant={'ghost'} className="bg-green-200 text-green-900">Đang hoạt động</Badge> : 
-                                        <Badge variant={'ghost'} className="bg-slate-200 text-slate-900">Đang ẩn</Badge> 
+                                        <Badge variant={'ghost'} className="bg-red-200 text-red-900">Đang ẩn</Badge> 
                                     }
                                 </td>
 
                                 <td className="px-5 py-3">
                                     <Button
+                                        onClick={() => setChild(c.children)}
                                         variant="ghost"
                                         size="sm"
                                         className="gap-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800"
@@ -129,6 +149,7 @@ const CategoryManager = () => {
                                             size="icon"
                                             title="Chỉnh sửa"
                                             className="h-8 w-8 rounded-lg text-slate-500 hover:bg-amber-100 hover:text-amber-600"
+                                            onClick={() => setEdit(c)}
                                         >
                                             <Edit className="h-4 w-4" />
                                         </Button>
@@ -144,7 +165,7 @@ const CategoryManager = () => {
                                                     <DialogHeader>
                                                         <DialogTitle className={`text-center`}>Bạn có muốn xóa danh mục {c.name}</DialogTitle>
                                                         <DialogDescription className={`text-center`}>
-                                                            Nếu xóa danh mục con sẽ bị xóa theo và không thể khôi phục
+                                                            Nếu xóa danh mục sẽ không thể khôi phục.
                                                         </DialogDescription>
                                                     </DialogHeader>
                                                     <DialogFooter>
@@ -174,7 +195,10 @@ const CategoryManager = () => {
                         </tr>
                     )}
                 </tbody>
-                </table>
+            </table>
+            { child && <ManagerChildCategory child={child} onClose={() => setChild(null)} /> }
+            { edit && <EditCategory current={edit} onClose={() => setEdit(null)} /> }
+            { total > 2 && <PaginationAdmin onChange={handlePageChange} currentPage={page} totalPage={total}/> }
         </section>
     )
 }

@@ -11,7 +11,7 @@ import {
     SidebarGroupAction,
     SidebarGroupContent
 } from "@/components/ui/sidebar"
-import { Award, FileText, Handshake, LayoutDashboard, Package, ShoppingCart, Store, Tags, User2, Users } from "lucide-react"
+import { Award, FileText, Handshake, LayoutDashboard, Package, ShoppingCart, Store, Tags, User2, Users, Warehouse } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu"
 import { Label } from "../ui/label"
 import { useAuthStore } from "@/stores/useAuthStore"
@@ -30,19 +30,24 @@ const items = [
         url: '/admin/categories'
     },
     {
-        name: 'Quản thương hiệu',
-        icon: Award,
-        url: '/admin/brands'
-    },
-    {
         name: 'Quản lý nhà cung cấp',
         icon: Handshake,
         url: '/admin/suppliers'
     },
     {
+        name: 'Quản thương hiệu',
+        icon: Award,
+        url: '/admin/brands'
+    },
+    {
         name: 'Quản lý sản phẩm',
         icon: Package,
         url: '/admin/products'
+    },
+    {
+        name: 'Quản lý kho hàng',
+        icon: Warehouse,
+        url: '/admin/warehouses'
     },
     {
         name: 'Quản lý đơn hàng',
@@ -63,7 +68,6 @@ const items = [
 
 export function AppSidebar() {
     const { pathname } = useLocation()
-    const user = useAuthStore.getState().user
     const isActive = (url: string) => {
         return url === '/admin' ? pathname === '/admin' : pathname.startsWith(url) 
     }
