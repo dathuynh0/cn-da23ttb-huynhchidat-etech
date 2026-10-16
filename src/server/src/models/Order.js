@@ -117,7 +117,7 @@ const orderSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'canceled'],
+        enum: ['pending', 'confirmed', 'processing', 'delivered', 'canceled'],
         default: 'pending',
         index: true
     }

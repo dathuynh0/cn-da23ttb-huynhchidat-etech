@@ -186,7 +186,55 @@ const createOrder = async (req, res) => {
     }
 }
 
+// admin
+const getOrder = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page)
+        const limit = 20
+        const skip = (page - 1) * limit
+        const [orders, total] = await Promise.all([
+            Order.find()
+            .limit(limit)
+            .skip(skip)
+            .sort({ createdAt: -1 }),
+            Order.countDocuments()
+        ])
+
+        return res.status(200).json({ orders, total: Math.ceil(total/limit) })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getOrder ', error)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const updateOrderStatus = async (req, res) => {
+    try {
+        const { orderId, status } = req.body
+
+        if (!status || !orderId) {
+            return res.status(400).json({ message: 'Trạng thái trống' })
+        }
+
+        const order = await Order.findById(orderId)
+
+        if (!order) {
+            return res.status(404).json({ message: 'Không tìm thấy đơn hàng' })
+        }
+
+        order.status = status
+        await order.save()
+
+        return res.status(200).json({ message: 'Cập nhật trạng thái đơn hàng thành công', order })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm updateOrderStatus ', error)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 export {
     createOrder,
-    getOrderByUser
+    getOrderByUser,
+    // admin
+    getOrder,
+    updateOrderStatus,
 }

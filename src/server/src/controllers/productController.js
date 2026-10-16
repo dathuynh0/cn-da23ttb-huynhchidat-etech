@@ -98,10 +98,10 @@ const createProduct = async (req, res) => {
     const uploadedIds = []
 
     try {
-        let { categoryId, brandId, supplierId, name, description, specifications, variants } = req.body
+        let { categoryId, brandId, supplierId, name, description, variants } = req.body
         const files = req.files
 
-        if (!categoryId || !brandId || !supplierId || !name || !description || !specifications || !variants || !files) {
+        if (!categoryId || !brandId || !supplierId || !name || !description || !variants || !files) {
             return res.status(400).json({ message: 'Vui lòng điền đầy đủ thông tin' })
         }
 
@@ -126,7 +126,7 @@ const createProduct = async (req, res) => {
         }
 
         variants = JSON.parse(variants)
-        specifications = JSON.parse(specifications)
+        // specifications = JSON.parse(specifications)
 
         // hình ảnh con
         const images = []
@@ -151,7 +151,6 @@ const createProduct = async (req, res) => {
             description,
             image,
             images,
-            specifications,
             variants,
             slug
         })
@@ -221,7 +220,7 @@ const updateProduct = async (req, res) => {
         product.supplierId = supplierId || product.supplierId
         product.name = name || product.name
         product.description = description || product.description
-        product.specifications = JSON.parse(specifications) || product.specifications
+        // product.specifications = JSON.parse(specifications) || product.specifications
         product.variants = JSON.parse(variants) || product.variants
         product.slug = toSlug(name) || product.slug
 
@@ -288,7 +287,7 @@ const updateStatusProduct = async (req, res) => {
             return res.status(404).json({ message: 'Không tìm thấy sản phẩm cần cập nhật' })
         }
 
-        product.status = active
+        product.status = status
         await product.save()
 
         return res.status(200).json({ message: 'Cập nhật trạng thái thành công', product })

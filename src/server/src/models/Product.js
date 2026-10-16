@@ -81,6 +81,10 @@ const variantSchema = new mongoose.Schema({
     main: {
         type: Boolean,
         default: false
+    },
+    specifications: {
+        type: [specificationSchema],
+        default: []
     }
 })
 
@@ -127,10 +131,6 @@ const productSchema = new mongoose.Schema({
     },
     images: {
         type: [imageSchema],
-        default: []
-    },
-    specifications: {
-        type: [specificationSchema],
         default: []
     },
     variants: {

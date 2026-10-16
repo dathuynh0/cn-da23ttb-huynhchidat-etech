@@ -8,9 +8,18 @@ import toSlug from '../utils/toSlug.js'
 
 const getAllCategories = async (req, res) => {
     try {
-        const categories = await Category.find({ status: 'active' })
+        const page = parseInt(req.query.page) || 1
+        
+        const limit = 20
+        const skip = (page - 1) * limit
+        const [categories, total] = await Promise.all([
+            Category.find()
             .sort({ name: 1 })
-            .lean()
+            .limit(limit)
+            .skip(skip)
+            .lean(),
+            Category.countDocuments()
+        ])
         
         const productCounts = await Product.aggregate([
             { $match: { status: 'active' } }, // (Tuỳ chọn) Chỉ đếm sản phẩm đang hoạt động
@@ -30,6 +39,41 @@ const getAllCategories = async (req, res) => {
                 ...category, 
                 productCount: countMap[catId] || 0,        // Số sản phẩm nằm trực tiếp trong danh mục này
                 totalProductCount: countMap[catId] || 0,   // Tổng sản phẩm (sẽ cộng dồn từ danh mục con ở bước sau)
+                children: [] 
+            };
+        });
+
+        const tree = []
+        categories.forEach(category => {
+            const node = map[category._id.toString()]
+            if (category.parentId) {
+                const parent = map[category.parentId.toString()];
+                if (parent) parent.children.push(node)
+                else tree.push(node)
+            }
+            else {
+                tree.push(node)
+            }
+        })
+
+        return res.status(200).json({ categories: tree, page, total: Math.ceil(total/limit) })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getAllCategories: ', error)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const getCategories = async (req, res) => {
+    try {
+        const categories = await Category.find({ status: 'active' })
+            .sort({ name: 1 })
+            .lean()
+        
+        const map = {}
+        categories.forEach(category => {
+            const catId = category._id.toString();
+            map[catId] = { 
+                ...category,
                 children: [] 
             };
         });
@@ -100,7 +144,7 @@ const createCategory = async (req, res) => {
 const updateCategory = async (req, res) => {
     try {
         const { categoryId } = req.params
-        const { name, description } = req.body
+        const { name, description, status } = req.body
         const file = req.file
 
         const category = await Category.findById(categoryId)
@@ -119,6 +163,7 @@ const updateCategory = async (req, res) => {
         }
         category.name = name || category.name
         category.description = description || category.description
+        category.status = status || category.status
         await category.save()
 
         return res.status(200).json({ message: 'Cập nhật danh mục sản phẩm thành công', category })
@@ -168,6 +213,11 @@ const deleteCategory = async (req, res) => {
             return res.status(400).json({ message: 'Không thể xóa danh mục sản phẩm có danh mục con' })
         }
 
+        const hasProduct = await Product.countDocuments({ categoryId })
+        if (hasProduct) {
+            return res.status(400).json({ message: 'Danh mục có sản phẩm không thể xóa' })
+        }
+
         await deleteImageFromCloudinary(category.image.publicId)
         await category.deleteOne()
         return res.status(200).json({ message: 'Xóa danh mục sản phẩm thành công', category })
@@ -178,8 +228,10 @@ const deleteCategory = async (req, res) => {
 }
 
 export {
-    getAllCategories,
+    getCategories,
+    
     // admin
+    getAllCategories,
     createCategory,
     updateCategory,
     updateStatusCategory,

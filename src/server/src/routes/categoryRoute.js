@@ -1,11 +1,12 @@
 import express from 'express'
 import { 
-    getAllCategories
+    getAllCategories,
+    getCategories
 } from '../controllers/categoryController.js'
 
 
 const router = express.Router()
 
-router.get('/', getAllCategories)
+router.get('/', getCategories)
 
 export default router

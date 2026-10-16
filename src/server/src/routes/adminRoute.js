@@ -9,6 +9,7 @@ import {
 import { 
     createCategory, 
     deleteCategory, 
+    getAllCategories, 
     updateCategory, 
     updateStatusCategory
 } from '../controllers/categoryController.js'
@@ -27,7 +28,8 @@ import {
     updateStatusProduct
 } from '../controllers/productController.js'
 import { 
-    createSupplier 
+    createSupplier, 
+    getSupplierAdmin
 } from '../controllers/supplierController.js'
 import { 
     createVoucher, 
@@ -44,10 +46,23 @@ import {
 import { 
     deleteComment 
 } from '../controllers/postCommentController.js'
+import { 
+    getAnalysis, 
+    getLowStock, 
+    getOrderStatus,
+    getPendingOrders,
+    getRecentOrders,
+    getTopProducts
+} from '../controllers/analysis.js'
+import { 
+    getOrder, 
+    updateOrderStatus
+} from '../controllers/orderController.js'
 
 const router = express.Router()
 
 // category routes
+router.get('/categories/', authorization, isAdmin, getAllCategories)
 router.post('/categories', authorization, isAdmin, upload.single('image'), createCategory)
 router.put('/categories/:categoryId', authorization, isAdmin, upload.single('image'), updateCategory)
 router.patch('/categories/:categoryId/status', authorization, isAdmin, updateStatusCategory)
@@ -61,7 +76,8 @@ router.patch('/brands/:brandId/status', authorization, isAdmin, updateStatusBran
 router.delete('/brands/:brandId', authorization, isAdmin, deleteBrand)
 
 // supplier routes
-router.post('/supplies', authorization, isAdmin, createSupplier)
+router.get('/suppliers', authorization, isAdmin, getSupplierAdmin)
+router.post('/suppliers', authorization, isAdmin, createSupplier)
 
 // product routes
 router.post('/products', authorization, isAdmin, upload.array('images'), createProduct)
@@ -85,6 +101,18 @@ router.delete('/posts/:postId', authorization, isAdmin, deletePost)
 // comment route
 router.delete('/comments/:commentId', authorization, isAdmin, deleteComment)
 
+
+// order
+router.get('/orders/', authorization, isAdmin, getOrder)
+router.patch('/orders/status', authorization, isAdmin, updateOrderStatus)
+
+// analysis
+router.get('/analysis', authorization, isAdmin, getAnalysis)
+router.get('/analysis/order-status', authorization, isAdmin, getOrderStatus)
+router.get('/analysis/pending', authorization, isAdmin, getPendingOrders)
+router.get('/analysis/recent', authorization, isAdmin, getRecentOrders)
+router.get('/analysis/top-product', authorization, isAdmin, getTopProducts)
+router.get('/analysis/low-stock', authorization, isAdmin, getLowStock)
 
 
 export default router

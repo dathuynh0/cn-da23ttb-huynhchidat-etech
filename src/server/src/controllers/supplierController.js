@@ -31,6 +31,28 @@ const createSupplier = async (req, res) => {
     }
 }
 
+const getSupplierAdmin = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1
+        const limit = 20
+        const skip = (page - 1) * limit
+
+        const [suppliers, total] = await Promise.all([
+            Supplier.find()
+            .sort({ name: 1 })
+            .limit(limit)
+            .skip(skip),
+            Supplier.countDocuments()
+        ])
+
+        return res.status(200).json({ suppliers, total: Math.ceil(total/limit) })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm createSupplier ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 export {
+    getSupplierAdmin,
     createSupplier
 }
