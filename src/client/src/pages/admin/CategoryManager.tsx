@@ -55,7 +55,7 @@ const CategoryManager = () => {
     }
 
     return (
-        <section className="p-4">
+        <section className="p-4 space-y-3">
             {/* breadcrumb */}
             <Breadcrumb>
                 <BreadcrumbList>
@@ -69,7 +69,7 @@ const CategoryManager = () => {
                 </BreadcrumbList>
             </Breadcrumb>
              
-            <div className="py-4 flex items-center justify-between">
+            <div className="flex items-center justify-between">
                 <h1 className="text-lg font-bold">Quản lý danh mục</h1>
 
                 <div className="flex items-center gap-2">

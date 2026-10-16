@@ -1,5 +1,5 @@
 import type { User } from "./user"
-import type { Category } from "./other"
+import type { Analysis, Category, PendingOrder, StockVariant } from "./other"
 import type { Supplier } from "./other"
 
 export interface AuthState {
@@ -28,7 +28,7 @@ export interface CategoryState {
     categoriesAdmin: Category[];
     total: number;
     categoryLoading: boolean;
-
+    getCategoriesUser: () => Promise<void>;
     getCategories: (
         page: number
     ) => Promise<void>;
@@ -62,4 +62,36 @@ export interface SupplierState {
         ward: string,
         detail: string
     ) => Promise<void>;
+}
+
+export interface AnalysisState {
+    analysis: {
+        '1_day': Analysis,
+        '7_day': Analysis,
+        '30_day': Analysis,
+        'all_time': Analysis
+    };
+    orderStatus: {
+        pending: number;
+        confirmed: number;
+        processing: number;
+        delivered: number;
+        canceled: number;
+    };
+    topProducts: {
+        '1_day': [],
+        '7_day': [],
+        '30_day': [],
+        'all_time': []
+    };
+    outOfStock: StockVariant[];
+    lowStock: StockVariant[];
+    pendingOrders: PendingOrder[];
+    analysisLoading: boolean;
+
+    getAnalysis: () => void;
+    getOrderStatus: () => void;
+    getTopProducts: () => void;
+    getLowStock: () => void;
+    getPendingOrder: () => void;
 }

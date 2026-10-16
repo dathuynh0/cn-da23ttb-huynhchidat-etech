@@ -17,7 +17,7 @@ interface CategoryForm {
 }
 
 const CreateCategory = () => {
-    const { categories, getCategories, categoryLoading } = useCategoryStore()
+    const { categories, getCategoriesUser, categoryLoading } = useCategoryStore()
     const createCategory = useCategoryStore.getState().createCategory
 
     // state
@@ -38,7 +38,7 @@ const CreateCategory = () => {
     }
     
     useEffect(() => {
-        getCategories()
+        getCategoriesUser()
     }, [])
 
     if (categoryLoading) {

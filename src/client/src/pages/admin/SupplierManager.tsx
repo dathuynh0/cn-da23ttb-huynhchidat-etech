@@ -40,7 +40,7 @@ const SupplierManager = () => {
     }
 
     return (
-        <section className="p-4 space-y-4">
+        <section className="p-4 space-y-3">
             <Breadcrumb>
                 <BreadcrumbList>
                     <BreadcrumbItem>
@@ -92,7 +92,7 @@ const SupplierManager = () => {
                                     <td className="px-5 py-3">{s.name}</td>
                                     <td className="px-5 py-3">{s.email}</td>
                                     <td className="px-5 py-3">{s.phone}</td>
-                                    <td className="px-5 py-3">{`${s.address.detail}, ${s.address.ward}, ${s.address.province}`}</td>
+                                    <td className="px-5 py-3 max-w-96 line-clamp-2">{`${s.address.detail}, ${s.address.ward}, ${s.address.province}`}</td>
                                     <td className="px-5 py-3">
                                         <div className="flex items-center justify-end gap-1.5">
                                             <Button

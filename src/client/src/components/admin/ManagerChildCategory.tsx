@@ -6,6 +6,7 @@ import { Edit, Trash } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from '../ui/dialog';
 import { useCategoryStore } from '@/stores/useCategoryStore';
 import { useState } from 'react';
+import EditCategory from './EditCategory';
 
 
 interface ChildCategory {
@@ -14,11 +15,12 @@ interface ChildCategory {
 }
 
 const ManagerChildCategory = ({ child, onClose }: ChildCategory) => {
-    const { categories } = useCategoryStore()
+    const { categoriesAdmin } = useCategoryStore()
     const deleteCategory = useCategoryStore.getState().deleteCategory
     const [parentId] = useState(child[0]?.parentId)
-
-    const children = categories.find(c => c._id === parentId)?.children || []
+    
+    const children = categoriesAdmin.find(c => c._id === parentId)?.children || []
+    const [edit, setEdit] = useState<Category | null>(null)
 
     return (
         <motion.div
@@ -68,6 +70,10 @@ const ManagerChildCategory = ({ child, onClose }: ChildCategory) => {
                                                 <td className="px-5 py-3">
                                                     <div className="flex items-center justify-center gap-2">
                                                         <Button
+                                                            onClick={(e) => {
+                                                                e.stopPropagation()
+                                                                setEdit(c)
+                                                            }}
                                                             variant="outline"
                                                             size="icon"
                                                             title="Chỉnh sửa"
@@ -139,6 +145,7 @@ const ManagerChildCategory = ({ child, onClose }: ChildCategory) => {
                     Đóng
                 </Button>
             </motion.div>
+            { edit && <EditCategory current={edit} onClose={() => setEdit(null)}/> }
         </motion.div>
     )
 }

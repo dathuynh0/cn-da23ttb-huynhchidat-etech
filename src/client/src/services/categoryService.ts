@@ -7,6 +7,12 @@ export const categoryService = {
         return response.data
     },
 
+    getCategoriesUser: async () => {
+        const response = await api.get('/categories', { withCredentials: true })
+
+        return response.data
+    },
+
     createCategory: async (
         name: string, 
         description: string, 

@@ -60,10 +60,6 @@ const Header = ({ user }: HeaderProp) => {
                             <UserIcon />
                             Hồ sơ cá nhân
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => navigate("/setting")}>
-                            <Settings />
-                            Cài đặt
-                        </DropdownMenuItem>
                     </DropdownMenuGroup>
 
                     <DropdownMenuSeparator />

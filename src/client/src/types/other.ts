@@ -6,6 +6,7 @@ interface Address {
     detail: string;
 }
 
+
 export interface Category {
     _id: string;
     parentId: string;
@@ -26,4 +27,39 @@ export interface Supplier {
     phone: string;
     address: Address;
     status: string;
+}
+
+export interface Analysis {
+    count_products: number
+    count_users: number
+    count_orders: number
+    revenue: number
+}
+
+export interface StockVariant {
+    productId: string
+    name: string
+    image: {
+        url: string
+    }
+    sku: string
+    color?: string
+    storage?: string
+    ram?: string
+    quantity: number
+}
+
+export interface PendingOrder {
+    _id: string;
+    userId: {
+        fullName: string;
+        avatar: {
+            url: string;
+            publicId: string
+        }
+    }; 
+     items: { quantity: number }[]
+    finalPrice: number;
+    paymentMethod: string;
+    createdAt: string;
 }

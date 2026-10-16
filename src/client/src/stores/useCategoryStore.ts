@@ -9,6 +9,16 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
     total: 1,
     categoryLoading: false,
 
+    getCategoriesUser: async () => {
+        try {
+            const { categories } = await categoryService.getCategoriesUser()
+
+            set({ categories })
+        } catch (error) {
+            console.error(error)
+        }
+    },
+
     getCategories: async (currentPage) => {
         try {
             set({ categoryLoading: true })
@@ -58,10 +68,26 @@ export const useCategoryStore = create<CategoryState>((set, get) => ({
             set({ categoryLoading: true })
 
             const { message, category } = await categoryService.updateCategory(categoryId, name, description, image, status)
-            
-            set(state => ({
-                categoriesAdmin: state.categoriesAdmin.map(c => c._id === categoryId ? { ...c, ...category } : c)
-            }))
+
+            if (category.parentId) {
+                set(state => ({
+                    categoriesAdmin: state.categoriesAdmin.map(parent =>
+                    parent._id === category.parentId
+                        ? {
+                            ...parent,
+                            children: parent.children?.map(c =>
+                            c._id === categoryId ? { ...c, ...category } : c
+                            ),
+                        }
+                        : parent
+                    ),
+                }));
+
+            } {
+                set(state => ({
+                    categoriesAdmin: state.categoriesAdmin.map(c => c._id === categoryId ? { ...c, ...category } : c)
+                }))
+            }
 
             toast.success(message || 'Cập nhật danh mục thành công')
         } catch (error: any) {
