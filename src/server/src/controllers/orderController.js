@@ -221,6 +221,13 @@ const updateOrderStatus = async (req, res) => {
             return res.status(404).json({ message: 'Không tìm thấy đơn hàng' })
         }
 
+        if (status === 'delivered') {
+            for (let o of order.items) {
+                const product = await Product.find(o.productId)
+                product.soldCount += o.quantity
+                await product.save()
+            }
+        }   
         order.status = status
         await order.save()
 

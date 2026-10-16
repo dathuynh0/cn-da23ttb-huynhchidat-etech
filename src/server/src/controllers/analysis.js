@@ -105,27 +105,15 @@ const getAnalysis = async (req, res) => {
 const getOrderStatus = async (req, res) => {
     try {
         // ['pending', 'confirmed', 'processing', 'delivered', 'canceled']
-        const orderStatus = {
-            pending: 0,
-            confirmed: 0,
-            processing: 0,
-            delivered: 0,
-            canceled: 0
-        }
+        const [pending, confirmed, processing, delivered, canceled] = await Promise.all([
+            Order.countDocuments({ status: 'pending' }),
+            Order.countDocuments({ status: 'confirmed' }),
+            Order.countDocuments({ status: 'processing' }),
+            Order.countDocuments({ status: 'delivered' }),
+            Order.countDocuments({ status: 'canceled' })
+        ])
 
-        const orderPending = await Order.countDocuments({ status: 'pending' })
-        const orderConfirmed = await Order.countDocuments({ status: 'confirmed' })
-        const orderProcessing = await Order.countDocuments({ status: 'processing' })
-        const orderDelivered = await Order.countDocuments({ status: 'delivered' })
-        const orderCanceled = await Order.countDocuments({ status: 'canceled' })
-
-        orderStatus = {
-            pending: orderPending,
-            confirmed: orderConfirmed,
-            processing: orderProcessing,
-            delivered: orderDelivered,
-            canceled: orderCanceled
-        }
+        const orderStatus = { pending, confirmed, processing, delivered, canceled }
 
         return res.status(200).json({ orderStatus })
     } catch (error) {
@@ -140,7 +128,7 @@ const getPendingOrders = async (req, res) => {
         const pendingOrders = await Order.find({ status: 'pending' })
         .sort({ createdAt: 1 })
         .limit(10)
-        .populate('userId', 'name avatar')
+        .populate('userId', 'fullName avatar')
 
         return res.status(200).json({ pendingOrders })
     } catch (error) {
@@ -174,31 +162,57 @@ const getTopProducts = async (req, res) => {
             'all_time': []
         }
 
+        // tất cả thời gian
         const top_product_all_time = await Product.find()
-        .sort({ soldCount: -1 })
-        .limit(10)
-        .lean()
+            .sort({ soldCount: -1 })
+            .limit(10)
+            .select('name image soldCount')
+            .lean()
 
         topProducts['all_time'] = top_product_all_time
 
-        const top_product_1_day = await Product.find({ createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000)} })
-        .sort({ soldCount: -1 })
-        .limit(10)
-        .lean()
+        // 1 ngày
+        const date_1_day = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000)
+        const top_product_1_day = await Order.aggregate([
+            { $match: { status: 'delivered', createdAt: { $gte: date_1_day } } },
+            { $unwind: '$items' },
+            { $group: { _id: '$items.productId', soldCount: { $sum: '$items.quantity' } } },
+            { $sort: { soldCount: -1 } },
+            { $limit: 10 },
+            { $lookup: { from: 'products', localField: '_id', foreignField: '_id', as: 'product' } },
+            { $unwind: '$product' },
+            { $project: { name: '$product.name', image: '$product.image', soldCount: 1 } }
+        ])
 
         topProducts['1_day'] = top_product_1_day
 
-        const top_product_7_day = await Product.find({ createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)} })
-        .sort({ soldCount: -1 })
-        .limit(10)
-        .lean()
+        // 7 ngày
+        const date_7_day = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+        const top_product_7_day = await Order.aggregate([
+            { $match: { status: 'delivered', createdAt: { $gte: date_7_day } } },
+            { $unwind: '$items' },
+            { $group: { _id: '$items.productId', soldCount: { $sum: '$items.quantity' } } },
+            { $sort: { soldCount: -1 } },
+            { $limit: 10 },
+            { $lookup: { from: 'products', localField: '_id', foreignField: '_id', as: 'product' } },
+            { $unwind: '$product' },
+            { $project: { name: '$product.name', image: '$product.image', soldCount: 1 } }
+        ])
 
         topProducts['7_day'] = top_product_7_day
 
-        const top_product_30_day = await Product.find({ createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)} })
-        .sort({ soldCount: -1 })
-        .limit(10)
-        .lean()
+        // 30 ngày
+        const date_30_day = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+        const top_product_30_day = await Order.aggregate([
+            { $match: { status: 'delivered', createdAt: { $gte: date_30_day } } },
+            { $unwind: '$items' },
+            { $group: { _id: '$items.productId', soldCount: { $sum: '$items.quantity' } } },
+            { $sort: { soldCount: -1 } },
+            { $limit: 10 },
+            { $lookup: { from: 'products', localField: '_id', foreignField: '_id', as: 'product' } },
+            { $unwind: '$product' },
+            { $project: { name: '$product.name', image: '$product.image', soldCount: 1 } }
+        ])
 
         topProducts['30_day'] = top_product_30_day
 
@@ -227,7 +241,7 @@ const getLowStock = async (req, res) => {
                     _id: 0,
                     productId: '$_id',
                     name: 1,
-                    image: '$image.url',
+                    image: '$image',
                     sku: '$variants.sku',
                     color: '$variants.color',
                     storage: '$variants.storage',

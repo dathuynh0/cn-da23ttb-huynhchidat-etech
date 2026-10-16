@@ -7,11 +7,33 @@ import toSlug from '../utils/toSlug.js'
 
 const getAllBrand = async (req, res) => {
     try {
-        const brands = await Brand.find({ status: 'active' }).sort({ name: 1 })
+        const page = parseInt(req.query.page) || 1
+        const limit = 20
+        const skip = (page - 1) * limit
+        
+        const [brands, total] = await Promise.all([
+            await Brand.find()
+            .sort({ name: 1 })
+            .limit(limit)
+            .skip(skip),
+            Brand.countDocuments()
+        ]) 
+
+        return res.status(200).json({ brands, total: Math.ceil(total/limit) })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getAllBrand: ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const getBrandByUser = async (req, res) => {
+    try {
+        const brands = await Brand.find({ status: 'active' })
+        .sort({ name: 1 })
 
         return res.status(200).json({ brands })
     } catch (error) {
-        console.error('Lỗi khi gọi hàm getAllBrand: ', error.message)
+        console.error('Lỗi khi gọi hàm getBrandByUser: ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
     }
 }
@@ -53,7 +75,7 @@ const createBrand = async (req, res) => {
 const updateBrand = async (req, res) => {
     try {
         const { brandId } = req.params
-        const { name, description } = req.body
+        const { name, description, status } = req.body
         const file = req.file
 
         const brand = await Brand.findById(brandId)
@@ -75,6 +97,7 @@ const updateBrand = async (req, res) => {
         }
         brand.name = name || brand.name
         brand.description = description || brand.description
+        brand.status = status || brand.status
         await brand.save()
 
         return res.status(200).json({ message: 'Cập nhật thương hiệu thành công', brand })
@@ -116,7 +139,7 @@ const deleteBrand = async (req, res) => {
         await deleteImageFromCloudinary(brand.logo.publicId)
         await brand.deleteOne()
 
-        return res.status(200).json({ message: 'Xóa thành công thương hiệu' })
+        return res.status(200).json({ message: 'Xóa thành công thương hiệu', brand })
     } catch (error) {
         console.error('Lỗi khi gọi hàm deleteBrand: ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -125,6 +148,7 @@ const deleteBrand = async (req, res) => {
 
 export {
     getAllBrand,
+    getBrandByUser,
     createBrand,
     updateBrand,
     updateStatusBrand,

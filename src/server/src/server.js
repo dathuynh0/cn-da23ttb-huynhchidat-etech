@@ -14,6 +14,7 @@ import paymentRoute from './routes/paymentRoute.js'
 import postRoute from './routes/postRoute.js'
 import postCommentRoute from './routes/postCommentRoute.js'
 import favoriteRoute from './routes/favoriteRoute.js'
+import supplierRoute from './routes/supplierRoute.js'
 import adminRoute from './routes/adminRoute.js'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
@@ -52,6 +53,7 @@ app.use('/api/payment', paymentRoute)
 app.use('/api/posts', postRoute)
 app.use('/api/comments', postCommentRoute)
 app.use('/api/favorites', favoriteRoute)
+app.use('/api/suppliers', supplierRoute)
 
 
 // admin routes
