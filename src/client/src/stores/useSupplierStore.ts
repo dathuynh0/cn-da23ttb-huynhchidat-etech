@@ -21,6 +21,19 @@ export const useSupplierStore = create<SupplierState>((set, get) => ({
         }
     },
 
+    getSupplierByUser: async () => {
+        try {
+            set({ supplierLoading: true })
+
+            const { suppliers } = await supplierService.getSupplierByUser()
+            set({ suppliers })
+        } catch (error) {
+            console.error(error)
+        } finally {
+            set({ supplierLoading: false })
+        }
+    },
+
     createSupplier: async (
         name,
         email,

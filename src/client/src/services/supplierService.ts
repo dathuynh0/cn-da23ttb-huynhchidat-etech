@@ -7,6 +7,12 @@ export const supplierService = {
         return response.data
     },
 
+    getSupplierByUser: async () => {
+        const response = await api.get('/suppliers/', { withCredentials: true })
+
+        return response.data
+    },
+
     createSupplier: async (
         name: string,
         email: string,

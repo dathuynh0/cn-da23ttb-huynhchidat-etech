@@ -6,6 +6,10 @@ interface Address {
     detail: string;
 }
 
+interface Avatar {
+    url: string;
+    publicId: string
+}
 
 export interface Category {
     _id: string;
@@ -62,4 +66,36 @@ export interface PendingOrder {
     finalPrice: number;
     paymentMethod: string;
     createdAt: string;
+}
+
+export interface Brand {
+    _id: string;
+    name: string;
+    description: string;
+    logo: Avatar;
+    slug: string;
+    status: string;
+}
+
+interface Attribute {
+    key: string;
+    value: string;
+} 
+
+interface Specification {
+    group: string;
+    attributes: Attribute[]
+}
+
+export interface Variant {
+    sku: string;
+    colo: string;
+    storage: string;
+    ram: string;
+    price: string;
+    salePrice: string;
+    quantity: string;
+    isActive: boolean;
+    main: boolean;
+    specifications: Specification[]
 }

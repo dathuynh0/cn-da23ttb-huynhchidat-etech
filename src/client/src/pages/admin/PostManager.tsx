@@ -1,6 +1,10 @@
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
+
 const PostManager = () => {
     return (
-        <h1>Post Manager</h1>
+        <section>
+            hehe
+        </section>
     )
 }
 

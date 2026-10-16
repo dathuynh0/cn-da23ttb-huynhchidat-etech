@@ -16,6 +16,8 @@ import CustomerManager from './pages/admin/CustomerManager'
 import CreateCategory from './pages/admin/CreateCategory'
 import WarehouseManager from './pages/admin/WarehouseManager'
 import CreateSupplier from './pages/admin/CreateSupplier'
+import CreateBrand from './pages/admin/CreateBrand'
+import CreateProduct from './pages/admin/CreateProduct'
 
 function App() {
 
@@ -30,9 +32,11 @@ function App() {
             <Route path='categories' element={<CategoryManager />}/>
             <Route path='categories/create' element={<CreateCategory />}/>
             <Route path='brands' element={<BrandManager />}/>
+            <Route path='brands/create' element={<CreateBrand />}/>
             <Route path='suppliers' element={<SupplierManager />}/>
             <Route path='suppliers/create' element={<CreateSupplier />}/>
             <Route path='products' element={<ProductManager />}/>
+            <Route path='products/create' element={<CreateProduct />}/>
             <Route path='warehouses' element={<WarehouseManager />}/>
             <Route path='orders' element={<OrderManager />}/>
             <Route path='customers' element={<CustomerManager />}/>

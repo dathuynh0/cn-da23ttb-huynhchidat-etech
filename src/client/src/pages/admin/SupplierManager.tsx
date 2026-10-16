@@ -59,7 +59,7 @@ const SupplierManager = () => {
                 <h1 className="text-lg font-bold">Quản lý nhà cung cấp</h1>
 
                 <div className="flex items-center gap-2">
-                    <Input placeholder="Tìm kiếm danh mục..." className="min-w-xs"/>
+                    <Input placeholder="Tìm kiếm nhà cung cấp..." className="min-w-xs"/>
                     <Button
                         variant='ghost'
                         className='bg-blue-900 text-white'
