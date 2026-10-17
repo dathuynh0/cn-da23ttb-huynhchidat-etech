@@ -1,5 +1,5 @@
 import type { User } from "./user"
-import type { Analysis, Brand, Category, PendingOrder, StockVariant } from "./other"
+import type { Analysis, Brand, Category, PendingOrder, StockVariant, Variant } from "./other"
 import type { Supplier } from "./other"
 
 export interface AuthState {
@@ -117,4 +117,19 @@ export interface BrandState {
     ) => Promise<void>;
     deleteBrand: (brandId: string) => Promise<void>;
     getBrandByUser: () => void;
+}
+
+export interface ProductState {
+
+    productLoading: boolean;
+
+    createProduct: (
+        categoryId: string,
+        brandId: string,
+        supplierId: string,
+        name: string,
+        description: string,
+        images: FileList,
+        variants: Variant[]
+    ) => Promise<void>;
 }

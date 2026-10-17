@@ -89,12 +89,12 @@ interface Specification {
 
 export interface Variant {
     sku: string;
-    colo: string;
+    color: string;
     storage: string;
     ram: string;
-    price: string;
-    salePrice: string;
-    quantity: string;
+    price: number;
+    salePrice: number;
+    quantity: number;
     isActive: boolean;
     main: boolean;
     specifications: Specification[]

@@ -1,15 +1,19 @@
+import VariantItem from "@/components/admin/VariantItem"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import Editor from "@/components/ui/editor"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { Spinner } from "@/components/ui/spinner"
 import { useBrandStore } from "@/stores/useBrandStore"
 import { useCategoryStore } from "@/stores/useCategoryStore"
+import { useProductStore } from "@/stores/useProductStore"
 import { useSupplierStore } from "@/stores/useSupplierStore"
 import type { Variant } from "@/types/other"
-import { useEffect } from "react"
-import { Controller, useForm  } from "react-hook-form"
+import { ImagePlus, Plus } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Controller, useFieldArray, useForm  } from "react-hook-form"
 
 interface ProductForm {
     categoryId: string;
@@ -17,24 +21,64 @@ interface ProductForm {
     supplierId: string;
     name: string;
     description: string;
-    image: File | null;
-    images: FileList | [];
+    images: FileList | null;
     variants: Variant[];
 }
 
+const emptyVariant: Variant = {
+  sku: '',
+  color: '',
+  storage: '',
+  ram: '',
+  price: 0,
+  salePrice: 0,
+  quantity: 0,
+  isActive: true,
+  main: false,
+  specifications: [],
+};
+
 const CreateProduct = () => {
-    const { register, control, handleSubmit } = useForm<ProductForm>({
+    const { createProduct, productLoading } = useProductStore()
+    const { register, control, watch, setValue, reset, handleSubmit } = useForm<ProductForm>({
         defaultValues: {
             categoryId: '',
             brandId: '',
             supplierId: '',
             name: '',
             description: '',
-            image: null,
-            images: [],
-            variants: []
+            images: null,
+            variants: [{...emptyVariant, main: true}]
         }
     })
+
+    const { fields, append, remove } = useFieldArray({
+        control,
+        name: 'variants',
+    });
+
+    const images = watch('images');
+    const [previews, setPreviews] = useState<string[]>([]);
+    useEffect(() => {
+        const urls = Array.from(images ?? []).map((f) => URL.createObjectURL(f));
+        setPreviews(urls);
+        return () => urls.forEach((u) => URL.revokeObjectURL(u));
+    }, [images]);
+
+
+    // Chỉ cho 1 variant là main
+    const handleSetMain = (index: number) => {
+        fields.forEach((_, i) => {
+            setValue(`variants.${i}.main`, i === index);
+        });
+    };
+
+    const handleRemove = (index: number) => {
+        const wasMain = watch(`variants.${index}.main`);
+        remove(index);
+        // Nếu xóa variant main thì gán main cho cái đầu tiên
+        if (wasMain) setValue('variants.0.main', true);
+    };
 
     const { categories, getCategoriesUser } = useCategoryStore()
     const { brands, getBrandByUser } = useBrandStore()
@@ -46,8 +90,10 @@ const CreateProduct = () => {
         getSupplierByUser()
     }, [])
 
-    const onSubmit = (data: ProductForm) => {
-        console.log(data)
+    const onSubmit = async (data: ProductForm) => {
+        const { categoryId, brandId, supplierId, name, description, images, variants } = data
+        await createProduct(categoryId, brandId, supplierId, name, description, images, variants)
+        reset()
     }
 
     const allCategories = []
@@ -59,6 +105,14 @@ const CreateProduct = () => {
         } else {
             allCategories.push(c)
         }
+    }
+
+    if (productLoading) {
+        return (
+            <div className="min-h-[90%] z-20 flex items-center justify-center">
+                <Spinner /> Đang xử lý...
+            </div>
+        )
     }
     
     return (
@@ -164,14 +218,66 @@ const CreateProduct = () => {
                     />
                 </Field>
 
+                <Field>
+                    <FieldLabel htmlFor="images">
+                        Thêm hình ảnh (Tối đa 10 ảnh, ảnh đầu là ảnh đại diện) 
+                    </FieldLabel>
+                    <Input
+                        id="images" 
+                        type="file"
+                        multiple
+                        {...register('images')}
+                    />
+                    {previews.length > 0 && (
+                        <div className="grid grid-cols-10 gap-2">
+                        {previews.map((src, i) => (
+                            <div key={src} className="relative aspect-square overflow-hidden rounded-md border">
+                                <img src={src} alt={`preview ${i + 1}`} className="h-full w-full object-cover" />
+                            </div>
+                        ))}
+                        </div>
+                    )}
+                </Field>
+
                 <h1 className="font-bold text-lg">2. Thông tin chi tiết</h1>
                 
-                <hr />
-                <Button
-                    type="submit"
-                >
-                    Thêm sản phẩm
-                </Button>
+                <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-lg font-semibold">Các phiên bản ({fields.length})</h2>
+                        <Button 
+                            type="button" 
+                            variant='ghost'
+                            onClick={() => append({ ...emptyVariant })}
+                            className={'bg-blue-900 text-white'}
+                        >
+                            <Plus className="mr-1 h-4 w-4" /> Thêm phiên bản
+                        </Button>
+                    </div>
+
+                    {fields.map((field, index) => (
+                        <VariantItem
+                            key={field.id}
+                            index={index}
+                            control={control}
+                            register={register}
+                            isMain={!!watch(`variants.${index}.main`)}
+                            onSetMain={() => handleSetMain(index)}
+                            onRemove={() => handleRemove(index)}
+                            canRemove={fields.length > 1}
+                        />
+                    ))}
+                </div>
+
+                <div className="mx-auto flex max-w-6xl items-center justify-end gap-2 p-3 md:px-6">
+                    <Button type="button" variant="outline" onClick={() => reset()}>Hủy</Button>
+                    <Button 
+                        type="submit"
+                        variant={'ghost'}
+                        className='bg-blue-900 text-white'
+                    >
+                        Lưu sản phẩm
+                    </Button>
+                </div>
             </form>
         </section>
     )

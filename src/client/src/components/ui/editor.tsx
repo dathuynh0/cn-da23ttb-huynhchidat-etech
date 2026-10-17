@@ -96,7 +96,7 @@ export default function Editor({ value, onChange, placeholder }: EditorProps) {
               "alignment", "|",
               "bulletedList", "numberedList", "todoList", "outdent", "indent", "|",
               "link", "insertImage", "insertTable", "mediaEmbed", "blockQuote", "|",
-              "findAndReplace", "showBlocks",
+              "findAndReplace",
             ],
             shouldNotGroupWhenFull: true, // toolbar tự xuống dòng, không bị gom vào dấu "⋮"
           },
