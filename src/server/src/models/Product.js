@@ -50,8 +50,8 @@ const variantSchema = new mongoose.Schema({
         uppercase: true
     },
     color: {
-        type: String,
-        required: true
+        type: [String],
+        default: []
     },
     storage: {
         type: String,

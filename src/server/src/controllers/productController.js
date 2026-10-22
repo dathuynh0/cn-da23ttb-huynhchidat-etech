@@ -7,6 +7,7 @@ import {
     deleteImageFromCloudinary,
     uploadImageFromBuffer
 } from '../middlewares/uploadMiddleware.js'
+import { application } from 'express'
 
 
 const PAGE_SIZE = 12
@@ -94,6 +95,45 @@ const getProductByHomePage = async (req, res) => {
     }
 }
 
+// admin
+const getAllProduct = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1
+        const limit = 20
+        const skip = (page - 1) * limit
+
+        const [products, total] = await Promise.all([
+            Product.find()
+            .sort({ createdAt: -1 })
+            .limit(limit)
+            .skip(skip),
+            Product.countDocuments()
+        ])
+
+        return res.status(200).json({ products, total: Math.ceil(total/limit) })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getAllProduct ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const getProductById = async (req, res) => {
+    try {
+        const { productId } = req.params
+
+        const product = await Product.findById(productId)
+
+        if (!product) {
+            return res.status(404).json({ message: 'Không tìm thấy sản phẩm' })
+        }
+
+        return res.status(200).json({ product })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getProductById ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 const createProduct = async (req, res) => {
     const uploadedIds = []
 
@@ -126,7 +166,10 @@ const createProduct = async (req, res) => {
         }
 
         variants = JSON.parse(variants)
-        // specifications = JSON.parse(specifications)
+        variants = variants.map(v => ({
+            ...v,
+            color: v.color.split(',').map(c => c.trim()).filter(Boolean)
+        }))
 
         // hình ảnh con
         const images = []
@@ -139,9 +182,6 @@ const createProduct = async (req, res) => {
             uploadedIds.push(result.public_id)
         }
 
-        const image = images[0]
-
-
         const slug = toSlug(name)
         const product = await Product.create({
             categoryId,
@@ -149,7 +189,7 @@ const createProduct = async (req, res) => {
             supplierId,
             name,
             description,
-            image,
+            image: images[0],
             images,
             variants,
             slug
@@ -183,61 +223,143 @@ const countViewProduct = async (req, res) => {
     }
 }
 
-const updateProduct = async (req, res) => {
-    const uploadedIds = []
+const addImage = async (req, res) => {
+    const publicIds = []
     try {
         const { productId } = req.params
-        const { name, description, categoryId, supplierId, brandId, specifications, variants, imagesDelete } = req.body
         const files = req.files
 
+        if (!files) {
+            return res.status(400).json({ message: 'Không tìm thấy hình ảnh' })
+        }
+
         const product = await Product.findById(productId)
-        if (!product) {
-            return res.status(404).json({ message: 'Không tìm thấy sản phẩm' })
+
+        for (const file of files) {
+            const result = await uploadImageFromBuffer(file.buffer)
+            product.images.push({
+                url: result.secure_url,
+                publicId: result.public_id
+            })
+            publicIds.push(result.public_id)
         }
-
-        if (imagesDelete) {
-            const idsToDelete = typeof imagesDelete === 'string' ? JSON.parse(imagesDelete) : imagesDelete
-            for (const publicId of idsToDelete) {
-                await deleteImageFromCloudinary(publicId)
-            }
-
-            product.images = product.images.filter(image => !imagesDelete.includes(image.publicId))
-        }
-
-        if (files.length > 0) {
-            for (const file of files) {
-                const result = await uploadImageFromBuffer(file.buffer)
-                uploadedIds.push(result.public_id)
-                product.images.push({
-                    url: result.secure_url,
-                    publicId: result.public_id
-                })
-            }
-        }
-
-        product.categoryId = categoryId || product.categoryId
-        product.brandId = brandId || product.brandId
-        product.supplierId = supplierId || product.supplierId
-        product.name = name || product.name
-        product.description = description || product.description
-        // product.specifications = JSON.parse(specifications) || product.specifications
-        product.variants = JSON.parse(variants) || product.variants
-        product.slug = toSlug(name) || product.slug
-
         await product.save()
 
-        return res.status(200).json({ message: 'Cập nhật thông tin sản phẩm thành công', product })
+        return res.status(200).json({ message: 'Thêm ảnh thành công', product })
     } catch (error) {
-        console.error('Lỗi khi gọi hàm updateProduct ', error.message)
-        await Promise.allSettled(uploadedIds.map(id => deleteImageFromCloudinary(id)))
+        console.error('Lỗi khi gọi hàm addImage ', error.message)
+        publicIds.map(async (publicId) => await deleteImageFromCloudinary(publicId))
         return res.status(500).json({ message: 'Lỗi server' })
     }
 }
 
+const addVariant = async (req, res) => {
+    try {
+        const { productId, variant } = req.body
+
+        if (!productId || !variant) {
+            return res.status(400).json({ message: 'Vui lòng điền đầy đủ thông tin' })
+        }
+
+        let product = await Product.findById(productId)
+
+        if (!product) {
+            return res.status(404).json({ message: 'Không tìm thấy sản phẩm' })
+        }
+
+        if (variant.specifications.length === 0) {
+            return res.status(400).json({ message: 'Vui lòng mô tả phiên bản' })
+        }
+
+        const check = product.variants.find(v => v.sku.toUpperCase() === variant.sku.toUpperCase())
+        if (check) {
+            return res.status(400).json({ message: 'Sản phẩm đã tồn tại' })
+        }
+
+        if (variant.main) {
+            product.variants.forEach(v => {
+                v.main = false
+            })
+        }
+
+        variant.color = variant.color.split(',').map(c => c.trim()).filter(Boolean)
+
+        product.variants.push(variant)
+        await product.save()
+
+        return res.status(200).json({ message: 'Thêm loại sản phẩm thành công', product })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm addVariant ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const updateMainVariant = async (req, res) => {
+    try {
+        const { productId, variant } = req.body
+
+        if (!variant) {
+            return res.status(400).json({ message: 'Không thấy phiên bản' })
+        }
+
+        const product = await Product.findById(productId) 
+        if (!product) {
+            return res.status(404).json({ message: 'Sản phẩm không tồn tại' })
+        }
+
+        product.variants.forEach(v => {
+            if (v.sku === variant.sku) {
+                v.main = true
+            }
+            else {
+                v.main = false
+            }
+        })
+        await product.save()
+
+        return res.status(200).json({ message: 'Cập nhật sản phẩm chính thành công', product })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm updateMainVariant ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const updateVariant = async (req, res) => {
+    try {
+        const { productId, variant } = req.body
+
+        const product = await Product.findById(productId) 
+        if (!product) {
+            return res.status(404).json({ message: 'Sản phẩm không tồn tại' })
+        }
+
+        if (typeof variant.color === 'string') {
+            variant.color = variant.color.split(',').map(c => c.trim()).filter(Boolean)
+        }
+
+        const index = product.variants.findIndex(
+            v => v.sku === variant.sku
+        );
+
+        if (index === -1) {
+            return res.status(404).json({ message: 'Phiên bản không tồn tại' });
+        }
+
+        product.variants[index].set(variant)
+        product.save()
+
+        return res.status(200).json({ message: `Cập nhật phiên bản ${variant.sku} thành công`, product })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm updateVariant ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+
+
 const updateMainImage = async (req, res) => {
     try {
-        const { productId } = req.params
-        const file = req.file
+        const { productId, image } = req.body
 
         const product = await Product.findById(productId)
 
@@ -245,18 +367,13 @@ const updateMainImage = async (req, res) => {
             return res.status(404).json({ message: 'Không tìm thấy sản phẩm cần cập nhật'})
         }
 
-        if (file) {
-            await deleteImageFromCloudinary(product.image.publicId)
-            const result = await uploadImageFromBuffer(file.buffer)
-            product.image = {
-                url: result.secure_url,
-                publicId: result.public_id
-            }
+        if (image) {
+            product.image = image
         }
 
         await product.save()
 
-        return res.status(200).json({ message: 'Cập nhật ảnh đại diện cho sản phẩm thành công', imageUrl: product.image.url })
+        return res.status(200).json({ message: 'Cập nhật ảnh đại diện cho sản phẩm thành công', product })
     } catch (error) {
         console.error('Lỗi khi gọi hàm updateMainImage ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -297,6 +414,86 @@ const updateStatusProduct = async (req, res) => {
     }
 }
 
+const deleteVariant = async (req, res) => {
+    try {
+        const { productId, variantId } = req.params
+
+        if (!productId || !variantId) {
+            return res.status(400).json({ message: 'Vui lòng điền đầy đủ thông tin' })
+        }
+
+        const product = await Product.findById(productId)
+
+        if (!product) {
+            return res.status(404).json({ message: 'Sản phẩm không tồn tại' })
+        }
+
+        const variant = product.variants.find(v => v._id.toString() === variantId.toString())
+        if (!variant) {
+            return res.status(404).json({ message: 'Không tìm thấy phiên bản' })
+        }
+
+        if (product.variants.length <= 1) {
+            return res.status(400).json({ message: 'Sản phẩm phải có ít nhất 1 phiên bản' })
+        }
+
+        const wasMain = variant.main === true
+
+        const filterVariant = product.variants.filter(
+            v => v._id.toString() !== variant._id.toString()
+        )
+
+        // Nếu xóa phiên bản chính thì chọn phiên bản khác làm chính
+        if (wasMain) {
+            // Ưu tiên phiên bản đang active, nếu không có thì lấy phiên bản đầu tiên
+            const nextMain = filterVariant.find(v => v.isActive) || filterVariant[0]
+            filterVariant.forEach(v => {
+                v.main = v._id.toString() === nextMain._id.toString()
+            })
+        }
+
+        product.variants = filterVariant
+        await product.save()
+
+        return res.status(200).json({ message: `Xóa phiên bản ${variant.sku} thành công`, product })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm deleteVariant ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const deleteImage = async (req, res) => {
+    try {
+        const { productId, publicId } = req.params
+
+        if (!productId || !publicId) {
+            return res.status(400).json({ message: 'Vui lòng điền đầy đủ thông tin' })
+        }
+
+        const product = await Product.findById(productId)
+        if (!product) {
+            return res.status(400).json({ message: 'Không tìm thấy sản phẩm' })
+        }
+
+        const isMainImage = product.image?.publicId === publicId
+
+        product.images = product.images.filter(i => i.publicId !== publicId)
+
+        // Nếu xóa ảnh chính -> chọn ảnh đầu tiên còn lại làm ảnh chính, hết ảnh thì null
+        if (isMainImage) {
+            product.image = product.images[0]
+        }
+
+        await deleteImageFromCloudinary(publicId)
+        await product.save()
+
+        return res.status(200).json({ message: 'Xóa hình ảnh sản phẩm thành công', product })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm deleteImage ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 const deleteProduct = async (req, res) => {
     try {
         const { productId } = req.params
@@ -314,7 +511,7 @@ const deleteProduct = async (req, res) => {
 
         await product.deleteOne()
 
-        return res.status(200).json({ message: 'Xóa sản phẩm thành công' })
+        return res.status(200).json({ message: 'Xóa sản phẩm thành công', product })
     } catch (error) {
         console.error('Lỗi khi gọi hàm deleteProduct ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -327,9 +524,16 @@ export {
     getProductByHomePage,
     countViewProduct,
     // admin
+    getAllProduct,
+    getProductById,
     createProduct,
-    updateProduct,
+    addVariant,
+    addImage,
+    updateMainVariant,
+    updateVariant,
     updateMainImage,
     updateStatusProduct,
-    deleteProduct
+    deleteVariant,
+    deleteProduct,
+    deleteImage
 }

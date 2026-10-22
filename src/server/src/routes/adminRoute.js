@@ -21,11 +21,18 @@ import {
     updateStatusBrand
 } from '../controllers/brandController.js'
 import { 
+    addVariant,
     createProduct, 
     deleteProduct,
+    deleteVariant,
+    getAllProduct,
+    getProductById,
     updateMainImage,
-    updateProduct,
-    updateStatusProduct
+    updateMainVariant,
+    addImage,
+    updateStatusProduct,
+    updateVariant,
+    deleteImage
 } from '../controllers/productController.js'
 import { 
     createSupplier, 
@@ -80,11 +87,18 @@ router.get('/suppliers', authorization, isAdmin, getSupplierAdmin)
 router.post('/suppliers', authorization, isAdmin, createSupplier)
 
 // product routes
-router.post('/products', authorization, isAdmin, upload.array('images'), createProduct)
-router.put('/products/:productId', authorization, isAdmin, upload.array('images'), updateProduct)
+router.get('/products', authorization, isAdmin, getAllProduct)
+router.get('/products/:productId', authorization, isAdmin, getProductById)
+router.post('/products', authorization, isAdmin, upload.array('images', 10), createProduct)
+router.post('/products/variant', authorization, isAdmin, addVariant)
+router.put('/products/variant', authorization, isAdmin, updateVariant)
+router.patch('/products/main-variant', authorization, isAdmin, updateMainVariant)
+router.patch('/products/main-image', authorization, isAdmin, updateMainImage)
+router.patch('/products/:productId/image', authorization, isAdmin, upload.array('images'), addImage)
 router.patch('/products/:productId/status', authorization, isAdmin, updateStatusProduct)
-router.patch('/products/:productId/main-image', authorization, isAdmin, upload.single('image'), updateMainImage)
 router.delete('/products/:productId', authorization, isAdmin, deleteProduct)
+router.delete('/products/:productId/variant/:variantId', authorization, isAdmin, deleteVariant)
+router.delete('/products/:productId/image/:publicId', authorization, isAdmin, deleteImage)
 
 // productReview route
 router.patch('/reviews/:reviewId/toggle', authorization, isAdmin, toggleReview)
