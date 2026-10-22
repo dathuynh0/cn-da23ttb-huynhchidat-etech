@@ -92,6 +92,7 @@ const CreateProduct = () => {
 
     const onSubmit = async (data: ProductForm) => {
         const { categoryId, brandId, supplierId, name, description, images, variants } = data
+
         await createProduct(categoryId, brandId, supplierId, name, description, images, variants)
         reset()
     }

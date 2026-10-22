@@ -83,9 +83,9 @@ const VariantItem = ({
                     />
                 </FormField>
 
-                <FormField label="Màu sắc" required >
+                <FormField label="Màu sắc (Nếu nhiều màu phân cách bởi dấu ,)" required >
                     <Input
-                        placeholder="Titan tự nhiên"
+                        placeholder="Vd: Titan tự nhiên, Đen Classis"
                         {...register(`variants.${index}.color`, { required: 'Nhập màu' })}
                     />
                 </FormField>
@@ -162,7 +162,7 @@ const VariantItem = ({
                     <SpecGroupItem
                         key={g.id}
                         variantIndex={index}
-                        groupIndex={gi}
+                        groupIndex={gi} 
                         control={control}
                         register={register}
                         onRemoveGroup={() => removeGroup(gi)}

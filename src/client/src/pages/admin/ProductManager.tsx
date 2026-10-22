@@ -1,11 +1,43 @@
+import PaginationAdmin from "@/components/admin/PaginationAdmin"
+import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Plus } from "lucide-react"
-import { useNavigate } from "react-router-dom"
+import { Spinner } from "@/components/ui/spinner"
+import { useProductStore } from "@/stores/useProductStore"
+import { Edit, Plus, Star, Trash } from "lucide-react"
+import { useEffect } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
 
 const ProductManager = () => {
     const navigate = useNavigate()
+    const products = useProductStore.getState().products
+    const { productLoading, getAllProduct, total } = useProductStore()
+
+    const [searchParams, setSetParams] = useSearchParams()
+    const page = parseInt(searchParams.get('page')) || 1
+
+    useEffect(() => {
+        getAllProduct(page)
+    }, [page])
+
+    const handlePageChange = (pageNumber: string) => {
+        setSearchParams((prev: any) => {
+            prev.set('page', pageNumber)
+            return prev
+        });
+        
+        // Tùy chọn: Cuộn mượt lên đầu trang khi chuyển trang
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    if (productLoading) {
+        return (
+            <div className="min-h-[90%] z-20 flex items-center justify-center">
+                <Spinner /> Đang tải dữ liệu...
+            </div>
+        )
+    }
 
     return (
         <section className="p-4 space-y-3">
@@ -40,6 +72,95 @@ const ProductManager = () => {
                     </Button>
                 </div>
             </div>
+
+            <table className="w-full text-sm border-2">
+                <thead>
+                    <tr className="border-b border-slate-200 bg-gray-200 text-left font-semibold tracking-wider text-slate-700">
+                        <th className="px-5 py-2">Sản phẩm</th>
+                        <th className="px-5 py-2">Tên sản phẩm</th>
+                        <th className="px-5 py-2">Đã bán</th>
+                        <th className="px-5 py-2">Trung bình đánh giá</th>
+                        <th className="px-5 py-2">Trạng thái</th>
+                        <th className="px-5 py-2">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {
+                        products.length !== 0 ? (
+                            products.map(p => {
+                                return (
+                                    <tr
+                                        key={p._id}
+                                        className="border-b border-slate-200 transition-colors hover:bg-slate-50"
+                                    >
+                                        {/* Ảnh */}
+                                        <td className="px-5 py-3 align-middle">
+                                            <img
+                                                src={p.image?.url}
+                                                alt={p.name}
+                                                className="h-16 w-16 rounded-lg border border-slate-200 object-cover"
+                                            />
+                                        </td>
+
+                                        {/* Tên sản phẩm */}
+                                        <td className="px-5 py-3 align-middle font-medium text-slate-900">
+                                            <span className="line-clamp-2">{p.name}</span>
+                                        </td>
+
+                                        {/* Đã bán */}
+                                        <td className="px-5 py-3 align-middle text-slate-700">
+                                            {Number(p.soldCount ?? 0).toLocaleString("vi-VN")}
+                                        </td>
+
+                                        {/* Đánh giá */}
+                                        <td className="px-5 py-3 align-middle">
+                                            <div className="flex items-center gap-1.5">
+                                                <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
+                                                <span className="font-medium text-slate-800">
+                                                    {Number(p.ratingAvg ?? 0).toFixed(1)}
+                                                </span>
+                                            </div>
+                                        </td>
+
+                                        <td>
+                                            {
+                                                p.status === 'active' ? <Badge variant="ghost" className="text-green-900 bg-green-200">Đang hoạt động</Badge>
+                                                : p.status === 'inactive' ? <Badge variant='ghost' className="text-slate-900 bg-slate-200">Đang ẩn</Badge>
+                                                : <Badge variant='destructive'>Hết hàng</Badge>
+                                            }
+                                        </td>
+
+                                        <td className="px-5 py-2 space-x-2">
+                                            <Button
+                                                onClick={() => navigate(`${p._id}/edit`)}
+                                                title="Chỉnh sửa"
+                                                variant='ghost'
+                                                className="h-8 w-8 rounded-lg text-slate-500 hover:bg-amber-100 hover:text-amber-600"
+                                            >
+                                                <Edit className="h-4 w-4"/>
+                                            </Button>
+                                            <Button
+                                                variant='destructive'
+                                                title='Xóa'
+                                            >
+                                                <Trash className="h-4 w-4"/>
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                )
+                            })
+                        ) : (
+                            <tr>
+                                <td colSpan={6} className="px-5 py-12 text-center text-slate-400">
+                                    Chưa có sản phẩm nào
+                                </td>
+                            </tr>
+                        )
+                    }
+                </tbody>
+            </table>
+
+            { total > 1 && <PaginationAdmin currentPage={page} onChange={handlePageChange} totalPage={total}/> }
         </section>
     )
 }

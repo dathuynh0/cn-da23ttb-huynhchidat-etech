@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import type { Variant } from '@/types/other'
 
 interface ProductForm {
+    _id?: string;
     categoryId: string;
     brandId: string;
     supplierId: string;

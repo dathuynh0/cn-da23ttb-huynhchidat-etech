@@ -82,14 +82,15 @@ interface Attribute {
     value: string;
 } 
 
-interface Specification {
+export interface Specification {
     group: string;
     attributes: Attribute[]
 }
 
 export interface Variant {
+    _id: string;
     sku: string;
-    color: string;
+    color: string | [];
     storage: string;
     ram: string;
     price: number;
@@ -98,4 +99,23 @@ export interface Variant {
     isActive: boolean;
     main: boolean;
     specifications: Specification[]
+}
+
+export interface Product {
+    _id: string;
+    categoryId: string;
+    brandId: string;
+    supplierId: string;
+    name: string;
+    description: string;
+    slug: string;
+    image: Avatar;
+    images: Avatar[];
+    variants: Variant[];
+    countView: number;
+    soldCount: number;
+    ratingCount: number;
+    ratingAvg: number;
+    hot: boolean;
+    status: string; 
 }

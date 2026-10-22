@@ -89,12 +89,12 @@ const CategoryManager = () => {
             <table className="w-full text-sm border-2">
                 <thead>
                     <tr className="border-b border-slate-200 bg-gray-200 text-left font-semibold tracking-wider text-slate-700">
-                        <th className="px-5 py-3">Tên danh mục</th>
-                        <th className="px-5 py-3 text-center">Số danh mục con</th>
-                        <th className="px-5 py-3 text-center">Tổng sản phẩm</th>
-                        <th className="px-5 py-3">Trạng thái</th>
-                        <th className="px-5 py-3">Danh mục con</th>
-                        <th className="px-5 py-3 text-right">Thao tác</th>
+                        <th className="px-5 py-2">Tên danh mục</th>
+                        <th className="px-5 py-2 text-center">Số danh mục con</th>
+                        <th className="px-5 py-2 text-center">Tổng sản phẩm</th>
+                        <th className="px-5 py-2">Trạng thái</th>
+                        <th className="px-5 py-2">Danh mục con</th>
+                        <th className="px-5 py-2 text-right">Thao tác</th>
                     </tr>
                 </thead>
 
@@ -108,21 +108,21 @@ const CategoryManager = () => {
                                 key={c._id}
                                 className="border transition-colors hover:bg-slate-100"
                             >
-                                <td className="px-5 py-3">
+                                <td className="px-5 py-2">
                                     <span className="font-medium text-slate-900">{c.name}</span>
                                 </td>
 
-                                <td className="px-5 py-3 text-center">
+                                <td className="px-5 py-2 text-center">
                                     <span className="inline-flex min-w-8 justify-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
                                         {c.children.length}
                                     </span>
                                 </td>
 
-                                <td className="px-5 py-3 text-center font-semibold text-slate-700">
+                                <td className="px-5 py-2 text-center font-semibold text-slate-700">
                                     {total}
                                 </td>
 
-                                <td className="px-5 py-3">
+                                <td className="px-5 py-2">
                                     { 
                                         c.status === 'active' ? 
                                         <Badge variant={'ghost'} className="bg-green-200 text-green-900">Đang hoạt động</Badge> : 
@@ -130,7 +130,7 @@ const CategoryManager = () => {
                                     }
                                 </td>
 
-                                <td className="px-5 py-3">
+                                <td className="px-5 py-2">
                                     <Button
                                         onClick={() => setChild(c.children)}
                                         variant="ghost"
@@ -142,7 +142,7 @@ const CategoryManager = () => {
                                     </Button>
                                 </td>
 
-                                <td className="px-5 py-3">
+                                <td className="px-5 py-2">
                                     <div className="flex items-center justify-end gap-1.5">
                                         <Button
                                             variant="outline"

@@ -1,5 +1,13 @@
-import type { User } from "./user"
-import type { Analysis, Brand, Category, PendingOrder, StockVariant, Variant } from "./other"
+import type { Avatar, User } from "./user"
+import type { 
+    Analysis, 
+    Brand, 
+    Category, 
+    PendingOrder, 
+    Product, 
+    StockVariant, 
+    Variant 
+} from "./other"
 import type { Supplier } from "./other"
 
 export interface AuthState {
@@ -120,9 +128,12 @@ export interface BrandState {
 }
 
 export interface ProductState {
-
+    products: Product[];
+    total: number;
     productLoading: boolean;
 
+    getAllProduct: (page: number) => void;
+    getProductById: (productId: string) => void;
     createProduct: (
         categoryId: string,
         brandId: string,
@@ -131,5 +142,15 @@ export interface ProductState {
         description: string,
         images: FileList,
         variants: Variant[]
+    ) => Promise<void>;
+    addVariant: (productId: string, variant: Variant) => Promise<boolean>;
+    updateVariant: (productId: string, variant: Variant) => Promise<boolean>;
+    updateMainVariant: (productId: string, variant: Variant) => Promise<void>;
+    updateMainImage: (productId: string, image: Avatar) => Promise<void>;
+    addImage: (productId: string, files: FileList) => Promise<void>;
+    deleteImage: (productId: string, publicId: string) => Promise<void>;
+    deleteVariant: (
+        productId: string,
+        variantId: string
     ) => Promise<void>;
 }

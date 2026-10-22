@@ -4,7 +4,36 @@ import { toast } from "sonner"
 import { create } from "zustand"
 
 export const useProductStore = create<ProductState>((set, get) => ({
+    products: [],
+    total: 1,
     productLoading: false,
+
+    getAllProduct: async (page) => {
+        try {
+            set({ productLoading: true })
+
+            const { products, total } = await productService.getAllProduct(page)
+            set({ products, total })
+        } catch (error) {
+            console.error(error)
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+
+    getProductById: async (productId) => {
+        try {
+            set({ productLoading: true })
+
+            const { product } = await productService.getProductById(productId)
+            set({ products: [product] })
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        } finally {
+            set({ productLoading: false })
+        }
+    },
 
     createProduct: async (
         categoryId,
@@ -24,6 +53,136 @@ export const useProductStore = create<ProductState>((set, get) => ({
         } catch (error: any) {
             console.error(error)
             toast.error(error.response.data.message || 'Tạo sản phẩm thất bại')
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+
+    addVariant: async (productId, variant) => {
+        try {
+            set({ productLoading: true })
+            
+            const { message, product } = await productService.addVariant(productId, variant)
+            set((state) => ({
+                products: state.products.map((p) => p._id === productId ? product : p)
+            }))
+
+            toast.success(message)
+            return true
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+            return false
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+
+    updateVariant: async (productId, variant) => {
+        try {
+            set({ productLoading: true })
+            
+            const { message, product } = await productService.updateVariant(productId, variant)
+            set((state) => ({
+                products: state.products.map((p) => p._id === productId ? product : p)
+            }))
+
+            toast.success(message)
+            return true
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+            return false
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+
+    updateMainVariant: async (productId, variant) => {
+        try {
+            set({ productLoading: true })
+            
+            const { message, product } = await productService.updateMainVariant(productId, variant)
+            set((state) => ({
+                products: state.products.map((p) => p._id === productId ? product : p)
+            }))
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+
+    updateMainImage: async (productId, image) => {
+        try {
+            set({ productLoading: true })
+            
+            const { message, product } = await productService.updateMainImage(productId, image)
+            set((state) => ({
+                products: state.products.map((p) => p._id === productId ? product : p)
+            }))
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+
+    addImage: async (productId, files) => {
+        try {
+            set({ productLoading: true })
+            
+            const { message, product } = await productService.addImage(productId, files)
+            set((state) => ({
+                products: state.products.map((p) => p._id === productId ? product : p)
+            }))
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+
+    deleteImage: async (productId, publicId) => {
+        try {
+            set({ productLoading: true })
+
+            const { message, product } = await productService.deleteImage(productId, publicId)
+            set((state) => ({
+                products: state.products.map((p) => p._id === productId ? product : p)
+            }))
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+    
+    deleteVariant: async (productId, variantId) => {
+        try {
+            set({ productLoading: true })
+
+            const { message, product } = await productService.deleteVariant(productId, variantId)
+            set((state) => ({
+                products: state.products.map((p) => p._id === productId ? product : p)
+            }))
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
         } finally {
             set({ productLoading: false })
         }
