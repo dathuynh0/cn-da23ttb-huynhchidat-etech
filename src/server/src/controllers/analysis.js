@@ -226,34 +226,33 @@ const getTopProducts = async (req, res) => {
 // Cảnh báo tồn kho hoặc hết hàng
 const getLowStock = async (req, res) => {
     try {
-        const threshold = 5
+        const threshold = Number(req.query.threshold) || 5
 
-        const variants = await Product.aggregate([
+        const items = await Product.aggregate([
             { $unwind: '$variants' },
-            {
-                $match: {
-                    'variants.isActive': true,
-                    'variants.quantity': { $lte: threshold }
-                }
-            },
+            // Bỏ qua phiên bản bạn chủ động ẩn (inactive)
+            { $match: { 'variants.status': { $ne: 'inactive' } } },
+            { $unwind: '$variants.attributes' },
+            { $match: { 'variants.attributes.stock': { $lte: threshold } } },
             {
                 $project: {
                     _id: 0,
                     productId: '$_id',
                     name: 1,
                     image: '$image',
+                    variantId: '$variants._id',
                     sku: '$variants.sku',
-                    color: '$variants.color',
                     storage: '$variants.storage',
                     ram: '$variants.ram',
-                    quantity: '$variants.quantity'
+                    color: '$variants.attributes.color',
+                    quantity: '$variants.attributes.stock'
                 }
             },
-            { $sort: { quantity: 1 } }
+            { $sort: { quantity: 1, name: 1 } }
         ])
 
-        const outOfStock = variants.filter(v => v.quantity === 0)
-        const lowStock = variants.filter(v => v.quantity > 0)
+        const outOfStock = items.filter(v => v.quantity === 0)
+        const lowStock = items.filter(v => v.quantity > 0)
 
         return res.status(200).json({ outOfStock, lowStock })
     } catch (error) {

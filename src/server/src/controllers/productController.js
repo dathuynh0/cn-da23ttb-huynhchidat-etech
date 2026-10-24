@@ -138,10 +138,10 @@ const createProduct = async (req, res) => {
     const uploadedIds = []
 
     try {
-        let { categoryId, brandId, supplierId, name, description, variants } = req.body
+        let { categoryId, brandId, name, description, variants } = req.body
         const files = req.files
 
-        if (!categoryId || !brandId || !supplierId || !name || !description || !variants || !files) {
+        if (!categoryId || !brandId || !name || !description || !variants || !files) {
             return res.status(400).json({ message: 'Vui lòng điền đầy đủ thông tin' })
         }
 
@@ -155,21 +155,12 @@ const createProduct = async (req, res) => {
             return res.status(404).json({ message: 'Không tìm thấy thương hiệu' })
         }
 
-        const supplier = await Supplier.findById(supplierId)
-        if (!supplier) {
-            return res.status(404).json({ message: 'Không tìm thấy nhà cung cấp' })
-        }
-
         const existingProduct = await Product.findOne({ name })
         if (existingProduct) {
             return res.status(400).json({ message: 'Sản phẩm đã tồn tại' })
         }
 
         variants = JSON.parse(variants)
-        variants = variants.map(v => ({
-            ...v,
-            color: v.color.split(',').map(c => c.trim()).filter(Boolean)
-        }))
 
         // hình ảnh con
         const images = []
@@ -186,7 +177,6 @@ const createProduct = async (req, res) => {
         const product = await Product.create({
             categoryId,
             brandId,
-            supplierId,
             name,
             description,
             image: images[0],
@@ -282,8 +272,6 @@ const addVariant = async (req, res) => {
             })
         }
 
-        variant.color = variant.color.split(',').map(c => c.trim()).filter(Boolean)
-
         product.variants.push(variant)
         await product.save()
 
@@ -333,10 +321,6 @@ const updateVariant = async (req, res) => {
             return res.status(404).json({ message: 'Sản phẩm không tồn tại' })
         }
 
-        if (typeof variant.color === 'string') {
-            variant.color = variant.color.split(',').map(c => c.trim()).filter(Boolean)
-        }
-
         const index = product.variants.findIndex(
             v => v.sku === variant.sku
         );
@@ -382,7 +366,7 @@ const updateMainImage = async (req, res) => {
 
 const updateStatusProduct = async (req, res) => {
     try {
-        const { productId } = req.params
+        const { productId, sku } = req.params
         const { status } = req.body
 
         const statusProduct = [
@@ -404,12 +388,38 @@ const updateStatusProduct = async (req, res) => {
             return res.status(404).json({ message: 'Không tìm thấy sản phẩm cần cập nhật' })
         }
 
-        product.status = status
+        for (const v of product.variants) {
+            if (v.sku === sku) {
+                v.status = status
+            }
+        }
         await product.save()
 
         return res.status(200).json({ message: 'Cập nhật trạng thái thành công', product })
     } catch (error) {
         console.error('Lỗi khi gọi hàm updateStatusProduct ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const updateProduct = async (req, res) => {
+    try {
+        const { productId, name, categoryId, brandId, description } = req.body
+
+        if (!productId || !name || !categoryId || !brandId || !description) {
+            return res.status(400).json({ message: 'Vui lòng gửi đầy đủ thông tin' })
+        }
+
+        const product = await Product.findById(productId)
+        product.name = name
+        product.categoryId = categoryId
+        product.brandId = brandId
+        product.description = description
+        await product.save()
+
+        return res.status(200).json({ message: 'Cập nhật sản phẩm thành công', product })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm upadateProduct ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
     }
 }
@@ -533,6 +543,7 @@ export {
     updateVariant,
     updateMainImage,
     updateStatusProduct,
+    updateProduct,
     deleteVariant,
     deleteProduct,
     deleteImage

@@ -5,6 +5,7 @@ import {
 } from 'vnpay'
 import Order from '../models/Order.js'
 import Cart from '../models/Cart.js'
+import Product from '../models/Product.js'
 
 const vnpay = new VNPay({
     tmnCode: process.env.VNP_TMN_CODE,
@@ -47,7 +48,7 @@ const restoreStock = async (items) => {
         const variant = product.variants.find(p => p.sku === i.sku)
 
         variant.quantity += i.quantity
-        if (product.status === 'outOfStock') product.status = 'active'
+        if (variant.status === 'outOfStock') variant.status = 'active'
         await product.save()
     }
 }
@@ -92,6 +93,18 @@ const processVnpayResult = async (query, isSuccess) => {
                     $pull: { items: { sku: { $in: order.items.map(i => i.sku) } } }
                 }
             )
+            // cập nhật số lượng tồn
+            for (const item of order.items) {
+                const product = await Product.findOne({ _id: item.productId })
+
+                const variant = product.variants.find(v => v.sku === item.sku)
+                const color = variant.attributes.find(a => a.color === item.color)
+
+                color.stock -= item.quantity
+                product.soldCount += item.quantity
+
+                await product.save()
+            }
             
             return { result: 'PROCESSED', status }
         }

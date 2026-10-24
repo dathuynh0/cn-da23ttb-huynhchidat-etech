@@ -40,6 +40,11 @@ const orderItemSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    color: {
+        type: String,
+        trim: true,
+        required: true
+    },
     name: {
         type: String,
         required: true

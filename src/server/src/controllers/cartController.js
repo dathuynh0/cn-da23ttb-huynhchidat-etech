@@ -20,9 +20,9 @@ const getProductFromCart = async (req, res) => {
 const addToCart = async (req, res) => {
     try {
         const user = req.user
-        const { productId, sku, quantity, price } = req.body
+        const { productId, sku, color, quantity, price } = req.body
 
-        if (!productId || !sku || !quantity || !price) {
+        if (!productId || !sku || !color || !quantity || !price) {
             return res.status(400).json({ message: 'Vui lòng gửi đầy đủ thông tin' })
         }
 
@@ -40,6 +40,11 @@ const addToCart = async (req, res) => {
             return res.status(400).json({ message: 'Mã sản phẩm không đúng' })
         }
 
+        const correctColor = check.attributes.find(a => a.color.toLowerCase() === color.toLowerCase())
+        if (!correctColor) {
+            return res.status(400).json({ message: 'Màu sản phẩm không tồn tại' })
+        }
+
         let cart = await Cart.findOne({ userId: user._id })
 
         if (cart) {
@@ -51,6 +56,7 @@ const addToCart = async (req, res) => {
             cart.items.push({
                 productId,
                 sku,
+                color,
                 quantity,
                 price
             })
@@ -62,6 +68,7 @@ const addToCart = async (req, res) => {
                 items: [{
                     productId,
                     sku,
+                    color,
                     quantity,
                     price
                 }]

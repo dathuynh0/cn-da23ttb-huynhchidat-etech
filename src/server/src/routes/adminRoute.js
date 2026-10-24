@@ -32,7 +32,8 @@ import {
     addImage,
     updateStatusProduct,
     updateVariant,
-    deleteImage
+    deleteImage,
+    updateProduct
 } from '../controllers/productController.js'
 import { 
     createSupplier, 
@@ -65,6 +66,9 @@ import {
     getOrder, 
     updateOrderStatus
 } from '../controllers/orderController.js'
+import { 
+    createImportReceipt 
+} from '../controllers/importReceiptController.js'
 
 const router = express.Router()
 
@@ -91,6 +95,7 @@ router.get('/products', authorization, isAdmin, getAllProduct)
 router.get('/products/:productId', authorization, isAdmin, getProductById)
 router.post('/products', authorization, isAdmin, upload.array('images', 10), createProduct)
 router.post('/products/variant', authorization, isAdmin, addVariant)
+router.put('/products', authorization, isAdmin, updateProduct)
 router.put('/products/variant', authorization, isAdmin, updateVariant)
 router.patch('/products/main-variant', authorization, isAdmin, updateMainVariant)
 router.patch('/products/main-image', authorization, isAdmin, updateMainImage)
@@ -127,6 +132,9 @@ router.get('/analysis/pending', authorization, isAdmin, getPendingOrders)
 router.get('/analysis/recent', authorization, isAdmin, getRecentOrders)
 router.get('/analysis/top-product', authorization, isAdmin, getTopProducts)
 router.get('/analysis/low-stock', authorization, isAdmin, getLowStock)
+
+// import receipt
+router.post('/imports', authorization, isAdmin, createImportReceipt)
 
 
 export default router

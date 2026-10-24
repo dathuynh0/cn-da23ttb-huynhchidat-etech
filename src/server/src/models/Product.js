@@ -49,10 +49,21 @@ const variantSchema = new mongoose.Schema({
         trim: true,
         uppercase: true
     },
-    color: {
-        type: [String],
-        default: []
+    attributes: [{
+        color: {
+            type: String,
+            required: true,
+            trim: true,
+            lowercase: true
+        },
+        stock: {
+            type: Number,
+            default: 0
+        }
     },
+    {
+        _id: false
+    }],
     storage: {
         type: String,
     },
@@ -68,16 +79,6 @@ const variantSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
-    quantity: {
-        type: Number,
-        required: true,
-        min: 0,
-        default: 0
-    },
-    isActive: {
-        type: Boolean,
-        default: true
-    },
     main: {
         type: Boolean,
         default: false
@@ -85,6 +86,11 @@ const variantSchema = new mongoose.Schema({
     specifications: {
         type: [specificationSchema],
         default: []
+    },
+    status: {
+        type: String,
+        enum: ['active', 'inactive', 'outOfStock'],
+        default: 'outOfStock'
     }
 })
 
@@ -98,12 +104,6 @@ const productSchema = new mongoose.Schema({
     brandId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Brand',
-        required: true,
-        index: true
-    },
-    supplierId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Supplier',
         required: true,
         index: true
     },
@@ -161,11 +161,6 @@ const productSchema = new mongoose.Schema({
     hot: {
         type: Boolean,
         default: false
-    },
-    status: {
-        type: String,
-        enum: ['active', 'inactive', 'outOfStock'],
-        default: 'active'
     }
 },
 {

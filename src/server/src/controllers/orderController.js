@@ -63,23 +63,29 @@ const createOrder = async (req, res) => {
         for (const i of items) {
             const product = products.find(pro => pro._id.toString() === i.productId.toString()) // 1 sản phẩm
             
-            if (!product || product.status !== 'active') {
+            if (!product) {
                 return res.status(400).json({ message: 'Sản phẩm không còn bán' })
             }
 
-            const variant = product.variants.find(v => v.sku === i.sku.toUpperCase() && v.isActive)
+            const variant = product.variants.find(v => v.sku === i.sku.toUpperCase())
             
             if (!variant) {
                 return res.status(400).json({ message: `Phiên bản ${i.sku} không còn bán` })
             }
 
-            if (variant.quantity < i.quantity) {
+            const color = variant.attributes.find(a => a.color === i.color)
+            if (!color) {
+                return res.status(400).json({ message: `Sản phẩm không có màu ${i.color}` })
+            }
+
+            if (color.stock < i.quantity) {
                 return res.status(400).json({ message: `Sản phẩm ${product.name} không đủ số lượng để bán` })
             }
 
             productItems.push({
                 productId: product._id,
                 sku: variant.sku,
+                color: i.color,
                 name: product.name,
                 image: product.image.url,
                 price: variant.salePrice > 0 ? variant.salePrice : variant.price,
@@ -116,26 +122,21 @@ const createOrder = async (req, res) => {
         }
         const finalPrice = totalPrice + shippingFee - discount
 
-        // trừ tồn kho
-        for (const p of productItems) {
-            const product = await Product.findById(p.productId)
-            const variant = product?.variants.find(v => v.sku === p.sku)
-
-            variant.quantity -= p.quantity
-
-            // cập nhật trạng thái nếu hết hàng
-            if (variant.quantity === 0) {
-                product.status = 'outOfStock'
-            }
-
-            await product.save()
-        }
 
         if (paymentMethod === 'cod') {
             // xóa giỏ hàng
             cart.items.pull({ sku: productItems.sku });
         
             await cart.save()
+            // trừ tồn kho
+            for (const p of productItems) {
+                const product = await Product.findById(p.productId)
+                const variant = product?.variants.find(v => v.sku === p.sku)
+                const color = variant?.attributes.find(a => a.color === p.color)
+                color.stock -= p.quantity
+
+                await product.save()
+            }
 
             const order = await Order.create({
                 userId: user._id,
