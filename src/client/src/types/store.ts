@@ -3,6 +3,7 @@ import type {
     Analysis, 
     Brand, 
     Category, 
+    ImportReceipt, 
     PendingOrder, 
     Product, 
     StockVariant, 
@@ -133,6 +134,7 @@ export interface ProductState {
     productLoading: boolean;
 
     getAllProduct: (page: number) => void;
+    getProductByAdmin: () => void;
     getProductById: (productId: string) => void;
     createProduct: (
         categoryId: string,
@@ -160,4 +162,17 @@ export interface ProductState {
         variantId: string
     ) => Promise<void>;
     deleteProduct: (productId: string) => Promise<void>;
+}
+
+export interface ImportReceiptState {
+    importReceipts: ImportReceipt[];
+    total: number;
+    importLoading: boolean;
+
+    createImportReceipt: (
+        supplierId: string,
+        items: [],
+        note: string
+    ) => Promise<boolean>;
+    getImport: (page: string) => void;
 }

@@ -45,7 +45,7 @@ const items = [
         url: '/admin/products'
     },
     {
-        name: 'Quản lý kho hàng',
+        name: 'Quản lý nhập hàng',
         icon: Warehouse,
         url: '/admin/warehouses'
     },

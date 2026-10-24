@@ -123,3 +123,21 @@ export interface Product {
     ratingAvg: number;
     hot: boolean;
 }
+
+interface ImportItems {
+    sku: string;
+    color: string;
+    quantity: number;
+    importPrice: number;
+    total: number
+}
+
+export interface ImportReceipt {
+    _id: string;
+    code: string;
+    supplierId: string;
+    items: ImportItems[];
+    note: string;
+    total: number;
+    createdAt: Date;
+}

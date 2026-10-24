@@ -9,6 +9,12 @@ export const productService = {
         return response.data
     },
 
+    getProductByAdmin: async () => {
+        const response = await api.get(`/admin/products/all`, { withCredentials: true })
+
+        return response.data
+    },
+
     getProductById: async (productId: string) => {
         const response = await api.get(`/admin/products/${productId}`, { withCredentials: true })
 

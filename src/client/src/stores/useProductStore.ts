@@ -21,6 +21,15 @@ export const useProductStore = create<ProductState>((set, get) => ({
         }
     },
 
+    getProductByAdmin: async () => {
+        try {
+            const { products } = await productService.getProductByAdmin()
+            set({ products })
+        } catch (error) {
+            console.error(error)
+        }
+    },
+
     getProductById: async (productId) => {
         try {
             set({ productLoading: true })
