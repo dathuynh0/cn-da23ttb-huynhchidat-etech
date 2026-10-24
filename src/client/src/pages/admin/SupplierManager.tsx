@@ -114,9 +114,9 @@ const SupplierManager = () => {
                                                     <DialogTrigger><Trash2  className="w-4 h-4"/></DialogTrigger>
                                                     <DialogContent>
                                                         <DialogHeader>
-                                                            <DialogTitle className={`text-center`}>Bạn có muốn xóa danh mục {s.name}</DialogTitle>
+                                                            <DialogTitle className={`text-center`}>Bạn có muốn xóa nhà cung cấp {s.name}</DialogTitle>
                                                             <DialogDescription className={`text-center`}>
-                                                                Nếu xóa danh mục sẽ không thể khôi phục.
+                                                                Nếu xóa nhà cung cấp sẽ không thể khôi phục.
                                                             </DialogDescription>
                                                         </DialogHeader>
                                                         <DialogFooter>

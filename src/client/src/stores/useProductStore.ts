@@ -38,7 +38,6 @@ export const useProductStore = create<ProductState>((set, get) => ({
     createProduct: async (
         categoryId,
         brandId,
-        supplierId,
         name,
         description,
         images,
@@ -47,7 +46,7 @@ export const useProductStore = create<ProductState>((set, get) => ({
         try {
             set({ productLoading: true })
 
-            const { message } = await productService.createProduct(categoryId, brandId, supplierId, name, description, images, variants) 
+            const { message } = await productService.createProduct(categoryId, brandId, name, description, images, variants) 
 
             toast.success(message)
         } catch (error: any) {
@@ -152,6 +151,31 @@ export const useProductStore = create<ProductState>((set, get) => ({
         }
     },
 
+    updateProduct: async (
+        productId,
+        name,
+        categoryId,
+        brandId,
+        description
+    ) => {
+        try {
+            set({ productLoading: true })
+
+            const { message, product } = await productService.updateProduct(productId, name, categoryId, brandId, description)
+
+            set((state) => ({
+                products: state.products.map(p => p._id === product._id ? product : p)
+            }))
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+
     deleteImage: async (productId, publicId) => {
         try {
             set({ productLoading: true })
@@ -177,6 +201,24 @@ export const useProductStore = create<ProductState>((set, get) => ({
             const { message, product } = await productService.deleteVariant(productId, variantId)
             set((state) => ({
                 products: state.products.map((p) => p._id === productId ? product : p)
+            }))
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+
+    deleteProduct: async (productId) => {
+        try {
+            set({ productLoading: true })
+
+            const { message, product } = await productService.deleteProduct(productId)
+            set((state) => ({
+                products: state.products.filter((p) => p._id !== product._id)
             }))
 
             toast.success(message)

@@ -14,7 +14,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 
 const BrandManager = () => {
     const brands = useBrandStore.getState().brands
-    const { getAllBrand, total, deleteBrand, brandLoading } = useBrandStore()
+    const { getBrand, total, deleteBrand, brandLoading } = useBrandStore()
     const navigate = useNavigate()
     const [searchParams, setSearchParams] = useSearchParams()
     const page = parseInt(searchParams.get('page')) || 1
@@ -22,7 +22,7 @@ const BrandManager = () => {
     const [edit, setEdit] = useState<Brand | null>(null)
 
     useEffect(() => {
-        getAllBrand(page)
+        getBrand(page)
     }, [])
 
     const handlePageChange = (pageNumber: string) => {
@@ -141,9 +141,9 @@ const BrandManager = () => {
                                                 <DialogTrigger><Trash2  className="w-4 h-4"/></DialogTrigger>
                                                 <DialogContent>
                                                     <DialogHeader>
-                                                        <DialogTitle className={`text-center`}>Bạn có muốn xóa danh mục {b.name}</DialogTitle>
+                                                        <DialogTitle className={`text-center`}>Bạn có muốn xóa thương hiệu {b.name}</DialogTitle>
                                                         <DialogDescription className={`text-center`}>
-                                                            Nếu xóa danh mục sẽ không thể khôi phục.
+                                                            Nếu xóa thương hiệu sẽ không thể khôi phục.
                                                         </DialogDescription>
                                                     </DialogHeader>
                                                     <DialogFooter>

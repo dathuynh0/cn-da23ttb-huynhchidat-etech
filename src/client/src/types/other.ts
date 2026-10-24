@@ -55,6 +55,7 @@ export interface StockVariant {
 
 export interface PendingOrder {
     _id: string;
+    orderCode: string;
     userId: {
         fullName: string;
         avatar: {
@@ -62,7 +63,7 @@ export interface PendingOrder {
             publicId: string
         }
     }; 
-     items: { quantity: number }[]
+    items: { quantity: number }[]
     finalPrice: number;
     paymentMethod: string;
     createdAt: string;
@@ -90,13 +91,17 @@ export interface Specification {
 export interface Variant {
     _id: string;
     sku: string;
-    color: string | [];
+    attributes: [
+        {
+            color: string,
+            stock: number
+        }
+    ]
     storage: string;
     ram: string;
     price: number;
     salePrice: number;
-    quantity: number;
-    isActive: boolean;
+    status: string;
     main: boolean;
     specifications: Specification[]
 }
@@ -117,5 +122,4 @@ export interface Product {
     ratingCount: number;
     ratingAvg: number;
     hot: boolean;
-    status: string; 
 }

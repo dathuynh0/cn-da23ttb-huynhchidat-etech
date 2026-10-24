@@ -51,22 +51,12 @@ const PendingOrdersTable = ({ pendingOrders }: Props) => {
                                     return (
                                         <tr key={order._id} className='border-b last:border-0 hover:bg-muted/50'>
                                             <td className='px-3 py-2 font-mono text-xs'>
-                                                #{order._id.slice(-6).toUpperCase()}
+                                                #{order.orderCode.slice(-6).toUpperCase()}
                                             </td>
 
                                             <td className='px-3 py-2'>
-                                                <div className='flex items-center gap-2'>
-                                                    {order.userId?.avatar ? (
-                                                        <img
-                                                            src={order.userId.avatar.url || 'https://res.cloudinary.com/cej2xyqc/image/upload/v1791794041/avatar-tr%E1%BA%AFng.jpg'}
-                                                            alt={order.userId.fullName}
-                                                            className='h-7 w-7 rounded-full object-cover'
-                                                        />
-                                                    ) : (
-                                                        <div className='flex h-7 w-7 items-center justify-center rounded-full bg-muted text-xs font-medium'>
-                                                            {order.userId?.fullName}
-                                                        </div>
-                                                    )}
+                                                <div className='text-xs font-medium'>
+                                                    {order.userId?.fullName}
                                                 </div>
                                             </td>
 

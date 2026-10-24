@@ -1,177 +1,211 @@
-import {
-  Controller, useFieldArray,
-  type Control, type FieldErrors, type UseFormRegister,
-} from 'react-hook-form';
-import { Plus, Star, Trash2 } from 'lucide-react';
-import SpecGroupItem from './SpecGroupItem';
-import FormField from './FormField';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
-import type { Variant } from '@/types/other';
-
-interface ProductForm {
-    categoryId: string;
-    brandId: string;
-    supplierId: string;
-    name: string;
-    description: string;
-    images: FileList | [];
-    variants: Variant[];
-}
+import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { Plus, Star, Trash2, X } from "lucide-react"
+import { useFieldArray, useWatch, type Control, type UseFormRegister } from "react-hook-form"
 
 interface Props {
-  index: number;
-  control: Control<ProductForm>;
-  register: UseFormRegister<ProductForm>;
-  errors: FieldErrors<ProductForm>;
-  isMain: boolean;
-  onSetMain: () => void;
-  onRemove: () => void;
-  canRemove: boolean;
+    index: number
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    control: Control<any>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    register: UseFormRegister<any>
+    isMain: boolean
+    onSetMain: () => void
+    onRemove: () => void
+    canRemove: boolean
 }
 
-const VariantItem = ({
-  index, control, register, isMain, onSetMain, onRemove, canRemove,
-}: Props) => {
-  const {
-    fields: groupFields, append: appendGroup, remove: removeGroup,
-  } = useFieldArray({ control, name: `variants.${index}.specifications` });
+/* ---------- 1 nhóm thông số: group + nhiều cặp key/value ---------- */
+const SpecGroup = ({
+    base, control, register, onRemoveGroup,
+}: {
+    base: string // vd: variants.0.specifications.1
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    control: Control<any>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    register: UseFormRegister<any>
+    onRemoveGroup: () => void
+}) => {
+    const { fields, append, remove } = useFieldArray({ control, name: `${base}.attributes` })
 
-
-  return (
-    <Card className={isMain ? 'border-primary/60 shadow-sm' : ''}>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+    return (
+        <div className="rounded-lg border bg-muted/30 p-3 space-y-3">
             <div className="flex items-center gap-2">
-                <CardTitle className="">Phiên bản #{index + 1}</CardTitle>
-                {isMain && (
-                    <Badge
-                        variant={'ghost'}
-                        className='bg-blue-900 text-white'
-                    >
-                        Phiên bản chính
-                    </Badge>
-                )}
-            </div>
-            <div className="flex items-center gap-1">
-                {!isMain && (
-                    <Button type="button" variant="outline" size="sm" onClick={onSetMain}>
-                        Đặt làm phiên bản chính
-                    </Button>
-                )}
-                <Button
-                    type="button" variant="destructive" size="icon"
-                    className="text-destructive hover:text-destructive"
-                    disabled={!canRemove}
-                    onClick={onRemove}
-                >
+                <Input
+                    {...register(`${base}.group`)}
+                    placeholder="Tên nhóm (VD: Màn hình, Camera, Pin...)"
+                    className="font-medium"
+                />
+                <Button type="button" variant="ghost" size="icon" onClick={onRemoveGroup}
+                    className="text-red-600 hover:text-red-700 shrink-0">
                     <Trash2 className="h-4 w-4" />
                 </Button>
             </div>
-        </CardHeader>
 
-        <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <FormField label="SKU" required>
-                    <Input
-                        placeholder="VD: IP15PM-256-TIT"
-                        className="uppercase"
-                        {...register(`variants.${index}.sku`, { required: 'Nhập SKU' })}
-                    />
-                </FormField>
+            <div className="space-y-2">
+                {fields.map((f, i) => (
+                    <div key={f.id} className="flex items-center gap-2">
+                        <Input {...register(`${base}.attributes.${i}.key`)} placeholder="Tên thông số" />
+                        <Input {...register(`${base}.attributes.${i}.value`)} placeholder="Giá trị" />
+                        <Button type="button" variant="ghost" size="icon" onClick={() => remove(i)}
+                            className="shrink-0 text-muted-foreground hover:text-red-600">
+                            <X className="h-4 w-4" />
+                        </Button>
+                    </div>
+                ))}
+            </div>
 
-                <FormField label="Màu sắc (Nếu nhiều màu phân cách bởi dấu ,)" required >
-                    <Input
-                        placeholder="Vd: Titan tự nhiên, Đen Classis"
-                        {...register(`variants.${index}.color`, { required: 'Nhập màu' })}
-                    />
-                </FormField>
+            <Button type="button" variant="outline" size="sm" onClick={() => append({ key: '', value: '' })}>
+                <Plus className="mr-1 h-3.5 w-3.5" /> Thêm thông số
+            </Button>
+        </div>
+    )
+}
 
-                <FormField label="Bộ nhớ">
-                    <Input placeholder="256GB" {...register(`variants.${index}.storage`)} />
-                </FormField>
+/* ---------- 1 phiên bản ---------- */
+const VariantItem = ({ index, control, register, isMain, onSetMain, onRemove, canRemove }: Props) => {
+    const base = `variants.${index}`
 
-                <FormField label="RAM">
-                    <Input placeholder="8GB" {...register(`variants.${index}.ram`)} />
-                </FormField>
+    
+    const colors = useFieldArray({ control, name: `${base}.attributes` })
+    
+    const specs = useFieldArray({ control, name: `${base}.specifications` })
 
-                <FormField label="Giá gốc (VNĐ)" required>
-                    <Input
-                        type="number" min={0}
-                        {...register(`variants.${index}.price`, {
-                            required: 'Nhập giá',
-                            valueAsNumber: true,
-                            min: { value: 0, message: 'Giá phải >= 0' },
-                        })}
-                    />
-                </FormField>
-
-                <FormField label="Giá khuyến mãi (VNĐ)">
-                    <Input
-                        type="number" min={0}
-                        {...register(`variants.${index}.salePrice`, { valueAsNumber: true })}
-                    />
-                </FormField>
-
-            {/* <FormField label="Số lượng tồn kho" required>
-                <Input
-                    type="number" min={0}
-                    {...register(`variants.${index}.quantity`, {
-                        required: 'Nhập số lượng',
-                        valueAsNumber: true,
-                        min: { value: 0, message: 'Số lượng phải >= 0' },
-                    })}
-                />
-            </FormField> */}
-
-                <div className="flex items-end gap-2">
-                    <span className="text-sm">Đang bán</span>
-                    <Controller
-                        control={control}
-                        name={`variants.${index}.isActive`}
-                        render={({ field }) => (
-                            <Switch checked={field.value} onCheckedChange={field.onChange} />
-                        )}
-                    />
+    return (
+        <div className={`rounded-xl border p-4 space-y-5 ${isMain ? 'border-blue-900 ring-1 ring-blue-900' : ''}`}>
+            {/* Header */}
+            <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                    <h3 className="font-semibold">Phiên bản {index + 1}</h3>
+                    {isMain && (
+                        <span className="inline-flex items-center gap-1 rounded bg-blue-900 px-2 py-0.5 text-xs text-white">
+                            <Star className="h-3 w-3" /> Phiên bản chính
+                        </span>
+                    )}
+                </div>
+                <div className="flex items-center gap-2">
+                    {!isMain && (
+                        <Button type="button" variant="outline" size="sm" onClick={onSetMain}>
+                            Đặt làm chính
+                        </Button>
+                    )}
+                    {canRemove && (
+                        <Button type="button" variant="ghost" size="sm" onClick={onRemove}
+                            className="text-red-600 hover:text-red-700">
+                            <Trash2 className="mr-1 h-4 w-4" /> Xóa
+                        </Button>
+                    )}
                 </div>
             </div>
 
-            <Separator />
+            {/* Thông tin chung */}
+            <div className="grid gap-4 md:grid-cols-4">
+                <Field>
+                    <FieldLabel>SKU <span className="text-red-600">*</span></FieldLabel>
+                    <Input {...register(`${base}.sku`)} placeholder="VD: IP16PM-256-BLK" className="uppercase" />
+                </Field>
+                <Field>
+                    <FieldLabel>Dung lượng (Storage)</FieldLabel>
+                    <Input {...register(`${base}.storage`)} placeholder="VD: 256GB" />
+                </Field>
+                <Field>
+                    <FieldLabel>RAM</FieldLabel>
+                    <Input {...register(`${base}.ram`)} placeholder="VD: 8GB" />
+                </Field>
+                <Field>
+                    <FieldLabel>Trạng thái</FieldLabel>
+                    <NativeSelect {...register(`${base}.status`)}>
+                        <NativeSelectOption value="active">Đang bán</NativeSelectOption>
+                        <NativeSelectOption value="inactive">Ngừng bán</NativeSelectOption>
+                        <NativeSelectOption value="outOfStock">Hết hàng</NativeSelectOption>
+                    </NativeSelect>
+                </Field>
+            </div>
 
+            {/* Giá */}
+            <div className="grid gap-4 md:grid-cols-2">
+                <Field>
+                    <FieldLabel>Giá gốc <span className="text-red-600">*</span></FieldLabel>
+                    <Input type="number" min={0} {...register(`${base}.price`, { valueAsNumber: true })} />
+                </Field>
+                <Field>
+                    <FieldLabel>Giá khuyến mãi</FieldLabel>
+                    <Input type="number" min={0} {...register(`${base}.salePrice`, { valueAsNumber: true })} />
+                </Field>
+            </div>
+
+            {/* Màu sắc & tồn kho */}
             <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                    <h4 className="font-semibold">Thông số kỹ thuật</h4>
-                    <Button
-                        type="button" variant="outline" size="sm"
-                        onClick={() => appendGroup({ group: '', attributes: [{ key: '', value: '' }] })}
-                    >
+                    <h4 className="text-sm font-semibold">Màu sắc & tồn kho</h4>
+                    <Button 
+                        type="button" 
+                        variant="ghost" 
+                        size="sm"
+                        className='bg-blue-900 text-white'
+                        onClick={() => colors.append({ color: '', stock: 0 })}>
+                        <Plus className="mr-1 h-3.5 w-3.5" /> Thêm màu
+                    </Button>
+                </div>
+
+                <div className="space-y-2">
+                    {colors.fields.map((f, i) => (
+                        <div key={f.id} className="flex items-end gap-2">
+                            <Field>
+                                {i === 0 && <FieldLabel>Màu</FieldLabel>}
+                                <Input {...register(`${base}.attributes.${i}.color`)} placeholder="VD: Titan Đen" />
+                            </Field>
+                            <Field className="max-w-40">
+                                {i === 0 && <FieldLabel>Tồn kho</FieldLabel>}
+                                <Input type="number" min={0}
+                                    {...register(`${base}.attributes.${i}.stock`, { valueAsNumber: true })} readOnly/>
+                            </Field>
+                            <Button 
+                                type="button" 
+                                variant="destructive" 
+                                size="icon"
+                                disabled={colors.fields.length === 1}
+                                onClick={() => colors.remove(i)}
+                            >
+                                <X className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {/* Thông số kỹ thuật */}
+            <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-semibold">Thông số kỹ thuật ({specs.fields.length} nhóm)</h4>
+                    <Button type="button" variant="outline" size="sm"
+                        onClick={() => specs.append({ group: '', attributes: [{ key: '', value: '' }] })}>
                         <Plus className="mr-1 h-3.5 w-3.5" /> Thêm nhóm
                     </Button>
                 </div>
 
-                {groupFields.length === 0 && (
-                    <p className="rounded-md border border-dashed py-6 text-center text-sm text-muted-foreground">
-                        Chưa có thông số nào
+                {specs.fields.length === 0 && (
+                    <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+                        Chưa có thông số nào.
                     </p>
                 )}
 
-                {groupFields.map((g, gi) => (
-                    <SpecGroupItem
-                        key={g.id}
-                        variantIndex={index}
-                        groupIndex={gi} 
-                        control={control}
-                        register={register}
-                        onRemoveGroup={() => removeGroup(gi)}
-                    />
-                ))}
+                <div className="space-y-3">
+                    {specs.fields.map((f, g) => (
+                        <SpecGroup
+                            key={f.id}
+                            base={`${base}.specifications.${g}`}
+                            control={control}
+                            register={register}
+                            onRemoveGroup={() => specs.remove(g)}
+                        />
+                    ))}
+                </div>
             </div>
-        </CardContent>
-    </Card>
-  );
-};
+        </div>
+    )
+}
 
-export default VariantItem;
+export default VariantItem

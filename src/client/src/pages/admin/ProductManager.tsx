@@ -2,17 +2,18 @@ import PaginationAdmin from "@/components/admin/PaginationAdmin"
 import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useProductStore } from "@/stores/useProductStore"
-import { Edit, Plus, Star, Trash } from "lucide-react"
+import { Edit, Plus, Star, Trash, Trash2 } from "lucide-react"
 import { useEffect } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 
 const ProductManager = () => {
     const navigate = useNavigate()
     const products = useProductStore.getState().products
-    const { productLoading, getAllProduct, total } = useProductStore()
+    const { productLoading, getAllProduct, total, deleteProduct } = useProductStore()
 
     const [searchParams, setSetParams] = useSearchParams()
     const page = parseInt(searchParams.get('page')) || 1
@@ -80,7 +81,7 @@ const ProductManager = () => {
                         <th className="px-5 py-2">Tên sản phẩm</th>
                         <th className="px-5 py-2">Đã bán</th>
                         <th className="px-5 py-2">Trung bình đánh giá</th>
-                        <th className="px-5 py-2">Trạng thái</th>
+                        <th className="px-5 py-2">Số phiên bản</th>
                         <th className="px-5 py-2">Thao tác</th>
                     </tr>
                 </thead>
@@ -124,9 +125,7 @@ const ProductManager = () => {
 
                                         <td>
                                             {
-                                                p.status === 'active' ? <Badge variant="ghost" className="text-green-900 bg-green-200">Đang hoạt động</Badge>
-                                                : p.status === 'inactive' ? <Badge variant='ghost' className="text-slate-900 bg-slate-200">Đang ẩn</Badge>
-                                                : <Badge variant='destructive'>Hết hàng</Badge>
+                                                p.variants.length
                                             }
                                         </td>
 
@@ -143,7 +142,28 @@ const ProductManager = () => {
                                                 variant='destructive'
                                                 title='Xóa'
                                             >
-                                                <Trash className="h-4 w-4"/>
+                                                <Dialog>
+                                                    <DialogTrigger><Trash2  className="w-4 h-4"/></DialogTrigger>
+                                                    <DialogContent>
+                                                        <DialogHeader>
+                                                            <DialogTitle className={`text-center`}>Bạn có muốn xóa sản phẩm {p.name}</DialogTitle>
+                                                            <DialogDescription className={`text-center`}>
+                                                                Nếu xóa sản phẩm sẽ không thể khôi phục.
+                                                            </DialogDescription>
+                                                        </DialogHeader>
+                                                        <DialogFooter>
+                                                            <DialogClose render={<Button variant="outline">Hủy bỏ</Button>} />
+                                                            <Button 
+                                                                variant={`ghost`} 
+                                                                className={`text-white bg-blue-900`} 
+                                                                type="submit"
+                                                                onClick={() => deleteProduct(p._id)}
+                                                            >
+                                                                Xóa
+                                                            </Button>
+                                                        </DialogFooter>
+                                                    </DialogContent>
+                                                </Dialog>
                                             </Button>
                                         </td>
                                     </tr>

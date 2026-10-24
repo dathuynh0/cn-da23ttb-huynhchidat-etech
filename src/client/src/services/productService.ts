@@ -18,7 +18,6 @@ export const productService = {
     createProduct: async (
         categoryId: string,
         brandId: string,
-        supplierId: string,
         name: string,
         description: string,
         images: FileList, 
@@ -28,7 +27,6 @@ export const productService = {
 
         formData.append('categoryId', categoryId)
         formData.append('brandId', brandId)
-        formData.append('supplierId', supplierId)
         formData.append('name', name)
         formData.append('description', description)
 
@@ -90,6 +88,24 @@ export const productService = {
         return response.data
     },
 
+    updateProduct: async (
+        productId: string,
+        name: string,
+        categoryId: string,
+        brandId: string,
+        description: string
+    ) => {
+        const response = await api.put('/admin/products', {
+            productId,
+            name,
+            categoryId,
+            brandId,
+            description
+        }, { withCredentials: true })
+
+        return response.data
+    },
+
     deleteImage: async (productId: string, publicId: string) => {
         const response = await api.delete(`/admin/products/${productId}/image/${encodeURIComponent(publicId)}`, { withCredentials: true })
 
@@ -98,6 +114,12 @@ export const productService = {
 
     deleteVariant: async (productId: string, variantId: string) => {
         const response = await api.delete(`/admin/products/${productId}/variant/${variantId}`, { withCredentials: true })
+
+        return response.data
+    },
+
+    deleteProduct: async (productId: string) => {
+        const response = await api.delete(`/admin/products/${productId}`, { withCredentials: true })
 
         return response.data
     }

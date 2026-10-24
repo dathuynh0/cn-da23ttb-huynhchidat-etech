@@ -137,7 +137,6 @@ export interface ProductState {
     createProduct: (
         categoryId: string,
         brandId: string,
-        supplierId: string,
         name: string,
         description: string,
         images: FileList,
@@ -148,9 +147,17 @@ export interface ProductState {
     updateMainVariant: (productId: string, variant: Variant) => Promise<void>;
     updateMainImage: (productId: string, image: Avatar) => Promise<void>;
     addImage: (productId: string, files: FileList) => Promise<void>;
+    updateProduct: (
+        productId: string,
+        name: string,
+        categoryId: string,
+        brandId: string,
+        description: string
+    ) => Promise<void>;
     deleteImage: (productId: string, publicId: string) => Promise<void>;
     deleteVariant: (
         productId: string,
         variantId: string
     ) => Promise<void>;
+    deleteProduct: (productId: string) => Promise<void>;
 }
