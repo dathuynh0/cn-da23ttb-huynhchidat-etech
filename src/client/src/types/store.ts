@@ -4,6 +4,7 @@ import type {
     Brand, 
     Category, 
     ImportReceipt, 
+    Order, 
     PendingOrder, 
     Product, 
     StockVariant, 
@@ -175,4 +176,14 @@ export interface ImportReceiptState {
         note: string
     ) => Promise<boolean>;
     getImport: (page: string) => void;
+}
+
+export interface OrderState {
+    orders: Order[];
+    total: number;
+    orderLoading: boolean;
+
+    getOrderByAdmin: (page: number) => void;
+    updateOrderStatus: (orderId: string, status: string) => Promise<void>;
+    deleteOrder: (orderId: string) => void;
 }

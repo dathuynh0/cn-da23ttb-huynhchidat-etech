@@ -22,6 +22,7 @@ import type { Category } from "@/types/other"
 import EditCategory from "@/components/admin/EditCategory"
 import { useSearchParams } from 'react-router-dom'
 import PaginationAdmin from "@/components/admin/PaginationAdmin"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 const CategoryManager = () => {
     const navigate = useNavigate()
@@ -86,116 +87,115 @@ const CategoryManager = () => {
             </div>
 
             {/* table */}
-            <table className="w-full text-sm border-2">
-                <thead>
-                    <tr className="border-b border-slate-200 bg-gray-200 text-left font-semibold tracking-wider text-slate-700">
-                        <th className="px-5 py-2">Tên danh mục</th>
-                        <th className="px-5 py-2 text-center">Số danh mục con</th>
-                        <th className="px-5 py-2 text-center">Tổng sản phẩm</th>
-                        <th className="px-5 py-2">Trạng thái</th>
-                        <th className="px-5 py-2">Danh mục con</th>
-                        <th className="px-5 py-2 text-right">Thao tác</th>
-                    </tr>
-                </thead>
+            <div className="overflow-y-auto border rounded-lg">
+                <Table>
+                    <TableHeader>
+                        <TableRow className="bg-gray-100">
+                            <TableHead>Tên danh mục</TableHead>
+                            <TableHead>Số danh mục con</TableHead>
+                            <TableHead>Tổng sản phẩm</TableHead>
+                            <TableHead>Trạng thái</TableHead>
+                            <TableHead>Danh mục con</TableHead>
+                            <TableHead>Thao tác</TableHead>
+                        </TableRow>
+                    </TableHeader>
 
-                <tbody>
-                    {categoriesAdmin?.length ? (
-                        categoriesAdmin.map((c) => {
-                            const total = Number(c.productCount) + Number(c.totalProductCount)
+                    <TableBody>
+                        {categoriesAdmin?.length ? (
+                            categoriesAdmin.map((c) => {
+                                const total = Number(c.productCount) + Number(c.totalProductCount)
 
-                            return (
-                            <tr
-                                key={c._id}
-                                className="border transition-colors hover:bg-slate-100"
-                            >
-                                <td className="px-5 py-2">
-                                    <span className="font-medium text-slate-900">{c.name}</span>
-                                </td>
+                                return (
+                                <TableRow
+                                    key={c._id}
+                                >
+                                    <TableCell>
+                                        {c.name}
+                                    </TableCell>
 
-                                <td className="px-5 py-2 text-center">
-                                    <span className="inline-flex min-w-8 justify-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                                    <TableCell>
                                         {c.children.length}
-                                    </span>
-                                </td>
+                                    </TableCell>
 
-                                <td className="px-5 py-2 text-center font-semibold text-slate-700">
-                                    {total}
-                                </td>
+                                    <TableCell className="font-semibold text-slate-700">
+                                        {total}
+                                    </TableCell>
 
-                                <td className="px-5 py-2">
-                                    { 
-                                        c.status === 'active' ? 
-                                        <Badge variant={'ghost'} className="bg-green-200 text-green-900">Đang hoạt động</Badge> : 
-                                        <Badge variant={'ghost'} className="bg-red-200 text-red-900">Đang ẩn</Badge> 
-                                    }
-                                </td>
+                                    <TableCell>
+                                        { 
+                                            c.status === 'active' ? 
+                                            <Badge variant={'ghost'} className="bg-green-200 text-green-900">Đang hoạt động</Badge> : 
+                                            <Badge variant={'ghost'} className="bg-red-200 text-red-900">Đang ẩn</Badge> 
+                                        }
+                                    </TableCell>
 
-                                <td className="px-5 py-2">
-                                    <Button
-                                        onClick={() => setChild(c.children)}
-                                        variant="ghost"
-                                        size="sm"
-                                        className="gap-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800"
-                                    >
-                                        <Eye className="h-4 w-4" />
-                                        Xem 
-                                    </Button>
-                                </td>
-
-                                <td className="px-5 py-2">
-                                    <div className="flex items-center justify-end gap-1.5">
+                                    <TableCell>
                                         <Button
-                                            variant="outline"
-                                            size="icon"
-                                            title="Chỉnh sửa"
-                                            className="h-8 w-8 rounded-lg text-slate-500 hover:bg-amber-100 hover:text-amber-600"
-                                            onClick={() => setEdit(c)}
+                                            onClick={() => setChild(c.children)}
+                                            variant="ghost"
+                                            size="sm"
+                                            className="gap-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800"
                                         >
-                                            <Edit className="h-4 w-4" />
+                                            <Eye className="h-4 w-4" />
+                                            Xem 
                                         </Button>
-                                        <Button
-                                            variant="outline"
-                                            size="icon"
-                                            title="Xóa"
-                                            className="h-8 w-8 rounded-lg text-slate-500 hover:bg-red-100 hover:text-red-600"
-                                        >
-                                            <Dialog>
-                                                <DialogTrigger><Trash2  className="w-4 h-4"/></DialogTrigger>
-                                                <DialogContent>
-                                                    <DialogHeader>
-                                                        <DialogTitle className={`text-center`}>Bạn có muốn xóa danh mục {c.name}</DialogTitle>
-                                                        <DialogDescription className={`text-center`}>
-                                                            Nếu xóa danh mục sẽ không thể khôi phục.
-                                                        </DialogDescription>
-                                                    </DialogHeader>
-                                                    <DialogFooter>
-                                                        <DialogClose render={<Button variant="outline">Hủy bỏ</Button>} />
-                                                        <Button 
-                                                            variant={`ghost`} 
-                                                            className={`text-white bg-blue-900`} 
-                                                            type="submit"
-                                                            onClick={() => deleteCategory(c._id)}
-                                                        >
-                                                            Xóa
-                                                        </Button>
-                                                    </DialogFooter>
-                                                </DialogContent>
-                                            </Dialog>
-                                        </Button>
-                                    </div>
-                                </td>
-                            </tr>
-                            )
-                        })
-                    ) : (
-                        <tr>
-                            <td colSpan={6} className="px-5 py-12 text-center text-slate-400">
-                                Chưa có danh mục nào
-                            </td>
-                        </tr>
-                    )}
-                </tbody>
-            </table>
+                                    </TableCell>
+
+                                    <TableCell>
+                                        <div className="flex items-center gap-1.5">
+                                            <Button
+                                                variant="outline"
+                                                size="icon"
+                                                title="Chỉnh sửa"
+                                                className="h-8 w-8 rounded-lg text-slate-500 hover:bg-amber-100 hover:text-amber-600"
+                                                onClick={() => setEdit(c)}
+                                            >
+                                                <Edit className="h-4 w-4" />
+                                            </Button>
+                                            <Button
+                                                variant="outline"
+                                                size="icon"
+                                                title="Xóa"
+                                                className="h-8 w-8 rounded-lg text-slate-500 hover:bg-red-100 hover:text-red-600"
+                                            >
+                                                <Dialog>
+                                                    <DialogTrigger><Trash2  className="w-4 h-4"/></DialogTrigger>
+                                                    <DialogContent>
+                                                        <DialogHeader>
+                                                            <DialogTitle className={`text-center`}>Bạn có muốn xóa danh mục {c.name}</DialogTitle>
+                                                            <DialogDescription className={`text-center`}>
+                                                                Nếu xóa danh mục sẽ không thể khôi phục.
+                                                            </DialogDescription>
+                                                        </DialogHeader>
+                                                        <DialogFooter>
+                                                            <DialogClose render={<Button variant="outline">Hủy bỏ</Button>} />
+                                                            <Button 
+                                                                variant={`ghost`} 
+                                                                className={`text-white bg-blue-900`} 
+                                                                type="submit"
+                                                                onClick={() => deleteCategory(c._id)}
+                                                            >
+                                                                Xóa
+                                                            </Button>
+                                                        </DialogFooter>
+                                                    </DialogContent>
+                                                </Dialog>
+                                            </Button>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                                )
+                            })
+                        ) : (
+                            <TableRow>
+                                <TableCell colSpan={6} className="px-5 py-12 text-center text-slate-400">
+                                    Chưa có danh mục nào
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
             { child && <ManagerChildCategory child={child} onClose={() => setChild(null)} /> }
             { edit && <EditCategory current={edit} onClose={() => setEdit(null)} /> }
             { total > 2 && <PaginationAdmin onChange={handlePageChange} currentPage={page} totalPage={total}/> }

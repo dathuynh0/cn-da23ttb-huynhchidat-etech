@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useSupplierStore } from "@/stores/useSupplierStore"
 import { Edit, Plus, Trash2 } from "lucide-react"
 import { useEffect } from "react"
@@ -71,76 +72,77 @@ const SupplierManager = () => {
                 </div>
             </div>
 
-            <table className="w-full text-sm border-2">
-                <thead>
-                    <tr className="border-b border-slate-200 bg-gray-200 text-left font-semibold tracking-wider text-slate-700">
-                        <th className="px-5 py-3">Nhà cung cấp</th>
-                        <th className="px-5 py-3">Email</th>
-                        <th className="px-5 py-3">Số điện thoại</th>
-                        <th className="px-5 py-3">Địa chỉ</th>
-                        <th className="px-5 py-3">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {
-                        suppliers?.map(s => {
-                            return (
-                                <tr
-                                    className="border transition-colors hover:bg-slate-100"
-                                    key={s._id}
-                                >
-                                    <td className="px-5 py-3">{s.name}</td>
-                                    <td className="px-5 py-3">{s.email}</td>
-                                    <td className="px-5 py-3">{s.phone}</td>
-                                    <td className="px-5 py-3 max-w-96 line-clamp-2">{`${s.address.detail}, ${s.address.ward}, ${s.address.province}`}</td>
-                                    <td className="px-5 py-3">
-                                        <div className="flex items-center justify-end gap-1.5">
-                                            <Button
-                                                variant="outline"
-                                                size="icon"
-                                                title="Chỉnh sửa"
-                                                className="h-8 w-8 rounded-lg text-slate-500 hover:bg-amber-100 hover:text-amber-600"
-                                                // onClick={() => setEdit(c)}
-                                            >
-                                                <Edit className="h-4 w-4" />
-                                            </Button>
-                                            <Button
-                                                variant="outline"
-                                                size="icon"
-                                                title="Xóa"
-                                                className="h-8 w-8 rounded-lg text-slate-500 hover:bg-red-100 hover:text-red-600"
-                                            >
-                                                <Dialog>
-                                                    <DialogTrigger><Trash2  className="w-4 h-4"/></DialogTrigger>
-                                                    <DialogContent>
-                                                        <DialogHeader>
-                                                            <DialogTitle className={`text-center`}>Bạn có muốn xóa nhà cung cấp {s.name}</DialogTitle>
-                                                            <DialogDescription className={`text-center`}>
-                                                                Nếu xóa nhà cung cấp sẽ không thể khôi phục.
-                                                            </DialogDescription>
-                                                        </DialogHeader>
-                                                        <DialogFooter>
-                                                            <DialogClose render={<Button variant="outline">Hủy bỏ</Button>} />
-                                                            <Button 
-                                                                variant={`ghost`} 
-                                                                className={`text-white bg-blue-900`} 
-                                                                type="submit"
-                                                                // onClick={() => deleteCategory(c._id)}
-                                                            >
-                                                                Xóa
-                                                            </Button>
-                                                        </DialogFooter>
-                                                    </DialogContent>
-                                                </Dialog>
-                                            </Button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            )
-                        })
-                    }
-                </tbody>
-            </table>
+            <div className="overflow-y-auto border rounded-lg">
+                <Table>
+                    <TableHeader>
+                        <TableRow className="bg-gray-100">
+                            <TableHead>Nhà cung cấp</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Số điện thoại</TableHead>
+                            <TableHead>Địa chỉ</TableHead>
+                            <TableHead>Thao tác</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {
+                            suppliers?.map(s => {
+                                return (
+                                    <TableRow
+                                        key={s._id}
+                                    >
+                                        <TableCell>{s.name}</TableCell>
+                                        <TableCell>{s.email}</TableCell>
+                                        <TableCell>{s.phone}</TableCell>
+                                        <TableCell className="line-clamp-2">{`${s.address.detail}, ${s.address.ward}, ${s.address.province}`}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center justify-end gap-1.5">
+                                                <Button
+                                                    variant="outline"
+                                                    size="icon"
+                                                    title="Chỉnh sửa"
+                                                    className="h-8 w-8 rounded-lg text-slate-500 hover:bg-amber-100 hover:text-amber-600"
+                                                    // onClick={() => setEdit(c)}
+                                                >
+                                                    <Edit className="h-4 w-4" />
+                                                </Button>
+                                                <Button
+                                                    variant="outline"
+                                                    size="icon"
+                                                    title="Xóa"
+                                                    className="h-8 w-8 rounded-lg text-slate-500 hover:bg-red-100 hover:text-red-600"
+                                                >
+                                                    <Dialog>
+                                                        <DialogTrigger><Trash2  className="w-4 h-4"/></DialogTrigger>
+                                                        <DialogContent>
+                                                            <DialogHeader>
+                                                                <DialogTitle className={`text-center`}>Bạn có muốn xóa nhà cung cấp {s.name}</DialogTitle>
+                                                                <DialogDescription className={`text-center`}>
+                                                                    Nếu xóa nhà cung cấp sẽ không thể khôi phục.
+                                                                </DialogDescription>
+                                                            </DialogHeader>
+                                                            <DialogFooter>
+                                                                <DialogClose render={<Button variant="outline">Hủy bỏ</Button>} />
+                                                                <Button 
+                                                                    variant={`ghost`} 
+                                                                    className={`text-white bg-blue-900`} 
+                                                                    type="submit"
+                                                                    // onClick={() => deleteCategory(c._id)}
+                                                                >
+                                                                    Xóa
+                                                                </Button>
+                                                            </DialogFooter>
+                                                        </DialogContent>
+                                                    </Dialog>
+                                                </Button>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                )
+                            })
+                        }
+                    </TableBody>
+                </Table>
+            </div>
 
             { total > 1 && <PaginationAdmin currentPage={page} totalPage={total} onChange={handleChangePage}/> }
         </section>

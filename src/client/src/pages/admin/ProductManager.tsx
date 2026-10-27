@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useProductStore } from "@/stores/useProductStore"
 import { Edit, Plus, Star, Trash, Trash2 } from "lucide-react"
 import { useEffect } from "react"
@@ -74,111 +75,113 @@ const ProductManager = () => {
                 </div>
             </div>
 
-            <table className="w-full text-sm border-2">
-                <thead>
-                    <tr className="border-b border-slate-200 bg-gray-200 text-left font-semibold tracking-wider text-slate-700">
-                        <th className="px-5 py-2">Sản phẩm</th>
-                        <th className="px-5 py-2">Tên sản phẩm</th>
-                        <th className="px-5 py-2">Đã bán</th>
-                        <th className="px-5 py-2">Trung bình đánh giá</th>
-                        <th className="px-5 py-2">Số phiên bản</th>
-                        <th className="px-5 py-2">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {
-                        products.length !== 0 ? (
-                            products.map(p => {
-                                return (
-                                    <tr
-                                        key={p._id}
-                                        className="border-b border-slate-200 transition-colors hover:bg-slate-50"
-                                    >
-                                        {/* Ảnh */}
-                                        <td className="px-5 py-3 align-middle">
-                                            <img
-                                                src={p.image?.url}
-                                                alt={p.name}
-                                                className="h-16 w-16 rounded-lg border border-slate-200 object-cover"
-                                            />
-                                        </td>
+            <div className="overflow-y-auto border rounded-lg">
+                <Table>
+                    <TableHeader>
+                        <TableRow className="bg-gray-100">
+                            <TableHead>Sản phẩm</TableHead>
+                            <TableHead>Tên sản phẩm</TableHead>
+                            <TableHead>Đã bán</TableHead>
+                            <TableHead>Trung bình đánh giá</TableHead>
+                            <TableHead>Số phiên bản</TableHead>
+                            <TableHead>Thao tác</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {
+                            products.length !== 0 ? (
+                                products.map(p => {
+                                    return (
+                                        <TableRow
+                                            key={p._id}
+                                        >
+                                            {/* Ảnh */}
+                                            <TableCell>
+                                                <img
+                                                    src={p.image?.url}
+                                                    alt={p.name}
+                                                    className="h-16 w-16 rounded-lg border border-slate-200 object-cover"
+                                                />
+                                            </TableCell>
 
-                                        {/* Tên sản phẩm */}
-                                        <td className="px-5 py-3 align-middle font-medium text-slate-900">
-                                            <span className="line-clamp-2">{p.name}</span>
-                                        </td>
+                                            {/* Tên sản phẩm */}
+                                            <TableCell>
+                                                <span className="line-clamp-2">{p.name}</span>
+                                            </TableCell>
 
-                                        {/* Đã bán */}
-                                        <td className="px-5 py-3 align-middle text-slate-700">
-                                            {Number(p.soldCount ?? 0).toLocaleString("vi-VN")}
-                                        </td>
+                                            {/* Đã bán */}
+                                            <TableCell>
+                                                {Number(p.soldCount ?? 0).toLocaleString("vi-VN")}
+                                            </TableCell>
 
-                                        {/* Đánh giá */}
-                                        <td className="px-5 py-3 align-middle">
-                                            <div className="flex items-center gap-1.5">
-                                                <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
-                                                <span className="font-medium text-slate-800">
-                                                    {Number(p.ratingAvg ?? 0).toFixed(1)}
-                                                </span>
-                                            </div>
-                                        </td>
+                                            {/* Đánh giá */}
+                                            <TableCell>
+                                                <div className="flex items-center gap-1.5">
+                                                    <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
+                                                    <span className="font-medium text-slate-800">
+                                                        {Number(p.ratingAvg ?? 0).toFixed(1)}
+                                                    </span>
+                                                </div>
+                                            </TableCell>
 
-                                        <td>
-                                            {
-                                                p.variants.length
-                                            }
-                                        </td>
+                                            <TableCell>
+                                                {
+                                                    p.variants.length
+                                                }
+                                            </TableCell>
 
-                                        <td className="px-5 py-2 space-x-2">
-                                            <Button
-                                                onClick={() => navigate(`${p._id}/edit`)}
-                                                title="Chỉnh sửa"
-                                                variant='ghost'
-                                                className="h-8 w-8 rounded-lg text-slate-500 hover:bg-amber-100 hover:text-amber-600"
-                                            >
-                                                <Edit className="h-4 w-4"/>
-                                            </Button>
-                                            <Button
-                                                variant='destructive'
-                                                title='Xóa'
-                                            >
-                                                <Dialog>
-                                                    <DialogTrigger><Trash2  className="w-4 h-4"/></DialogTrigger>
-                                                    <DialogContent>
-                                                        <DialogHeader>
-                                                            <DialogTitle className={`text-center`}>Bạn có muốn xóa sản phẩm {p.name}</DialogTitle>
-                                                            <DialogDescription className={`text-center`}>
-                                                                Nếu xóa sản phẩm sẽ không thể khôi phục.
-                                                            </DialogDescription>
-                                                        </DialogHeader>
-                                                        <DialogFooter>
-                                                            <DialogClose render={<Button variant="outline">Hủy bỏ</Button>} />
-                                                            <Button 
-                                                                variant={`ghost`} 
-                                                                className={`text-white bg-blue-900`} 
-                                                                type="submit"
-                                                                onClick={() => deleteProduct(p._id)}
-                                                            >
-                                                                Xóa
-                                                            </Button>
-                                                        </DialogFooter>
-                                                    </DialogContent>
-                                                </Dialog>
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                )
-                            })
-                        ) : (
-                            <tr>
-                                <td colSpan={6} className="px-5 py-12 text-center text-slate-400">
-                                    Chưa có sản phẩm nào
-                                </td>
-                            </tr>
-                        )
-                    }
-                </tbody>
-            </table>
+                                            <TableCell className="space-x-2">
+                                                <Button
+                                                    onClick={() => navigate(`${p._id}/edit`)}
+                                                    title="Chỉnh sửa"
+                                                    variant='ghost'
+                                                    className="h-8 w-8 rounded-lg bg-amber-100 text-amber-500 hover:text-amber-600"
+                                                >
+                                                    <Edit className="h-4 w-4"/>
+                                                </Button>
+                                                <Button
+                                                    variant='destructive'
+                                                    title='Xóa'
+                                                    className='h-8 w-8'
+                                                >
+                                                    <Dialog>
+                                                        <DialogTrigger><Trash2  className="w-4 h-4"/></DialogTrigger>
+                                                        <DialogContent>
+                                                            <DialogHeader>
+                                                                <DialogTitle className={`text-center`}>Bạn có muốn xóa sản phẩm {p.name}</DialogTitle>
+                                                                <DialogDescription className={`text-center`}>
+                                                                    Nếu xóa sản phẩm sẽ không thể khôi phục.
+                                                                </DialogDescription>
+                                                            </DialogHeader>
+                                                            <DialogFooter>
+                                                                <DialogClose render={<Button variant="outline">Hủy bỏ</Button>} />
+                                                                <Button 
+                                                                    variant={`ghost`} 
+                                                                    className={`text-white bg-blue-900`} 
+                                                                    type="submit"
+                                                                    onClick={() => deleteProduct(p._id)}
+                                                                >
+                                                                    Xóa
+                                                                </Button>
+                                                            </DialogFooter>
+                                                        </DialogContent>
+                                                    </Dialog>
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    )
+                                })
+                            ) : (
+                                <tr>
+                                    <td colSpan={6} className="px-5 py-12 text-center text-slate-400">
+                                        Chưa có sản phẩm nào
+                                    </td>
+                                </tr>
+                            )
+                        }
+                    </TableBody>
+                </Table>
+            </div>
 
             { total > 1 && <PaginationAdmin currentPage={page} onChange={handlePageChange} totalPage={total}/> }
         </section>

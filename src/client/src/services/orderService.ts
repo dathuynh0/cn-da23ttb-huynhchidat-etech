@@ -1,0 +1,24 @@
+import api from "@/lib/axios"
+
+export const orderService = {
+    getOrderByAdmin: async (page: number) => {
+        const response = await api.get(`/admin/orders?page=${page}`, { withCredentials: true })
+
+        return response.data
+    },
+
+    updateOrderStatus: async (orderId: string, status: string) => {
+        const response = await api.patch('/admin/orders/status', {
+            orderId, 
+            status
+        }, { withCredentials: true })
+
+        return response.data
+    },
+
+    deleteOrder: async (orderId: string) => {
+        const response = await api.delete(`/admin/orders/${orderId}`, { withCredentials: true })
+
+        return response.data
+    }
+}

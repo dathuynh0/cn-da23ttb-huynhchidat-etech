@@ -310,55 +310,57 @@ const WarehouseManager = () => {
             </form>
 
             <h2 className="font-bold">Lịch sử nhập hàng</h2>
-            <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Mã phiếu nhập</TableHead>
-                            <TableHead>Nhà cung cấp</TableHead>
-                            <TableHead>Ngày nhập</TableHead>
-                            <TableHead className="text-right">Tổng hóa đơn</TableHead>
-                            <TableHead className="w-24 text-center">Hành động</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {importReceipts?.length ? (
-                            importReceipts.map((r) => (
-                                <TableRow key={r._id}>
-                                    <TableCell className="font-medium">{r.code}</TableCell>
-                                    <TableCell>{r.supplierId?.name}</TableCell>
-                                    <TableCell>{new Date(r.createdAt).toLocaleDateString('vi-VN', {
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                            day: '2-digit',
-                                            month: '2-digit',
-                                            year: 'numeric'
-                                        })}
-                                    </TableCell>
-                                    <TableCell className="text-right font-medium">
-                                        {formatVND(r.total)}
-                                    </TableCell>
-                                    <TableCell className="text-center">
-                                        <Button 
-                                            variant="ghost" 
-                                            size="icon"
-                                            className={'bg-blue-100 text-blue-600 hover:text-blue-900'}
-                                            title='Xem chi tiết'
-                                            onClick={() => setSelected(r)}
-                                        >
-                                            <Eye className="size-4" />
-                                        </Button>
+                <div className="overflow-x-auto rounded-md border">
+                    <Table>
+                        <TableHeader>
+                            <TableRow className="bg-gray-100">
+                                <TableHead>Mã phiếu nhập</TableHead>
+                                <TableHead>Nhà cung cấp</TableHead>
+                                <TableHead>Ngày nhập</TableHead>
+                                <TableHead className="text-right">Tổng hóa đơn</TableHead>
+                                <TableHead className="w-24 text-center">Hành động</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {importReceipts?.length ? (
+                                importReceipts.map((r) => (
+                                    <TableRow key={r._id}>
+                                        <TableCell className="font-medium">{r.code}</TableCell>
+                                        <TableCell>{r.supplierId?.name}</TableCell>
+                                        <TableCell>{new Date(r.createdAt).toLocaleDateString('vi-VN', {
+                                                hour: '2-digit',
+                                                minute: '2-digit',
+                                                day: '2-digit',
+                                                month: '2-digit',
+                                                year: 'numeric'
+                                            })}
+                                        </TableCell>
+                                        <TableCell className="text-right font-medium">
+                                            {formatVND(r.total)}
+                                        </TableCell>
+                                        <TableCell className="text-center">
+                                            <Button 
+                                                variant="ghost" 
+                                                size="icon"
+                                                className={'bg-blue-100 text-blue-600 hover:text-blue-900'}
+                                                title='Xem chi tiết'
+                                                onClick={() => setSelected(r)}
+                                            >
+                                                <Eye className="size-4" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                                        Chưa có phiếu nhập nào
                                     </TableCell>
                                 </TableRow>
-                            ))
-                        ) : (
-                            <TableRow>
-                                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                                    Chưa có phiếu nhập nào
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                </Table>
+                            )}
+                        </TableBody>
+                    </Table>
+                </div>
             <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
                 <DialogContent className="sm:max-w-3xl">
                     <DialogHeader>
