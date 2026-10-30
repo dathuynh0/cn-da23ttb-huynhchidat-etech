@@ -223,12 +223,16 @@ const updateOrderStatus = async (req, res) => {
         }
 
         if (status === 'delivered') {
-            for (let o of order.items) {
-                const product = await Product.find(o.productId)
+            for (const o of order.items) {
+                const product = await Product.findOne(o.productId)
                 product.soldCount += o.quantity
                 await product.save()
             }
-        }   
+        }
+        
+        if (status === 'canceled') {
+            
+        }
         order.status = status
         await order.save()
 
@@ -239,10 +243,26 @@ const updateOrderStatus = async (req, res) => {
     }
 }
 
+const deleteOrder = async (req, res) => {
+    try {
+        const { orderId } = req.params
+
+        const order = await Order.findById(orderId)
+
+        await order.deleteOne()
+
+        return res.status(200).json({ message: 'Xóa đơn hàng thành công', order })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm deleteOrder ', error)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 export {
     createOrder,
     getOrderByUser,
     // admin
     getOrder,
     updateOrderStatus,
+    deleteOrder
 }

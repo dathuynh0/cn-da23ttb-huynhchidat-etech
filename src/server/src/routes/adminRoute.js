@@ -33,7 +33,8 @@ import {
     updateStatusProduct,
     updateVariant,
     deleteImage,
-    updateProduct
+    updateProduct,
+    getProductByAdmin
 } from '../controllers/productController.js'
 import { 
     createSupplier, 
@@ -46,7 +47,9 @@ import {
 import { 
     createPost, 
     deletePost, 
-    togglePost
+    getAllPost, 
+    togglePost,
+    updatePost
 } from '../controllers/postController.js'
 import { 
     toggleReview 
@@ -63,11 +66,13 @@ import {
     getTopProducts
 } from '../controllers/analysis.js'
 import { 
+    deleteOrder,
     getOrder, 
     updateOrderStatus
 } from '../controllers/orderController.js'
 import { 
-    createImportReceipt 
+    createImportReceipt, 
+    getImport
 } from '../controllers/importReceiptController.js'
 
 const router = express.Router()
@@ -92,6 +97,7 @@ router.post('/suppliers', authorization, isAdmin, createSupplier)
 
 // product routes
 router.get('/products', authorization, isAdmin, getAllProduct)
+router.get('/products/all', authorization, isAdmin, getProductByAdmin)
 router.get('/products/:productId', authorization, isAdmin, getProductById)
 router.post('/products', authorization, isAdmin, upload.array('images', 10), createProduct)
 router.post('/products/variant', authorization, isAdmin, addVariant)
@@ -113,7 +119,9 @@ router.post('/vouchers/', authorization, isAdmin, createVoucher)
 router.delete('/vouchers/:voucherId', authorization, isAdmin, deleteVoucher)
 
 // post route
+router.get('/posts', authorization, isAdmin, getAllPost)
 router.post('/posts/', authorization, isAdmin, upload.single('thumbnail'), createPost)
+router.put('/posts/', authorization, isAdmin, upload.single('thumbnail'), updatePost)
 router.patch('/posts/:postId/toggle', authorization, isAdmin, togglePost)
 router.delete('/posts/:postId', authorization, isAdmin, deletePost)
 
@@ -124,6 +132,7 @@ router.delete('/comments/:commentId', authorization, isAdmin, deleteComment)
 // order
 router.get('/orders/', authorization, isAdmin, getOrder)
 router.patch('/orders/status', authorization, isAdmin, updateOrderStatus)
+router.delete('/orders/:orderId', authorization, isAdmin, deleteOrder)
 
 // analysis
 router.get('/analysis', authorization, isAdmin, getAnalysis)
@@ -134,6 +143,7 @@ router.get('/analysis/top-product', authorization, isAdmin, getTopProducts)
 router.get('/analysis/low-stock', authorization, isAdmin, getLowStock)
 
 // import receipt
+router.get('/imports', authorization, isAdmin, getImport)
 router.post('/imports', authorization, isAdmin, createImportReceipt)
 
 

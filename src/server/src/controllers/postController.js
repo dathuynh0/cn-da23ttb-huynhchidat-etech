@@ -15,6 +15,7 @@ const getAllPost = async (req, res) => {
             Post.find({
                 status: 'active'
             })
+            .populate('authorId', 'avatar fullName')
             .limit(limit)
             .skip(skip),
             Post.countDocuments({ status: 'active' })
@@ -155,16 +156,18 @@ const createPost = async (req, res) => {
             publicId: result.public_id
         }
 
+        const arrayTags = tags.split(',').map(s => s.trim()).filter(Boolean)
+
         const post = await Post.create({
             authorId: req.user._id,
             title,
             content,
             thumbnail,
-            tags,
+            tags: arrayTags,
             slug: toSlug(title)
         })
 
-        return res.status(201).json({ post })
+        return res.status(201).json({ message: 'Tạo bài viết thành công', post })
     } catch (error) {
         console.error('Lỗi khi gọi hàm createPost ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -187,6 +190,38 @@ const togglePost = async (req, res) => {
         return res.status(200).json({ message: 'Cập nhật trạng thái thành công', post })
     } catch (error) {
         console.error('Lỗi khi gọi hàm togglePost ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const updatePost = async (req, res) => {
+    try {
+        const { postId, title, content, tags } = req.body
+        const file = req.file
+
+        const post = await Post.findById(postId)
+
+        if (!post) {
+            return res.status(404).json({ message: 'Không tìm thấy bài viết' })
+        }
+
+        if (file) {
+            await deleteImageFromCloudinary(post.thumbnail.publicId)
+            const result = await uploadImageFromBuffer(file.buffer)
+            post.thumbnail = {
+                url: result.secure_url,
+                publicId: result.public_id
+            }
+        }
+
+        post.title = title
+        post.content = content
+        post.tags = tags.split(',').map(s => s.trim()).filter(Boolean)
+        await post.save()
+
+        return res.status(200).json({ message: 'Cập nhật bài viết thành công', post })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm updatePost ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
     }
 }
@@ -214,6 +249,7 @@ const deletePost = async (req, res) => {
 export {
     createPost,
     getAllPost,
+    updatePost,
     getPostBySlug,
     increaseCountView,
     togglePost,

@@ -117,6 +117,17 @@ const getAllProduct = async (req, res) => {
     }
 }
 
+const getProductByAdmin = async (req, res) => {
+    try {
+        const products = await Product.find()
+
+        return res.status(200).json({ products })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getProductByAdmin ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 const getProductById = async (req, res) => {
     try {
         const { productId } = req.params
@@ -535,6 +546,7 @@ export {
     countViewProduct,
     // admin
     getAllProduct,
+    getProductByAdmin,
     getProductById,
     createProduct,
     addVariant,

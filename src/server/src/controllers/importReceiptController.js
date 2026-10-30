@@ -61,7 +61,20 @@ const createImportReceipt = async (req, res) => {
 
 const getImport = async (req, res) => {
     try {
-        
+        const page = parseInt(req.query.page) || 1
+        const limit = 20
+        const skip = (page -1) * limit
+
+        const [importReceipts, total] = await Promise.all([
+            ImportReceipt.find()
+            .populate('supplierId', '_id name')
+            .sort({ createdAt: -1 })
+            .limit(limit)
+            .skip(),
+            ImportReceipt.countDocuments()
+        ])
+
+        return res.status(200).json({ importReceipts, total: Math.ceil(total/limit) })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getImport: ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })

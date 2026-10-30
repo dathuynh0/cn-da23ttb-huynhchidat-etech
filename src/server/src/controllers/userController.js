@@ -3,6 +3,7 @@ import Voucher from '../models/Voucher.js'
 import UserVoucher from "../models/UserVoucher.js"
 import bcrypt from 'bcrypt'
 import {
+    deleteImageFromCloudinary,
     uploadImageFromBuffer
 } from '../middlewares/uploadMiddleware.js'
 
@@ -49,21 +50,29 @@ const changePassword = async (req, res) => {
 const uploadAvatar = async (req, res) => {
     try {
         const file = req.file
-        const user = req.user
+        const userId = req.user._id
 
         if (!file) {
             return res.status(400).json({ message: 'Không có file được tải lên' })
         }
 
+        const user = await User.findById(userId)
+
         const result = await uploadImageFromBuffer(file.buffer)
 
-        user.avatar.url = result.secure_url
-        user.avatar.publicId = result.public_id
-        await user.save()
-
-        if (!user.avatar.url) {
+        if (!result.secure_url) {
             return res.status(500).json({ message: 'Không thể cập nhật avatar' })
         }
+        // xóa ảnh cũ
+        if (user.avatar) {
+            await deleteImageFromCloudinary(user.avatar.publicId)
+        }
+
+        user.avatar = {
+            url: result.secure_url,
+            publicId: result.public_id,
+        }
+        await user.save()
 
         return res.status(200).json({ message: 'Cập nhật avatar thành công', avatarUrl: user.avatar.url })
     } catch (error) {

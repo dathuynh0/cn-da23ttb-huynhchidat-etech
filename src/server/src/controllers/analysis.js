@@ -230,7 +230,6 @@ const getLowStock = async (req, res) => {
 
         const items = await Product.aggregate([
             { $unwind: '$variants' },
-            // Bỏ qua phiên bản bạn chủ động ẩn (inactive)
             { $match: { 'variants.status': { $ne: 'inactive' } } },
             { $unwind: '$variants.attributes' },
             { $match: { 'variants.attributes.stock': { $lte: threshold } } },

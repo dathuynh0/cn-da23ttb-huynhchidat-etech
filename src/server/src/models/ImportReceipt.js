@@ -15,10 +15,6 @@ const importItemSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
-    productName: { 
-        type: String, 
-        required: true 
-    },
     quantity: { 
         type: Number, 
         required: true, 
