@@ -4,10 +4,10 @@ import { Field, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { NativeSelect, NativeSelectOption } from "../ui/native-select";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useOrderStore } from "@/stores/useOrderStore";
 import { Button } from "../ui/button";
-import { Trash2, X } from "lucide-react";
+import { Printer, Trash2, X } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,14 +19,23 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { useReactToPrint } from "react-to-print";
+import PrintOrder from "./PrintOrder";
 
 interface Props {
     order: Order;
     onClose: () => void;
 }
 
+
+const formatVND = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫"
 const EditOrder = ({ order, onClose }: Props) => {
     const { updateOrderStatus, deleteOrder } = useOrderStore()
+    const printRef = useRef<HTMLDivElement>(null);
+    const handlePrint = useReactToPrint({
+        contentRef: printRef,
+        documentTitle: `Phieu-nhap-${order?.orderCode}`,
+    });
     const [status, setStatus] = useState(order.status)
 
     const handleUpdateOrder = (orderId: string, status: string) => {
@@ -48,7 +57,18 @@ const EditOrder = ({ order, onClose }: Props) => {
                 exit={{ opacity: 0 }}
                 onClick={(e) => e.stopPropagation()}
             >
-                <h1 className="font-bold">Chi tiết đơn hàng {order.orderCode}</h1>
+                <div className="flex items-center justify-between">
+                    <h1 className="font-bold">Chi tiết đơn hàng {order.orderCode}</h1>
+                    <Button
+                        variant='outline'
+                        onClick={() => handlePrint()}
+                    >
+                        <Printer/> In hóa đơn
+                    </Button>
+                    <div style={{ display: 'none' }}>
+                        <PrintOrder ref={printRef} data={order} formatVND={formatVND} />
+                    </div>
+                </div>
                 <hr />
                 <div className="space-y-3">
                     <div className="flex items-center gap-2">

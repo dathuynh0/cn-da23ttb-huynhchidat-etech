@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Plus, Star, Trash2, X } from "lucide-react"
 import { useFieldArray, useWatch, type Control, type UseFormRegister } from "react-hook-form"
+import { Badge } from "../ui/badge"
 
 interface Props {
     index: number
@@ -80,9 +81,9 @@ const VariantItem = ({ index, control, register, isMain, onSetMain, onRemove, ca
                 <div className="flex items-center gap-2">
                     <h3 className="font-semibold">Phiên bản {index + 1}</h3>
                     {isMain && (
-                        <span className="inline-flex items-center gap-1 rounded bg-blue-900 px-2 py-0.5 text-xs text-white">
-                            <Star className="h-3 w-3" /> Phiên bản chính
-                        </span>
+                        <Badge variant={'ghost'} className="bg-blue-900 text-white">
+                            Phiên bản chính
+                        </Badge>
                     )}
                 </div>
                 <div className="flex items-center gap-2">

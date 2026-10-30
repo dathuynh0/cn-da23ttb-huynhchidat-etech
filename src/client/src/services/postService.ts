@@ -1,0 +1,57 @@
+import api from "@/lib/axios"
+
+export const postService = {
+    getAllPost: async (page: number) => {
+        const response = await api.get(`/admin/posts?page=${page}`, { withCredentials: true })
+
+        return response.data
+    },
+
+    createPost: async (
+        title: string,
+        content: string,
+        thumbnail: FileList,
+        tags: string
+    ) => {
+        const formData = new FormData()
+
+        formData.append('title', title)
+        formData.append('content', content)
+        if (thumbnail) {
+            formData.append('thumbnail', thumbnail[0])
+        }
+        formData.append('tags', tags)
+
+        const response = await api.post('/admin/posts/', formData, { withCredentials: true })
+
+        return response.data
+    },
+
+    updatePost: async (
+        postId: string,
+        title: string,
+        content: string,
+        thumbnail: FileList,
+        tags: string
+    ) => {
+        const formData = new FormData()
+
+        formData.append('postId', postId)
+        formData.append('title', title)
+        formData.append('content', content)
+        if (thumbnail) {
+            formData.append('thumbnail', thumbnail[0])
+        }
+        formData.append('tags', tags)
+
+        const response = await api.put(`/admin/posts/`, formData, { withCredentials: true })
+
+        return response.data
+    },
+
+    deletePost: async (postId: string) => {
+        const response = await api.delete(`/admin/posts/${postId}`, { withCredentials: true })
+
+        return response.data
+    }
+}

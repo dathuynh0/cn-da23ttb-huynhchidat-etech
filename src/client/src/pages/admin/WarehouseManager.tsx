@@ -9,8 +9,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { useImportReceiptStore } from "@/stores/useImportReceiptStore"
 import { useProductStore } from "@/stores/useProductStore"
 import { useSupplierStore } from "@/stores/useSupplierStore"
-import { Eye, PackagePlus, Plus, RotateCcw, Trash2 } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { Eye, PackagePlus, Plus, Printer, RotateCcw, Trash2 } from "lucide-react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useFieldArray, useForm, useWatch } from "react-hook-form"
 import type { ImportReceipt } from "@/types/other"
 import { Spinner } from "@/components/ui/spinner"
@@ -18,6 +18,8 @@ import { useSearchParams } from "react-router-dom"
 import PaginationAdmin from "@/components/admin/PaginationAdmin"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { useReactToPrint } from 'react-to-print';
+import PrintImport from "@/components/admin/PrintImport"
 
 
 const emptyItem = { productId: "", sku: "", color: "", quantity: 1, importPrice: 0 }
@@ -38,6 +40,11 @@ const WarehouseManager = () => {
         })
     }
     const [selected, setSelected] = useState<ImportReceipt | null>(null)
+    const printRef = useRef<HTMLDivElement>(null);
+    const handlePrint = useReactToPrint({
+        contentRef: printRef,
+        documentTitle: `Phieu-nhap-${selected?.code}`,
+    });
 
     const {
         register,
@@ -364,17 +371,31 @@ const WarehouseManager = () => {
             <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
                 <DialogContent className="sm:max-w-3xl">
                     <DialogHeader>
-                        <DialogTitle className='font-bold'>Phiếu nhập {selected?.code}</DialogTitle>
-                        <DialogDescription>
-                            {selected?.supplierId?.name} - {new Date(selected?.createdAt).toLocaleDateString('vi-VN', 
-                                                            {
-                                                                hour: '2-digit',
-                                                                minute: '2-digit',
-                                                                day: '2-digit',
-                                                                month: '2-digit',
-                                                                year: 'numeric'
-                                                            })}
-                        </DialogDescription>
+                        <div className="flex items-start justify-between gap-4 pr-8">
+                            <div className="space-y-1.5">
+                                <DialogTitle className="font-bold">Phiếu nhập {selected?.code}</DialogTitle>
+                                <DialogDescription>
+                                    {selected?.supplierId?.name} -{' '}
+                                    {selected?.createdAt &&
+                                        new Date(selected.createdAt).toLocaleDateString('vi-VN', {
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                            day: '2-digit',
+                                            month: '2-digit',
+                                            year: 'numeric',
+                                        })}
+                                </DialogDescription>
+                            </div>
+
+                            <Button variant='outline' size="sm" onClick={() => handlePrint()}>
+                                <Printer className="mr-2 h-4 w-4" />
+                                In hóa đơn
+                            </Button>
+                        </div>
+
+                        <div style={{ display: 'none' }}>
+                            <PrintImport ref={printRef} data={selected} formatVND={formatVND} />
+                        </div>
                     </DialogHeader>
 
                     <div className="rounded-md border overflow-x-auto">

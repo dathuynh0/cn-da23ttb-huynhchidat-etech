@@ -6,6 +6,7 @@ import type {
     ImportReceipt, 
     Order, 
     PendingOrder, 
+    Post, 
     Product, 
     StockVariant, 
     Variant 
@@ -186,4 +187,15 @@ export interface OrderState {
     getOrderByAdmin: (page: number) => void;
     updateOrderStatus: (orderId: string, status: string) => Promise<void>;
     deleteOrder: (orderId: string) => void;
+}
+
+export interface PostState {
+    posts: Post[],
+    total: number;
+    postLoading: boolean;
+
+    getAllPost: (page: number) => void;
+    createPost: (title: string, content: string, thumbnail: FileList, tags: string) => Promise<boolean>;
+    updatePost: (postId: string, title: string, content: string, thumbnail: FileList, tags: string) => Promise<boolean>;
+    deletePost: (postId: string) => Promise<void>;
 }

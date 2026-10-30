@@ -19,6 +19,8 @@ import CreateSupplier from './pages/admin/CreateSupplier'
 import CreateBrand from './pages/admin/CreateBrand'
 import CreateProduct from './pages/admin/CreateProduct'
 import EditProduct from './pages/admin/EditProduct'
+import CreatePost from './pages/admin/CreatePost'
+import EditPost from './pages/admin/EditPost'
 
 function App() {
 
@@ -43,6 +45,8 @@ function App() {
             <Route path='orders' element={<OrderManager />}/>
             <Route path='customers' element={<CustomerManager />}/>
             <Route path='posts' element={<PostManager />}/>
+            <Route path='posts/create' element={<CreatePost />}/>
+            <Route path='posts/:id/edit' element={<EditPost />}/>
           </Route>
         </Route>
 

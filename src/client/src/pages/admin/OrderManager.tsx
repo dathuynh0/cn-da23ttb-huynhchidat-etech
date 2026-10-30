@@ -7,8 +7,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useOrderStore } from "@/stores/useOrderStore"
 import type { Order } from "@/types/other"
 import { Eye, Trash2 } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
+import { useReactToPrint } from "react-to-print"
 
 const OrderManager = () => {
     const orders = useOrderStore(s => s.orders)
@@ -17,6 +18,7 @@ const OrderManager = () => {
     const page = parseInt(searchParams.get('page')) || 1
 
     const [edit, setEdit] = useState<Order | null>(null)
+   
 
     useEffect(() => {
         getOrderByAdmin(page)
@@ -30,8 +32,6 @@ const OrderManager = () => {
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    console.log(orders);
     
 
     return (

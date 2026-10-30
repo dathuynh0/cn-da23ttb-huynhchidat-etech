@@ -182,3 +182,21 @@ export interface Order {
     status: string;
     createdAt: string;
 }
+
+export interface Post {
+    _id: string;
+    authorId: {
+        avatar: Avatar;
+        fullName: string;
+    }
+    title: string;
+    content: string;
+    thumbnail: Avatar | null;
+    viewCount: number;
+    tags: string[];
+    likeBy: string[];
+    dislikeBy: string[];
+    slug: string;
+    status: string;
+    createdAt: string;
+}
