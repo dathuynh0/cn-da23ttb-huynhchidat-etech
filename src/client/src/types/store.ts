@@ -9,7 +9,8 @@ import type {
     Post, 
     Product, 
     StockVariant, 
-    Variant 
+    Variant, 
+    Voucher
 } from "./other"
 import type { Supplier } from "./other"
 
@@ -190,12 +191,45 @@ export interface OrderState {
 }
 
 export interface PostState {
-    posts: Post[],
+    posts: Post[];
     total: number;
     postLoading: boolean;
 
     getAllPost: (page: number) => void;
     createPost: (title: string, content: string, thumbnail: FileList, tags: string) => Promise<boolean>;
-    updatePost: (postId: string, title: string, content: string, thumbnail: FileList, tags: string) => Promise<boolean>;
+    updatePost: (postId: string, title: string, content: string, status: string, thumbnail: FileList, tags: string) => Promise<boolean>;
     deletePost: (postId: string) => Promise<void>;
+}
+
+export interface VoucherState {
+    vouchers: Voucher[];
+    total: number;
+    voucherLoading: boolean;
+
+    getAllVoucher: (page: number) => void;
+    createVoucher: (
+        code: string,
+        name: string,
+        description: string,
+        disCountType: string,
+        discountValue: number,
+        minOrderValue: number,
+        startDate: Date | null,
+        endDate: Date | null,
+        totalQuantity: number
+    ) => Promise<boolean>;
+    updateVoucher: (
+        voucherId: string,
+        code: string,
+        name: string,
+        description: string,
+        disCountType: string,
+        discountValue: number,
+        minOrderValue: number,
+        startDate: Date,
+        endDate: Date,
+        totalQuantity: number,
+        status: string,
+    ) => Promise<boolean>;
+    deleteVoucher: (voucherId: string) => Promise<void>;
 }

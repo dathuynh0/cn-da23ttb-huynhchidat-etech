@@ -200,3 +200,18 @@ export interface Post {
     status: string;
     createdAt: string;
 }
+
+export interface Voucher {
+    _id: string;
+    code: string;
+    name: string;
+    description: string;
+    disCountType: string;
+    discountValue: number;
+    minOrderValue: number;
+    startDate: Date;
+    endDate: Date;
+    totalQuantity: number;
+    status: string;
+    createdAt: Date;
+}

@@ -50,13 +50,14 @@ export const usePostStore = create<PostState>((set, get) => ({
         postId,
         title,
         content,
+        status,
         thumbnail,
         tags
     ) => {
         try {
             set({ postLoading: true })
 
-            const { message, post } = await postService.updatePost(postId, title, content, thumbnail, tags)
+            const { message, post } = await postService.updatePost(postId, title, content, status, thumbnail, tags)
             set((state) => ({
                 posts: state.posts.map(p => p._id === post._id ? post : p)
             }))

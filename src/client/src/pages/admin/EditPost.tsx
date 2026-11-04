@@ -10,10 +10,13 @@ import { Textarea } from "@/components/ui/textarea"
 import { usePostStore } from "@/stores/usePostStore"
 import { Controller, useForm } from "react-hook-form"
 import { ArrowLeft, RefreshCwIcon } from "lucide-react"
+import { Switch } from "@/components/ui/switch"
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/components/ui/native-select"
 
 interface EditProps {
     title: string;
     content: string;
+    status: string;
     tags: string;
     thumbnail: FileList | null
 }
@@ -26,6 +29,7 @@ const EditPost = () => {
         defaultValues: {
             title: '',
             content: '',
+            status: '',
             tags: '',
             thumbnail: null,
         }
@@ -42,6 +46,7 @@ const EditPost = () => {
             reset({
                 title: post.title,
                 content: post.content,
+                status: post.status,
                 tags: Array.isArray(post.tags) ? post.tags.join(', ') : post.tags ?? '',
                 thumbnail: null,
             })
@@ -57,8 +62,8 @@ const EditPost = () => {
 
     const onSubmit = async (data: EditProps) => {
         if (!id) return
-        const { title, content, thumbnail, tags } = data
-        const success = await updatePost(id, title, content, thumbnail, tags)
+        const { title, content, status, thumbnail, tags } = data
+        const success = await updatePost(id, title, content, status, thumbnail, tags)
 
         if (success) {
             navigate('/admin/posts')
@@ -99,10 +104,20 @@ const EditPost = () => {
 
             <h1 className="font-bold text-lg">Chỉnh sửa bài viết</h1>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                <Field>
-                    <FieldLabel htmlFor="title">Tiêu đề <span className="text-red-600">*</span></FieldLabel>
-                    <Input id="title" {...register('title')} placeholder="Tiêu đề bài viết"/>
-                </Field>
+                <div className="flex items-center gap-4">
+                    <Field>
+                        <FieldLabel htmlFor="title">Tiêu đề <span className="text-red-600">*</span></FieldLabel>
+                        <Input id="title" {...register('title')} placeholder="Tiêu đề bài viết"/>
+                    </Field>
+                    <Field>
+                        <FieldLabel>Trạng thái bài viết</FieldLabel>
+                        <NativeSelect {...register('status')}>
+                            <NativeSelectOption value=''>- Trạng thái bài viết -</NativeSelectOption>
+                            <NativeSelectOption value='active'>Công khai</NativeSelectOption>
+                            <NativeSelectOption value='hidden'>Ẩn bài viết</NativeSelectOption>
+                        </NativeSelect> 
+                    </Field>
+                </div>
                 <Field>
                     <FieldLabel htmlFor="tags">Tags (Mỗi tag cách nhau dấu phẩy) <span className="text-red-600">*</span></FieldLabel>
                     <Textarea id="tags" {...register('tags')} placeholder="Vd: Iphone 17, Tim Cook, ..."/>

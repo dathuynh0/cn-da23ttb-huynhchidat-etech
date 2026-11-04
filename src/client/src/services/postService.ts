@@ -31,6 +31,7 @@ export const postService = {
         postId: string,
         title: string,
         content: string,
+        status: string,
         thumbnail: FileList,
         tags: string
     ) => {
@@ -39,6 +40,7 @@ export const postService = {
         formData.append('postId', postId)
         formData.append('title', title)
         formData.append('content', content)
+        formData.append('status', status)
         if (thumbnail) {
             formData.append('thumbnail', thumbnail[0])
         }

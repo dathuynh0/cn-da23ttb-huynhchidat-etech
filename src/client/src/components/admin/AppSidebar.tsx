@@ -11,7 +11,7 @@ import {
     SidebarGroupAction,
     SidebarGroupContent
 } from "@/components/ui/sidebar"
-import { Award, FileText, Handshake, LayoutDashboard, Package, ShoppingCart, Store, Tags, User2, Users, Warehouse } from "lucide-react"
+import { Award, FileText, Handshake, LayoutDashboard, Package, ShoppingCart, Store, Tags, Ticket, User2, Users, Warehouse } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu"
 import { Label } from "../ui/label"
 import { useAuthStore } from "@/stores/useAuthStore"
@@ -63,6 +63,11 @@ const items = [
         name: 'Quản lý bài viết',
         icon: FileText,
         url: '/admin/posts'
+    },
+    {
+        name: 'Quản lý vouchers',
+        icon: Ticket,
+        url: '/admin/vouchers'
     }
 ]
 

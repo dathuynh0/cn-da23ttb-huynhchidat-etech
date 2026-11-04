@@ -21,6 +21,8 @@ import CreateProduct from './pages/admin/CreateProduct'
 import EditProduct from './pages/admin/EditProduct'
 import CreatePost from './pages/admin/CreatePost'
 import EditPost from './pages/admin/EditPost'
+import VoucherManager from './pages/admin/VoucherManager'
+import CreateVoucher from './pages/admin/CreateVoucher'
 
 function App() {
 
@@ -47,6 +49,8 @@ function App() {
             <Route path='posts' element={<PostManager />}/>
             <Route path='posts/create' element={<CreatePost />}/>
             <Route path='posts/:id/edit' element={<EditPost />}/>
+            <Route path='vouchers' element={<VoucherManager />}/>
+            <Route path='vouchers/create' element={<CreateVoucher />}/>
           </Route>
         </Route>
 
