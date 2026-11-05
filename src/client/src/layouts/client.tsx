@@ -1,23 +1,17 @@
-import { Button } from '@/components/ui/button'
-import { useAuthStore } from '@/stores/useAuthStore'
-import React from 'react'
+import Footer from '@/components/client/Footer'
+import Navbar from '@/components/client/Navbar'
+import { Outlet } from 'react-router-dom'
 
 const ClientLayout = () => {
   document.title = 'E-Tech'
-  const logout = useAuthStore.getState().logout
-  const user = useAuthStore.getState().user
 
   return (
     <div>
-        ClientLayout
-        <h2>{user?.fullName}</h2>
-        <Button
-          onClick={() => {
-            logout()
-          }}
-        >
-          Đăng xuất
-        </Button>
+      <Navbar/>
+      <main className='min-h-screen'>
+        <Outlet />
+      </main>
+      <Footer/>
     </div>
   )
 }

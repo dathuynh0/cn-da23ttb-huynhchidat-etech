@@ -23,6 +23,7 @@ import CreatePost from './pages/admin/CreatePost'
 import EditPost from './pages/admin/EditPost'
 import VoucherManager from './pages/admin/VoucherManager'
 import CreateVoucher from './pages/admin/CreateVoucher'
+import HomePage from './pages/client/HomePage'
 
 function App() {
 
@@ -31,7 +32,11 @@ function App() {
       <Toaster position='top-right' richColors/>
       <Routes>
         <Route element={<ProtectedRoute />}>
-          <Route path='/*' element={<ClientLayout />}/>
+          {/* Client route */}
+          <Route path='/*' element={<ClientLayout />}>
+            <Route index element={<HomePage/>}/>
+          </Route>
+          {/* Admin route */}
           <Route path='/admin' element={<AdminLayout />}>
             <Route index element={<Dashboard />}/>
             <Route path='categories' element={<CategoryManager />}/>

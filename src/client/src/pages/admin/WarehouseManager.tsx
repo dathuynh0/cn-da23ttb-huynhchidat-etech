@@ -316,7 +316,10 @@ const WarehouseManager = () => {
                 </Card>
             </form>
 
-            <h2 className="font-bold">Lịch sử nhập hàng</h2>
+            <div className="flex items-center justify-between">
+                <h2 className="font-bold">Lịch sử nhập hàng</h2>
+                <Input className="max-w-md" placeholder="Tìm theo mã"/>
+            </div>
                 <div className="overflow-x-auto rounded-md border">
                     <Table>
                         <TableHeader>
