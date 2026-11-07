@@ -1,3 +1,4 @@
+import Benefit from "@/components/client/Benefit";
 import Category from "@/components/client/Category"
 import ProductList from "@/components/client/ProductList";
 import Slide from "@/components/client/Slide"
@@ -43,10 +44,11 @@ const HomePage = () => {
     }, [])
 
     return (
-        <section className="py-8">
+        <section className="py-8 space-y-8">
             <Slide/>
-            <Category/>
+            <Benefit/>
             <ProductList title="Sản phẩm bán chạy" data={bestsellers} />
+            <Category/>
         </section>
     )
 }

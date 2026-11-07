@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { Button } from "../ui/button"
 import { useAuthStore } from "@/stores/useAuthStore"
 import { useNavigate } from "react-router-dom"
-import { ChevronDown, History, Home, LogOut, UserIcon } from "lucide-react"
+import { ChevronDown, History, Home, LayoutDashboard, LogOut, UserIcon } from "lucide-react"
 
 const InforUser = () => {
     const user = useAuthStore(s => s.user)
@@ -44,6 +44,14 @@ const InforUser = () => {
                     <DropdownMenuSeparator />
 
                     <DropdownMenuGroup>
+                        {
+                            user?.role === 'admin' && (
+                                <DropdownMenuItem onClick={() => navigate("/admin")}>
+                                    <LayoutDashboard />
+                                    Quản trị
+                                </DropdownMenuItem>
+                            )
+                        }
                         <DropdownMenuItem onClick={() => navigate("/")}>
                             <Home />
                             Trang chủ

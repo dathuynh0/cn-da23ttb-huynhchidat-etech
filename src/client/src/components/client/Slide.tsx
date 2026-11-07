@@ -31,7 +31,7 @@ const Slide = () => {
     }, [api])
 
     return (
-        <div className="mx-auto w-full py-6">
+        <div className="mx-auto w-full">
             <Carousel
                 setApi={setApi}
                 opts={{ loop: true }}

@@ -1,21 +1,26 @@
 import { useAuthStore } from "@/stores/useAuthStore"
+import type { User } from "@/types/user"
 import { useEffect, useState } from "react"
-import { Outlet, useNavigate } from "react-router-dom"
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom"
 
 
 const ProtectedRoute = () => {
-    const { user, accessToken, fetchMe, refresh, loading } = useAuthStore()
+    const user = useAuthStore(s => s.user)
+    const accessToken = useAuthStore(s => s.accessToken)
+    const { fetchMe, refresh, loading } = useAuthStore()
     const isLogin = localStorage.getItem('isLogin')
     const [starting, setStarting] = useState(true)
-    const navigate = useNavigate()
+
+    const { pathname } = useLocation()
 
     const init = async () => {
-        if (!accessToken && isLogin === 'true') {
-            await refresh()
-        }
-
-        if (accessToken && !user && isLogin === 'true') {
-            await fetchMe()
+        if (isLogin) {
+            if (!accessToken) {
+                await refresh()
+            }
+            if (accessToken && !user) {
+                await fetchMe()
+            }
         }
 
         setStarting(false)
@@ -29,9 +34,9 @@ const ProtectedRoute = () => {
         return <h1>Loading</h1>
     }
 
-    // if (user && user.role === 'admin') {
-    //     navigate('/admin')
-    // }
+    if (pathname.startsWith('/admin') && user?.role !== 'admin') {
+        return <Navigate to='/404' replace />
+    }
 
     return <Outlet />
 }

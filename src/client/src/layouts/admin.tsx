@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/admin/AppSidebar"
 import { Outlet } from 'react-router-dom'
@@ -9,6 +9,14 @@ document.title = 'Quản trị'
 
 const AdminLayout = () => {
   const user = useAuthStore().user
+  const fetchMe = useAuthStore(s => s.fetchMe)
+  const isLogin = localStorage.getItem('isLogin')
+
+  useEffect(() => {
+    if (!user && isLogin) {
+      fetchMe()
+    } 
+  }, [])
   
   return (
     <SidebarProvider>

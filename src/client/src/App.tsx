@@ -24,6 +24,8 @@ import EditPost from './pages/admin/EditPost'
 import VoucherManager from './pages/admin/VoucherManager'
 import CreateVoucher from './pages/admin/CreateVoucher'
 import HomePage from './pages/client/HomePage'
+import NotFound from './pages/client/NotFound'
+import ProductDetail from './pages/client/ProductDetail'
 
 function App() {
 
@@ -35,6 +37,7 @@ function App() {
           {/* Client route */}
           <Route path='/*' element={<ClientLayout />}>
             <Route index element={<HomePage/>}/>
+            <Route path=':slug' element={<ProductDetail/>}/>
           </Route>
           {/* Admin route */}
           <Route path='/admin' element={<AdminLayout />}>
@@ -61,6 +64,7 @@ function App() {
 
         <Route path='/login' element={<Login />}/>
         <Route path='/register' element={<Register />}/>
+        <Route path='/404' element={<NotFound />}/>
       </Routes>
     </>
   )

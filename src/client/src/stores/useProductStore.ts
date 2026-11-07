@@ -44,6 +44,21 @@ export const useProductStore = create<ProductState>((set, get) => ({
         }
     },
 
+    getProductBySlug: async (slug) => {
+        try {
+            set({ productLoading: true })
+
+            const { product } = await productService.getProductBySlug(slug)
+
+            return product
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        } finally {
+            set({ productLoading: false })
+        }
+    },
+
     createProduct: async (
         categoryId,
         brandId,

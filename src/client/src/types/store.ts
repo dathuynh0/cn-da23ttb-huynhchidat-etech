@@ -139,6 +139,7 @@ export interface ProductState {
     getAllProduct: (page: number) => void;
     getProductByAdmin: () => void;
     getProductById: (productId: string) => void;
+    getProductBySlug: (slug: string) => Promise<Product>;
     createProduct: (
         categoryId: string,
         brandId: string,
