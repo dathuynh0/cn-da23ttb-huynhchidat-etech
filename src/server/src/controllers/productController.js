@@ -72,8 +72,8 @@ const getProductDetail = async (req, res) => {
         const { slug } = req.params
 
         const product = await Product.findOne({ slug })
+            .populate('categoryId', 'name slug')
             .populate('brandId', '_id name')
-            .populate('supplierId', '_id name address')
         
         if (!product) {
             return res.status(404).json({ message: 'Không tìm thấy sản phẩm' })
@@ -86,9 +86,111 @@ const getProductDetail = async (req, res) => {
     }
 }
 
+const getCategoryIds = async (slug) => {
+    const cat = await Category.findOne({ slug }).lean()
+    if (!cat) return []
+
+    const ids = await Category.find({ $or: [{ _id: cat._id }, { parentId: cat._id }] }).distinct('_id')
+
+    return ids
+}
+
+const getProductsByCategorySlug = async (slug) => {
+  const ids = await getCategoryIds(slug)
+  if (!ids.length) return []
+
+ return Product.find({
+        categoryId: { $in: ids }
+    })
+    .select({
+        _id: 1,
+        name: 1,
+        slug: 1,
+        image: 1,
+        ratingAvg: 1,
+        variants: {
+            $elemMatch: {
+                main: true
+            }
+        }
+    })
+    .populate('categoryId', 'name')
+    .sort({ createdAt: -1 })
+    .lean()
+}
+
 const getProductByHomePage = async (req, res) => {
     try {
-        
+        // sản phẩm bán chạy
+        const bestsellers = await Product.find({ 'variants.status': 'active' })
+        .select({
+            _id: 1,
+            name: 1,
+            slug: 1,
+            image: 1,
+            ratingAvg: 1,
+            variants: {
+                $elemMatch: {
+                    main: true
+                }
+            }
+        })
+        .populate('categoryId', 'name')
+        .sort({ soldCount: -1 })
+        .limit(20)
+
+        // sản phẩm mới
+        const news = await Product.find()
+        .select({
+            _id: 1,
+            name: 1,
+            slug: 1,
+            image: 1,
+            ratingAvg: 1,
+            variants: {
+                $elemMatch: {
+                    main: true
+                }
+            }
+        })
+        .populate('categoryId', 'name')
+        .sort({ createdAt: -1 })
+        .limit(20)
+
+        // sản phẩm hot
+        const hots = await Product.find({ hot: true })
+        .select({
+            _id: 1,
+            name: 1,
+            slug: 1,
+            image: 1,
+            ratingAvg: 1,
+            variants: {
+                $elemMatch: {
+                    main: true
+                }
+            }
+        })
+        .populate('categoryId', 'name')
+        .limit(20)
+
+        // điện thoại | slug: dien-thoai
+        const phones = await getProductsByCategorySlug('dien-thoai')
+
+        // laptop | laptop: laptop
+        const laptops = await getProductsByCategorySlug('laptop')
+
+        // phụ kiện
+        const accessories = await getProductsByCategorySlug('phu-kien')
+
+        return res.status(200).json({
+            bestsellers,
+            news,
+            hots,
+            phones,
+            laptops,
+            accessories
+        })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getProductByHomePage ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -297,23 +399,29 @@ const updateMainVariant = async (req, res) => {
     try {
         const { productId, variant } = req.body
 
-        if (!variant) {
+        if (!variant?.sku) {
             return res.status(400).json({ message: 'Không thấy phiên bản' })
         }
 
-        const product = await Product.findById(productId) 
+        const product = await Product.findById(productId)
         if (!product) {
             return res.status(404).json({ message: 'Sản phẩm không tồn tại' })
         }
 
+        const index = product.variants.findIndex(v => v.sku === variant.sku)
+        if (index === -1) {
+            return res.status(404).json({ message: 'Phiên bản không thuộc sản phẩm này' })
+        }
+
         product.variants.forEach(v => {
-            if (v.sku === variant.sku) {
-                v.main = true
-            }
-            else {
-                v.main = false
-            }
+            v.main = v.sku === variant.sku
         })
+
+        if (index > 0) {
+            const [selected] = product.variants.splice(index, 1)
+            product.variants.unshift(selected)
+        }
+
         await product.save()
 
         return res.status(200).json({ message: 'Cập nhật sản phẩm chính thành công', product })
@@ -351,7 +459,6 @@ const updateVariant = async (req, res) => {
 }
 
 
-
 const updateMainImage = async (req, res) => {
     try {
         const { productId, image } = req.body
@@ -364,6 +471,10 @@ const updateMainImage = async (req, res) => {
 
         if (image) {
             product.image = image
+            product.images = [
+                image,
+                ...product.images.filter(img => img.publicId !== image.publicId),
+            ]
         }
 
         await product.save()

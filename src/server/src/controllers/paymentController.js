@@ -98,7 +98,7 @@ const processVnpayResult = async (query, isSuccess) => {
                 const product = await Product.findOne({ _id: item.productId })
 
                 const variant = product.variants.find(v => v.sku === item.sku)
-                const color = variant.attributes.find(a => a.color === item.color)
+                const color = variant.attributes.find(a => a.color.toLowerCase() === item.color.toLowerCase())
 
                 color.stock -= item.quantity
                 product.soldCount += item.quantity

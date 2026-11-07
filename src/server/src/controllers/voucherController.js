@@ -1,5 +1,26 @@
 import Voucher from '../models/Voucher.js'
 
+const getAllVoucher = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1
+        const limit = 20
+        const skip = (page - 1) * limit
+
+        const [vouchers, total] = await Promise.all([
+            Voucher.find()
+            .sort({ createdAt: -1 })
+            .limit(limit)
+            .skip(skip),
+            Voucher.countDocuments()
+        ])
+
+        return res.status(200).json({ vouchers, total: Math.ceil(total/limit) })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm createVoucher ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 const createVoucher = async (req, res) => {
     try {
         const { code, name, description, disCountType, discountValue, minOrderValue, startDate, endDate, totalQuantity } = req.body
@@ -13,7 +34,7 @@ const createVoucher = async (req, res) => {
             return res.status(400).json({ message: 'Voucher đã tồn tại' })
         }
 
-        if (startDate > endDate) {
+        if (startDate >= endDate) {
             return res.status(400).json({ message: 'Ngày bắt đầu không thể lớn hơn ngày kết thúc' })
         }
 
@@ -41,6 +62,48 @@ const createVoucher = async (req, res) => {
     }
 }
 
+const updateVoucher = async (req, res) => {
+    try {
+        const {
+            voucherId,
+            code,
+            name,
+            description,
+            disCountType,
+            discountValue,
+            minOrderValue,
+            startDate,
+            endDate,
+            totalQuantity,
+            status
+        } = req.body
+
+        if (startDate >= endDate) {
+            return res.status(400).json({ message: 'Ngày bắt đầu không thể nhỏ hơn ngày kết thúc' })
+        }
+
+        const voucher = await Voucher.findById(voucherId)
+
+        voucher.code = code
+        voucher.name = name
+        voucher.description = description
+        voucher.disCountType = disCountType
+        voucher.discountValue = discountValue
+        voucher.minOrderValue = minOrderValue
+        voucher.totalQuantity = totalQuantity
+        voucher.startDate = startDate
+        voucher.endDate = endDate
+        voucher.status = status
+        voucher.remainingQuantity = totalQuantity
+        voucher.save()
+
+        return res.status(200).json({ message: 'Cập nhật voucher thành công', voucher })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm updateVoucher ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 const deleteVoucher = async (req, res) => {
     try {
         const { voucherId } = req.params
@@ -62,5 +125,7 @@ const deleteVoucher = async (req, res) => {
 
 export {
     createVoucher,
-    deleteVoucher
+    deleteVoucher,
+    getAllVoucher,
+    updateVoucher
 }

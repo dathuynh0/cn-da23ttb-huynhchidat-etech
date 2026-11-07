@@ -12,13 +12,11 @@ const getAllPost = async (req, res) => {
         const skip = (page - 1) * limit
 
         const [posts, total] = await Promise.all([
-            Post.find({
-                status: 'active'
-            })
+            Post.find()
             .populate('authorId', 'avatar fullName')
             .limit(limit)
             .skip(skip),
-            Post.countDocuments({ status: 'active' })
+            Post.countDocuments()
         ])
         const totalPage = Math.ceil(total / limit)
 
@@ -196,7 +194,7 @@ const togglePost = async (req, res) => {
 
 const updatePost = async (req, res) => {
     try {
-        const { postId, title, content, tags } = req.body
+        const { postId, title, content, status, tags } = req.body
         const file = req.file
 
         const post = await Post.findById(postId)
@@ -216,6 +214,7 @@ const updatePost = async (req, res) => {
 
         post.title = title
         post.content = content
+        post.status = status
         post.tags = tags.split(',').map(s => s.trim()).filter(Boolean)
         await post.save()
 

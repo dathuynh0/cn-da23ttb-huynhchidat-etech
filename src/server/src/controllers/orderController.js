@@ -132,7 +132,7 @@ const createOrder = async (req, res) => {
             for (const p of productItems) {
                 const product = await Product.findById(p.productId)
                 const variant = product?.variants.find(v => v.sku === p.sku)
-                const color = variant?.attributes.find(a => a.color === p.color)
+                const color = variant?.attributes.find(a => a.color.toLowerCase() === p.color.toLowerCase())
                 color.stock -= p.quantity
 
                 await product.save()

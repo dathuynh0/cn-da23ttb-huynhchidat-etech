@@ -34,7 +34,8 @@ import {
     updateVariant,
     deleteImage,
     updateProduct,
-    getProductByAdmin
+    getProductByAdmin,
+    getProductDetail
 } from '../controllers/productController.js'
 import { 
     createSupplier, 
@@ -42,7 +43,9 @@ import {
 } from '../controllers/supplierController.js'
 import { 
     createVoucher, 
-    deleteVoucher
+    deleteVoucher,
+    getAllVoucher,
+    updateVoucher
 } from '../controllers/voucherController.js'
 import { 
     createPost, 
@@ -115,7 +118,9 @@ router.delete('/products/:productId/image/:publicId', authorization, isAdmin, de
 router.patch('/reviews/:reviewId/toggle', authorization, isAdmin, toggleReview)
 
 // voucher routes
+router.get('/vouchers', authorization, isAdmin, getAllVoucher)
 router.post('/vouchers/', authorization, isAdmin, createVoucher)
+router.put('/vouchers', authorization, isAdmin, updateVoucher)
 router.delete('/vouchers/:voucherId', authorization, isAdmin, deleteVoucher)
 
 // post route
