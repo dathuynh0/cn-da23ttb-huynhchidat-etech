@@ -215,3 +215,17 @@ export interface Voucher {
     status: string;
     createdAt: Date;
 }
+
+export interface Review {
+    _id: string;
+    reviewBy: {
+        _id: string;
+        avatar: null | Avatar;
+        fullName: string;
+    },
+    rating: number;
+    content: string;
+    dislikeBy: string[];
+    likeBy: string[];
+    createdAt: Date;
+}

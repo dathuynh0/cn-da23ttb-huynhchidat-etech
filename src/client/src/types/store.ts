@@ -8,6 +8,7 @@ import type {
     PendingOrder, 
     Post, 
     Product, 
+    Review, 
     StockVariant, 
     Variant, 
     Voucher
@@ -233,4 +234,13 @@ export interface VoucherState {
         status: string,
     ) => Promise<boolean>;
     deleteVoucher: (voucherId: string) => Promise<void>;
+}
+
+export interface ReviewState {
+    reviews: Review[];
+
+    getReviewOfProduct: (productId: string) => void;
+    likeReview: (reviewId: string) => void;
+    dislikeReview: (reviewId: string) => void;
+    createReview: (productId: string, rating: number, content: string) => Promise<void>;
 }

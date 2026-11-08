@@ -15,6 +15,7 @@ import type { Variant } from "@/types/other"
 import { ImagePlus, Plus, Star, X } from "lucide-react"
 import { useEffect, useState, type ReactNode } from "react"
 import { Controller, useFieldArray, useForm } from "react-hook-form"
+import { toast } from "sonner"
 
 interface ProductForm {
     categoryId: string;
@@ -117,6 +118,11 @@ const CreateProduct = () => {
 
     const onSubmit = async (data: ProductForm) => {
         const { categoryId, brandId, name, description, images, variants } = data
+
+        if (!categoryId || !brandId || !name || !description || !images || !variants) {
+            toast.error('Vui lòng điền đầy đủ thông tin')
+            return
+        }
 
         await createProduct(categoryId, brandId, name, description, images, variants)
         reset()

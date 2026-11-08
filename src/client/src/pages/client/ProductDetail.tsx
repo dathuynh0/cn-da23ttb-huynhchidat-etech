@@ -1,31 +1,28 @@
 import FormatDesc from "@/components/client/FormatDesc"
 import ProductDescription from "@/components/client/FormatDesc"
+import ProductReviews from "@/components/client/ProductReviews"
+import ProductSpecifications from "@/components/client/ProductSpecifications"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
+import { useAuthStore } from "@/stores/useAuthStore"
 import { useProductStore } from "@/stores/useProductStore"
+import { useReviewStore } from "@/stores/useReviewStore"
 import type { Product, Variant } from "@/types/other"
-import { ChevronLeft, ChevronRight, RefreshCcw, ShieldCheck, Star, Truck } from "lucide-react"
+import { cn } from "cn"
+import { ChevronLeft, ChevronRight, RefreshCcw, ShieldCheck, ShoppingBasket, Star, Truck } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link, Navigate, useParams } from "react-router-dom"
-
-const getFinalPrice = (v?: Variant) => {
-    if (!v) return { final: 0, original: null as number | null, discount: 0 }
-    const price = Number(v.price)
-    const sale = Number(v.salePrice)
-    const hasSale = sale > 0 && sale < price
-    return {
-        final: hasSale ? sale : price,
-        original: hasSale ? price : null,
-        discount: hasSale ? Math.round((1 - sale / price) * 100) : 0,
-    }
-}
 
 
 const ProductDetail = () => {
     const { slug } = useParams<{ slug: string }>()
+
+    const user = useAuthStore(s => s.user)
     const { getProductBySlug, productLoading } = useProductStore()
+    const reviews = useReviewStore(s => s.reviews)
+    const getReviewOfProduct = useReviewStore(s => s.getReviewOfProduct)
 
     const [product, setProduct] = useState<Product | null>(null)
  
@@ -42,9 +39,13 @@ const ProductDetail = () => {
         }
 
         fetchProduct()
-        console.log(product);
-        
     }, [slug])
+
+    useEffect(() => {
+        if (!product) return
+
+        getReviewOfProduct(product._id)
+    }, [product])
  
     const images = useMemo(() => {
         if (!product) return []
@@ -92,16 +93,7 @@ const ProductDetail = () => {
                     </BreadcrumbPage>
                 </BreadcrumbList>
             </Breadcrumb>
- 
-            <div className="flex flex-wrap items-center gap-3 pb-3">
-                <h1 className="text-xl font-bold md:text-2xl">{product?.name}</h1>
-                <div className="flex items-center gap-1 text-sm">
-                    <Star className={`h-4 w-4 ${rating > 0 ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
-                    <span className="font-medium">{rating > 0 ? rating.toFixed(1) : 'Chưa có đánh giá'}</span>
-                    {!!product?.ratingCount && <span className="text-muted-foreground">({product?.ratingCount} đánh giá)</span>}
-                </div>
-            </div>
- 
+
             <div className="grid gap-6 lg:grid-cols-2">
                 {/* ===== Cột trái: ảnh + thông số + mô tả ===== */}
                 <div className="space-y-6">
@@ -155,32 +147,46 @@ const ProductDetail = () => {
                         </div>
                     )}
 
+                    <ProductSpecifications specifications={product?.variants[variantIdx].specifications} />
                 </div>
 
                 {/* Cột phải */}
                 <div className="space-y-6">
-                    {/* phiên bản */}
-                    <div className="flex flex-col gap-2">
-                        <h3 className="font-bold">Phiên bản</h3>
-                        <ul className="flex items-center gap-3">
-                            {
-                                product?.variants.map(variant => {
-                                    const isActive = variant.main
-                                    return (
-                                        <li>
-                                            <Button
-                                                variant={'outline'}
-                                                size={'lg'}
-                                                className={isActive && 'border-blue-600'}
-                                            >
-                                                {variant.ram} {variant.storage}
-                                            </Button>
-                                        </li>
-                                    )
-                                })
-                            }
-                        </ul>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <h1 className="text-xl font-bold md:text-2xl">{product?.name}</h1>
+                        <div className="flex items-center gap-1 text-sm">
+                            <Star className={`h-4 w-4 ${rating > 0 ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
+                            <span className="font-medium">{rating > 0 ? rating.toFixed(1) : 'Chưa có đánh giá'}</span>
+                            {!!product?.ratingCount && <span className="text-muted-foreground">({product?.ratingCount} đánh giá)</span>}
+                        </div>
                     </div>
+                    {/* phiên bản */}
+                    {
+                        product?.variants.length >= 1 && 
+                        <div className="flex flex-col gap-2">
+                            <h3 className="font-bold">Phiên bản</h3>
+                            <ul className="flex items-center gap-3">
+                                {
+                                    product?.variants.map(variant => {
+                                        const isActive = variant.main
+                                        return (
+                                            <li key={variant._id}>
+                                                <Button
+                                                    variant={'outline'}
+                                                    size={'lg'}
+                                                    className={isActive && 'border-blue-600'}
+                                                >
+                                                    {
+                                                        variant.ram ? `${variant.ram} ${variant.storage}` : (`${variant.sku}`)
+                                                    }
+                                                </Button>
+                                            </li>
+                                        )
+                                    })
+                                }
+                            </ul>
+                        </div>
+                    }
                     {/* Màu sắc */}
                     <div className="flex flex-col gap-2">
                         <h3 className="font-bold">Màu sắc</h3>
@@ -191,11 +197,20 @@ const ProductDetail = () => {
                                     return (
                                         <li>
                                             <Button
-                                                variant={'outline'}
-                                                size={'lg'}
-                                                className={isActive && 'border-blue-600'}
+                                                variant="outline"
+                                                size="lg"
+                                                className={cn(
+                                                    'flex h-auto min-w-[120px] flex-col items-center gap-0.5 rounded-lg px-4 py-2',
+                                                    isActive && 'border-blue-600 bg-blue-50 text-blue-600 hover:text-blue-700'
+                                                )}
+                                                disabled={attribute.stock === 0}
                                             >
-                                                {attribute.color}
+                                                <span className="text-sm font-medium">{attribute.color}</span>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {product?.variants[variantIdx].salePrice
+                                                        ? `${Number(product?.variants[variantIdx].salePrice).toLocaleString('vi-VN')}đ`
+                                                        : `${Number(product?.variants[variantIdx].price).toLocaleString('vi-VN')}đ`}
+                                                </span>
                                             </Button>
                                         </li>
                                     )
@@ -203,11 +218,34 @@ const ProductDetail = () => {
                             }
                         </ul>
                     </div>
+
+                    <div className="flex w-full items-center gap-3">
+                        <Button
+                            variant="outline"
+                            size="lg"
+                            className="h-12 flex-1 gap-2 rounded-xl border-2 border-blue-800 text-base font-semibold text-blue-600 transition-all hover:bg-blue-50 hover:text-blue-700 active:scale-[0.98]"
+                        >
+                            <ShoppingBasket className="h-5 w-5" />
+                            Thêm vào giỏ hàng
+                        </Button>
+
+                        <Button
+                            size="lg"
+                            className="h-12 flex-1 rounded-xl bg-blue-800 text-base font-semibold text-white transition-all hover:bg-blue-700 active:scale-[0.98]"
+                        >
+                            Mua ngay
+                        </Button>
+                    </div>
                 </div>
             </div>
 
             <h2 className="pt-4 text-xl font-bold">Đặc điểm nổi bậc của {product?.name}</h2>
             <FormatDesc html={product?.description} />
+
+            <ProductReviews
+                reviews={reviews}
+                product={product}
+            />
         </div>
     )
 }
