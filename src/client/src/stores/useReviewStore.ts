@@ -42,7 +42,37 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
         try {
             const { message, productReview } = await reviewService.createReview(reviewId, rating, content)
             set((s) => ({
-                reviews: [...s.reviews, productReview]
+                reviews: [productReview, ...s.reviews]
+            }))
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        }
+    },
+
+    deleteReview: async (reviewId) => {
+        try {
+            const { message } = await reviewService.deleteReview(reviewId)
+
+            set((s) => ({
+                reviews: s.reviews.filter(r => r._id !== reviewId)
+            }))
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        }
+    },
+
+    deleteReviewForMe: async (reviewId) => {
+        try {
+            const { message } = await reviewService.deleteReviewForMe(reviewId)
+
+            set((s) => ({
+                reviews: s.reviews.filter(r => r._id !== reviewId)
             }))
 
             toast.success(message)

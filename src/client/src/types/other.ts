@@ -229,3 +229,16 @@ export interface Review {
     likeBy: string[];
     createdAt: Date;
 }
+
+export interface ItemCart {
+    productId: string;
+    sku: string;
+    color: string;
+    quantity: number;
+}
+
+export interface Cart {
+    _id: string;
+    userId: string;
+    items: ItemCart[];
+}

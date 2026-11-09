@@ -26,6 +26,7 @@ import CreateVoucher from './pages/admin/CreateVoucher'
 import HomePage from './pages/client/HomePage'
 import NotFound from './pages/client/NotFound'
 import ProductDetail from './pages/client/ProductDetail'
+import Cart from './pages/client/Cart'
 
 function App() {
 
@@ -38,6 +39,7 @@ function App() {
           <Route path='/*' element={<ClientLayout />}>
             <Route index element={<HomePage/>}/>
             <Route path=':slug' element={<ProductDetail/>}/>
+            <Route path='carts' element={<Cart/>}/>
           </Route>
           {/* Admin route */}
           <Route path='/admin' element={<AdminLayout />}>

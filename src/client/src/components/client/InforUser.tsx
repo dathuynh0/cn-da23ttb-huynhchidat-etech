@@ -24,8 +24,10 @@ const InforUser = () => {
                             <p className="text-[12px] text-gray-500 font-medium leading-tight">{user.email && user.email}</p>
                         </div>
                         <Avatar>
-                            <AvatarImage src={user.avatar?.url || 'https://res.cloudinary.com/cej2xyqc/image/upload/v1791794041/avatar-tr%E1%BA%AFng.jpg'} alt={user.fullName} />
-                            <AvatarFallback>{user.fullName}</AvatarFallback>
+                            <AvatarImage src={user.avatar?.url || undefined} alt={user.fullName} />
+                            <AvatarFallback className="bg-blue-600 font-semibold text-white">
+                                {user?.fullName?.charAt(0).toUpperCase()}
+                            </AvatarFallback>
                         </Avatar>
                     </div>
                     <ChevronDown className="ml-1 shrink-0" />

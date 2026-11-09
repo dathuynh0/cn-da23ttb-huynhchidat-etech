@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Star, ThumbsUp, ThumbsDown, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Star, ThumbsUp, ThumbsDown, ChevronLeft, ChevronRight, Trash } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 import type { Product, Review } from '@/types/other'
@@ -57,7 +57,7 @@ const getPageNumbers = (current: number, totalPages: number): (number | 'ellipsi
 }
 
 export default function ProductReviews({ reviews, product }: ProductReviewsProps) {
-    const { likeReview, dislikeReview, createReview } = useReviewStore()
+    const { likeReview, dislikeReview, createReview, deleteReview, deleteReviewForMe } = useReviewStore()
     const user = useAuthStore(s => s.user)
     const accessToken = useAuthStore(s => s.accessToken)
 
@@ -174,7 +174,7 @@ export default function ProductReviews({ reviews, product }: ProductReviewsProps
                     {/* Nội dung bình luận */}
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                         <Input
-                            placeholder="Nhập nội dung bình luận..."
+                            placeholder="Nhập nội dung đánh giá..."
                             className="h-12 flex-1"
                             value={content}
                             onChange={(e) => setContent(e.target.value)}
@@ -224,6 +224,26 @@ export default function ProductReviews({ reviews, product }: ProductReviewsProps
                                     <span className="text-xs text-muted-foreground">
                                         {formatDate(review.createdAt)}
                                     </span>
+                                    {
+                                        user?.role === 'admin' ? 
+                                        <Button
+                                            size={'icon-sm'}
+                                            variant={'destructive'}
+                                            title='Xóa đánh giá'
+                                            onClick={() => deleteReview(review?._id)}
+                                        >
+                                            <Trash/>
+                                        </Button>
+                                        : user?._id === review.reviewBy._id && 
+                                        <Button
+                                            size={'icon-sm'}
+                                            variant={'destructive'}
+                                            title='Xóa đánh giá'
+                                            onClick={() => deleteReviewForMe(review?._id)}
+                                        >
+                                            <Trash/>
+                                        </Button>
+                                    }
                                 </div>
 
                                 <div className="mt-1">

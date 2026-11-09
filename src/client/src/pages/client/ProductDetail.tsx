@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
 import { useAuthStore } from "@/stores/useAuthStore"
+import { useCartStore } from "@/stores/useCartStore"
 import { useProductStore } from "@/stores/useProductStore"
 import { useReviewStore } from "@/stores/useReviewStore"
 import type { Product, Variant } from "@/types/other"
 import { cn } from "cn"
-import { ChevronLeft, ChevronRight, RefreshCcw, ShieldCheck, ShoppingBasket, Star, Truck } from "lucide-react"
+import { ChevronLeft, ChevronRight, Heart, RefreshCcw, ShieldCheck, ShoppingBasket, Star, Truck } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link, Navigate, useParams } from "react-router-dom"
 
@@ -24,10 +25,14 @@ const ProductDetail = () => {
     const reviews = useReviewStore(s => s.reviews)
     const getReviewOfProduct = useReviewStore(s => s.getReviewOfProduct)
 
+    const addToCart = useCartStore(s => s.addToCart)
+    const cartLoading = useCartStore(s => s.cartLoading)
+
     const [product, setProduct] = useState<Product | null>(null)
  
     const [activeImg, setActiveImg] = useState(0)
     const [variantIdx, setVariantIdx] = useState(0)
+    const [colorIdx, setColorIdx] = useState(0)
     const [qty, setQty] = useState(1)
  
     useEffect(() => {
@@ -54,9 +59,23 @@ const ProductDetail = () => {
 
     const rating = Number(product?.ratingAvg) || 0
     const variant = product?.variants[variantIdx]
+    const attribute = variant?.attributes[colorIdx]
  
-    const addToCart = () => {
-        // TODO: gọi store giỏ hàng của bạn ở đây
+    const handleSelectVariant = (index: number) => {
+        setVariantIdx(index)
+        setColorIdx(0) // đổi phiên bản thì reset màu
+        setQty(1)
+    }
+
+    const handleSelectColor = (index: number) => {
+        setColorIdx(index)
+        setQty(1)
+    }
+
+    const handleAddToCart = async () => {
+        if (!product || !variant || !attribute) return;
+
+        await addToCart(product._id, variant.sku, attribute.color, qty)
     }
 
     if (productLoading) {
@@ -131,13 +150,13 @@ const ProductDetail = () => {
                         </div>
                     </Card>
                     {images.length > 1 && (
-                        <div className="mt-4 flex gap-2">
+                        <div className="mt-4 flex gap-2 overflow-x-auto">
                             {images.map((img, i) => (
                                 <Button
                                     variant={'ghost'}
                                     key={i}
                                     onClick={() => setActiveImg(i)}
-                                    className={`h-16 w-16 shrink-0 rounded-lg border-2 border-bg-gray-400 p-1 transition-colors ${
+                                    className={`h-16 w-16 shrink-0 rounded-lg border-2 p-1 transition-colors ${
                                         i === activeImg ? 'border-blue-600' : 'hover:border-gray-400'
                                     }`}
                                 >
@@ -160,6 +179,19 @@ const ProductDetail = () => {
                             {!!product?.ratingCount && <span className="text-muted-foreground">({product?.ratingCount} đánh giá)</span>}
                         </div>
                     </div>
+                    {/* price */}
+                    <div className="flex items-center gap-3 text-xl">
+                        <p className="font-bold text-red-600">
+                            {
+                                product?.variants[variantIdx].salePrice !== 0
+                                ? `${Number(product?.variants[variantIdx].salePrice).toLocaleString('vi-VN')}đ`
+                                : `${Number(product?.variants[variantIdx].price).toLocaleString('vi-VN')}đ`
+                            }
+                        </p>
+                        {
+                            product?.variants[variantIdx].salePrice !== 0 && <p className="text-muted-foreground line-through">{Number(product?.variants[variantIdx].price).toLocaleString('vi-VN')}đ</p>
+                        }
+                    </div>
                     {/* phiên bản */}
                     {
                         product?.variants.length >= 1 && 
@@ -167,14 +199,14 @@ const ProductDetail = () => {
                             <h3 className="font-bold">Phiên bản</h3>
                             <ul className="flex items-center gap-3">
                                 {
-                                    product?.variants.map(variant => {
-                                        const isActive = variant.main
+                                    product?.variants.map((variant, index) => {
                                         return (
                                             <li key={variant._id}>
                                                 <Button
                                                     variant={'outline'}
                                                     size={'lg'}
-                                                    className={isActive && 'border-blue-600'}
+                                                    onClick={() => handleSelectVariant(index)}
+                                                    className={cn(index === variantIdx && "border-blue-600")}
                                                 >
                                                     {
                                                         variant.ram ? `${variant.ram} ${variant.storage}` : (`${variant.sku}`)
@@ -193,25 +225,23 @@ const ProductDetail = () => {
                         <ul className="flex items-center gap-3">
                             {
                                 variant?.attributes.map((attribute, index) => {
-                                    const isActive = index === 0
+                                    const isActive = index === colorIdx
                                     return (
                                         <li>
-                                            <Button
-                                                variant="outline"
-                                                size="lg"
-                                                className={cn(
-                                                    'flex h-auto min-w-[120px] flex-col items-center gap-0.5 rounded-lg px-4 py-2',
-                                                    isActive && 'border-blue-600 bg-blue-50 text-blue-600 hover:text-blue-700'
-                                                )}
-                                                disabled={attribute.stock === 0}
-                                            >
-                                                <span className="text-sm font-medium">{attribute.color}</span>
-                                                <span className="text-xs text-muted-foreground">
-                                                    {product?.variants[variantIdx].salePrice
-                                                        ? `${Number(product?.variants[variantIdx].salePrice).toLocaleString('vi-VN')}đ`
-                                                        : `${Number(product?.variants[variantIdx].price).toLocaleString('vi-VN')}đ`}
-                                                </span>
-                                            </Button>
+                                            {
+                                                attribute.stock > 0 && 
+                                                <Button
+                                                    variant="outline"
+                                                    size="lg"
+                                                    onClick={() => handleSelectColor(index)}
+                                                    className={cn(
+                                                        "flex h-auto min-w-[120px] flex-col items-center gap-0.5 rounded-lg px-4 py-2",
+                                                        isActive && "border-blue-600 bg-blue-50 text-blue-600 hover:text-blue-700"
+                                                    )}
+                                                >
+                                                    <span className="text-sm font-medium">{attribute.color}</span>
+                                                </Button>
+                                            }
                                         </li>
                                     )
                                 })
@@ -224,6 +254,7 @@ const ProductDetail = () => {
                             variant="outline"
                             size="lg"
                             className="h-12 flex-1 gap-2 rounded-xl border-2 border-blue-800 text-base font-semibold text-blue-600 transition-all hover:bg-blue-50 hover:text-blue-700 active:scale-[0.98]"
+                            onClick={handleAddToCart}
                         >
                             <ShoppingBasket className="h-5 w-5" />
                             Thêm vào giỏ hàng

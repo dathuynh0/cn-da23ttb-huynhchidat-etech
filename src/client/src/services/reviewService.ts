@@ -27,5 +27,17 @@ export const reviewService = {
         }, { withCredentials: true })
 
         return response.data
+    },
+
+    deleteReview: async (reviewId: string) => {
+        const response = await api.delete(`/admin/reviews/${reviewId}`, { withCredentials: true })
+
+        return response.data
+    },
+
+    deleteReviewForMe: async (reviewId: string) => {
+        const response = await api.delete(`/reviews/${reviewId}/me`, { withCredentials: true })
+
+        return response.data
     }
 }

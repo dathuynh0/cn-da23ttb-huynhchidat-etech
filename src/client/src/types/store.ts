@@ -2,6 +2,7 @@ import type { Avatar, User } from "./user"
 import type { 
     Analysis, 
     Brand, 
+    Cart, 
     Category, 
     ImportReceipt, 
     Order, 
@@ -243,4 +244,19 @@ export interface ReviewState {
     likeReview: (reviewId: string) => void;
     dislikeReview: (reviewId: string) => void;
     createReview: (productId: string, rating: number, content: string) => Promise<void>;
+    deleteReview: (reviewId: string) => void;
+    deleteReviewForMe: (reviewId: string) => void;
+}
+
+export interface CartState {
+    carts: Cart | null;
+    cartLoading: boolean;
+
+    addToCart: (
+        productId: string,
+        sku: string,
+        color: string, 
+        quantity: number
+    ) => Promise<void>;
+    getProductFromCart: () => void;
 }

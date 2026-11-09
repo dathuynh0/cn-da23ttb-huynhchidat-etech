@@ -16,9 +16,14 @@ import {
     navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu"
 import MobileNav from "./MobileNav"
+import { useCartStore } from "@/stores/useCartStore"
 
 const Navbar = () => {
     const user = useAuthStore(s => s.user)
+    const carts = useCartStore(s => s.carts)
+    const getProductFromCart = useCartStore(s => s.getProductFromCart)
+    
+console.log(carts);
 
     const categories = useCategoryStore(s => s.categories)
     const getCategoriesUser = useCategoryStore(s => s.getCategoriesUser)
@@ -26,6 +31,10 @@ const Navbar = () => {
     useEffect(() => {
         getCategoriesUser()
     }, [])
+
+    useEffect(() => {
+        if (user) getProductFromCart()
+    }, [user])
     
     return (
         <nav className="z-50 sticky top-0 left-0 right-0">
@@ -115,14 +124,26 @@ const Navbar = () => {
                     </div>
 
                     <Button
+                        asChild
                         size="lg"
                         variant="ghost"
-                        className="font-bold hover:bg-blue-500 hover:text-white px-3"
-                        onClick={() => window.location.href = '/cart'}
-                        aria-label="Giỏ hàng"
+                        className="gap-2 px-3 font-semibold transition-colors hover:bg-blue-500 hover:text-white"
                     >
-                        <ShoppingCart />
-                        <span className="hidden md:inline">Giỏ hàng</span>
+                        <Link
+                            className="flex items-center gap-2"
+                            to="/carts"
+                            aria-label={`Giỏ hàng, ${carts?.items?.length} sản phẩm`}
+                        >
+                            <span className="relative inline-flex">
+                                <ShoppingCart className="h-5 w-5" />    
+                                {carts?.items?.length > 0 && (
+                                    <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
+                                        {carts?.items?.length > 99 ? "99+" : carts?.items?.length}
+                                    </span>
+                                )}
+                            </span>
+                            <span className="hidden md:inline">Giỏ hàng</span>
+                        </Link>
                     </Button>
 
                     {user ? (
