@@ -23,7 +23,6 @@ const Navbar = () => {
     const carts = useCartStore(s => s.carts)
     const getProductFromCart = useCartStore(s => s.getProductFromCart)
     
-console.log(carts);
 
     const categories = useCategoryStore(s => s.categories)
     const getCategoriesUser = useCategoryStore(s => s.getCategoriesUser)

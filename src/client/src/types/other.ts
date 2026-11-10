@@ -142,7 +142,7 @@ export interface ImportReceipt {
     createdAt: Date;
 }
 
-interface ShippingAddress {
+export interface ShippingAddress {
     fullName: string;
     phone: string;
     province: string;
@@ -150,7 +150,7 @@ interface ShippingAddress {
     detail: string;
 }
 
-interface OrderItems {
+export interface OrderItems {
     _id: string;
     productId: string;
     sku: string;
@@ -161,7 +161,7 @@ interface OrderItems {
     quantity: number;
 }
 
-interface OrderVoucher {
+export interface OrderVoucher {
     voucherId: string;
     code: string;
     discount: string
@@ -175,7 +175,7 @@ export interface Order {
     items: OrderItems[];
     totalPrice: number;
     shippingFee: number;
-    voucher: OrderVoucher | null;
+    voucher: string | null;
     finalPrice: number;
     paymentMethod: string;
     paymentStatus: string;

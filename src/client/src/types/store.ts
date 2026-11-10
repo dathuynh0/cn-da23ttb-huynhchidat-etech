@@ -6,10 +6,12 @@ import type {
     Category, 
     ImportReceipt, 
     Order, 
+    OrderItems, 
     PendingOrder, 
     Post, 
     Product, 
     Review, 
+    ShippingAddress, 
     StockVariant, 
     Variant, 
     Voucher
@@ -191,6 +193,15 @@ export interface OrderState {
     getOrderByAdmin: (page: number) => void;
     updateOrderStatus: (orderId: string, status: string) => Promise<void>;
     deleteOrder: (orderId: string) => void;
+
+    // user
+    createOrder: (
+        address: ShippingAddress,
+        items: OrderItems[],
+        voucherId: string,
+        paymentMethod: string
+
+    ) => Promise<void>;
 }
 
 export interface PostState {
@@ -259,4 +270,10 @@ export interface CartState {
         quantity: number
     ) => Promise<void>;
     getProductFromCart: () => void;
+    updateQuantity: (
+        sku: string,
+        color: string,
+        quantity: number
+    ) => Promise<void>;
+    deleteProductFromCart: (sku: string, color: string) => void;
 }

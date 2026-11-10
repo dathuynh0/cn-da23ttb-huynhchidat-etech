@@ -8,11 +8,16 @@ import { useMemo, useState } from "react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "cn"
 import { Link } from "react-router-dom"
+import type { Avatar } from "@/types/user"
 
 interface ItemSelect {
     productId: string;
     sku: string;
     color: string;
+    price: number;
+    quantity: number;
+    image: Avatar;
+    name: string
 }
 
 const formatPrice = (n: number) => `${n.toLocaleString('vi-VN')}đ`
@@ -22,6 +27,8 @@ const isSame = (a: ItemSelect, b: ItemSelect) =>
 
 const Cart = () => {
     const carts = useCartStore(s => s.carts)
+    const updateQuantity = useCartStore(s => s.updateQuantity)
+    const deleteProductFromCart = useCartStore(s => s.deleteProductFromCart)
     const items = carts?.items ?? []
 
     const [selected, setSelected] = useState<ItemSelect[]>([])
@@ -30,6 +37,10 @@ const Cart = () => {
         productId: item.productId?._id,
         sku: item.sku,
         color: item.color,
+        price: item.price,
+        quantity: item.quantity,
+        image: item.productId?.image,
+        name: item.productId?.name
     })
 
     const isItemChecked = (item: ItemSelect) => selected.some(s => isSame(s, item))
@@ -165,7 +176,7 @@ const Cart = () => {
                                                             variant="ghost"
                                                             size="icon"
                                                             title="Xóa sản phẩm"
-                                                            // onClick={() => handleRemove([sel])}
+                                                            onClick={() => deleteProductFromCart(item.sku, item.color)}
                                                             className="-mr-2 -mt-2 h-8 w-8 shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-600"
                                                         >
                                                             <Trash2 className="h-4 w-4" />
@@ -188,7 +199,7 @@ const Cart = () => {
                                                                 size="icon"
                                                                 className="h-8 w-8"
                                                                 disabled={item.quantity <= 1}
-                                                                // onClick={() => updateQuantity(sel.productId, item.sku, item.color, item.quantity - 1)}
+                                                                onClick={() => updateQuantity(item.sku, item.color, item.quantity - 1)}
                                                             >
                                                                 <Minus className="h-4 w-4" />
                                                             </Button>
@@ -198,7 +209,7 @@ const Cart = () => {
                                                                 size="icon"
                                                                 className="h-8 w-8"
                                                                 disabled={item.quantity >= stock}
-                                                                // onClick={() => updateQuantity(sel.productId, item.sku, item.color, item.quantity + 1)}
+                                                                onClick={() => updateQuantity(item.sku, item.color, item.quantity + 1)}
                                                             >
                                                                 <Plus className="h-4 w-4" />
                                                             </Button>
@@ -237,10 +248,13 @@ const Cart = () => {
                     <Button
                         size="lg"
                         disabled={selectedItems.length === 0}
-                        // onClick={handleCheckout}
+                        onClick={() => {
+                            window.location.href='/checkout'
+                            localStorage.setItem('selected', JSON.stringify(selected))
+                        }}
                         className="h-12 w-full rounded-xl bg-blue-800 text-base font-semibold text-white hover:bg-blue-700"
                     >
-                        Mua ngay
+                        Tiến hành đặt hàng
                     </Button>
                 </div>
             </div>

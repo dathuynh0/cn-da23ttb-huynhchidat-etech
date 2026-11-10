@@ -42,5 +42,40 @@ export const useCartStore = create<CartState>((set, get) => ({
         } catch (error) {
             console.error(error)
         }
+    },
+
+    updateQuantity: async (
+        sku,
+        color,
+        quantity
+    ) => {
+        try {
+            const { message } = await cartService.updateQuantity(sku, color, quantity)
+
+            set((state) => {
+                return {
+                    carts: {
+                        ...state.carts,
+                        items: state.carts?.items.map(item => item.sku === sku ? { ...item, quantity } : item)
+                    }
+                }
+            })
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        }
+    },
+
+    deleteProductFromCart: async (sku, color) => {
+        try {
+            const { message, cart } = await cartService.deleteProductFromCart(sku, color)
+            set({ carts: cart })
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        }
     }
 }))

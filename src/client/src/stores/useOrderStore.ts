@@ -52,5 +52,28 @@ export const useOrderStore = create<OrderState>((set, get) => ({
         } finally {
             set({ orderLoading: false })
         }
+    },
+
+    // user
+    createOrder: async (
+        address,
+        items,
+        voucherId,
+        paymentMethod
+    ) => {
+        try {
+            if (paymentMethod === 'cod') {
+                const { message } = await orderService.createOrder(address, items, voucherId, paymentMethod)
+
+                toast.success(message)
+                window.location.href='/order-success'
+            } else {
+                const { paymentUrl } = await orderService.createOrder(address, items, voucherId, paymentMethod)
+                window.location.href= paymentUrl
+            }
+        } catch (error: any) {
+            console.error(error);
+            toast.error(error.response.data.message)
+        }
     }
 }))

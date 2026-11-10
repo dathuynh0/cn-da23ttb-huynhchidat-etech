@@ -1,4 +1,5 @@
 import api from "@/lib/axios"
+import type { OrderItems, ShippingAddress } from "@/types/other"
 
 export const orderService = {
     getOrderByAdmin: async (page: number) => {
@@ -18,6 +19,24 @@ export const orderService = {
 
     deleteOrder: async (orderId: string) => {
         const response = await api.delete(`/admin/orders/${orderId}`, { withCredentials: true })
+
+        return response.data
+    },
+
+
+    // user
+    createOrder: async (
+        address: ShippingAddress,
+        items: OrderItems[],
+        voucherId: string,
+        paymentMethod: string
+    ) => {
+        const response = await api.post('/orders', {
+            address,
+            items,
+            voucherId,
+            paymentMethod
+        }, { withCredentials: true })
 
         return response.data
     }
