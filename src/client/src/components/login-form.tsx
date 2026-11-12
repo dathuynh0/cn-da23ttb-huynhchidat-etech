@@ -75,7 +75,7 @@ export function LoginForm({
             id="password" 
             type="password" 
             required
-            {...register('password', { maxLength: 6 })}
+            {...register('password', { minLength: 6 })}
           />
         </Field>
         <Field>

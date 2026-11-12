@@ -1,6 +1,6 @@
 import type { Avatar } from "./user";
 
-interface Address {
+export interface Address {
     province: string;
     ward: string;
     detail: string;

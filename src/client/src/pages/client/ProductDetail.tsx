@@ -20,13 +20,11 @@ import { Link, Navigate, useParams } from "react-router-dom"
 const ProductDetail = () => {
     const { slug } = useParams<{ slug: string }>()
 
-    const user = useAuthStore(s => s.user)
     const { getProductBySlug, productLoading } = useProductStore()
     const reviews = useReviewStore(s => s.reviews)
     const getReviewOfProduct = useReviewStore(s => s.getReviewOfProduct)
 
     const addToCart = useCartStore(s => s.addToCart)
-    const cartLoading = useCartStore(s => s.cartLoading)
 
     const [product, setProduct] = useState<Product | null>(null)
  

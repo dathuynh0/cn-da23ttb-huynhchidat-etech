@@ -28,6 +28,11 @@ import NotFound from './pages/client/NotFound'
 import ProductDetail from './pages/client/ProductDetail'
 import Cart from './pages/client/Cart'
 import Checkout from './pages/client/Checkout'
+import OrderSuccess from './pages/client/OrderSuccess'
+import Profile from './pages/client/Profile'
+import ProfileIndex from './pages/client/ProfileIndex'
+import Orders from './pages/client/Orders'
+import ChangePassword from './pages/client/ChangPassword'
 
 function App() {
 
@@ -39,9 +44,16 @@ function App() {
           {/* Client route */}
           <Route path='/*' element={<ClientLayout />}>
             <Route index element={<HomePage/>}/>
-            <Route path=':slug' element={<ProductDetail/>}/>
+            <Route path='products/:slug' element={<ProductDetail/>}/>
             <Route path='carts' element={<Cart/>}/>
             <Route path='checkout' element={<Checkout/>}/>
+            <Route path='order-success' element={<OrderSuccess/>}/>
+            {/* Profile */}
+            <Route path='account' element={<Profile/>}>
+              <Route path='profile' element={<ProfileIndex/>}/>
+              <Route path='orders' element={<Orders/>}/>
+              <Route path='change-password' element={<ChangePassword/>}/>
+            </Route>
           </Route>
           {/* Admin route */}
           <Route path='/admin' element={<AdminLayout />}>

@@ -1,5 +1,6 @@
 import type { Avatar, User } from "./user"
 import type { 
+    Address,
     Analysis, 
     Brand, 
     Cart, 
@@ -37,6 +38,7 @@ export interface AuthState {
     fetchMe: () => Promise<void>;
     refresh: () => Promise<void>;
     clearState: () => void;
+    setUser: (user: User) => void;
 }
 
 export interface CategoryState {
@@ -276,4 +278,15 @@ export interface CartState {
         quantity: number
     ) => Promise<void>;
     deleteProductFromCart: (sku: string, color: string) => void;
+}
+
+export interface UserState {
+    userLoading: boolean;
+    
+    updateProfile: (
+        fullName: string,
+        phone: string,
+        address: Address
+    ) => Promise<void>;
+    changePassword: (currentPassword: string, newPassword: string) => Promise<void>
 }

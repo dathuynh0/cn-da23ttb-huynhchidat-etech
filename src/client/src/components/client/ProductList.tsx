@@ -36,7 +36,7 @@ const navBtn =
 const ProductCard = ({ product }: ProductCardProps) => {
     return (
         <Card className="group/card flex h-full flex-col overflow-hidden rounded-xl border py-0 gap-0 shadow-sm transition-all duration-300 hover:border-blue-600 hover:shadow-lg">
-            <a href={`/${product.slug}`} className="flex aspect-square w-full items-center justify-center overflow-hidden bg-white">
+            <a href={`/products/${product.slug}`} className="flex aspect-square w-full items-center justify-center overflow-hidden bg-white">
                 <img
                     src={product.image.url}
                     alt={product.name}

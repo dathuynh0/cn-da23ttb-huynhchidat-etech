@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { AuthState } from '@/types/store'
 import { toast } from 'sonner'
 import { authService } from '@/services/authService'
+import type { User } from '@/types/user'
 
 export const useAuthStore = create<AuthState>((set, get) => ({
     user: null,
@@ -10,6 +11,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     clearState: () => {
         set({ user: null, accessToken: null, loading: false })
+    },
+
+    setUser: (newUser: User) => {
+        set({ user: newUser })
     },
 
     register: async (
