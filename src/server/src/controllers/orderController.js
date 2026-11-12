@@ -34,8 +34,17 @@ const createOrder = async (req, res) => {
             }
         ]
         */
-        if (!address || !items || !paymentMethod) {
-            return res.status(400).json({ message: 'Vui lòng cung cấp đầy đủ thông tin' })
+        const { fullName, phone, province, ward, detail } = address
+        if (!fullName || !phone || !province || !ward || !detail) {
+        return res.status(400).json({ message: 'Vui lòng nhập đầy đủ thông tin địa chỉ' });
+        }
+
+        if (!Array.isArray(items) || items.length === 0) {
+            return res.status(400).json({ message: 'Đơn hàng phải có ít nhất 1 sản phẩm' });
+        }
+
+        if (!['cod', 'vnpay'].includes(paymentMethod)) {
+            return res.status(400).json({ message: 'Phương thức thanh toán không hợp lệ' });
         }
 
         let cart = await Cart.findOne({ userId: user._id })
@@ -179,7 +188,7 @@ const createOrder = async (req, res) => {
                 amount: order.finalPrice
             })
 
-            return res.status(201).json({ message: 'Chuyển sang cổng thanh toán ', paymentUrl })
+            return res.status(201).json({ message: 'Chuyển sang cổng thanh toán', paymentUrl })
         }
     } catch (error) {
         console.error('Lỗi khi gọi hàm createOrder ', error)

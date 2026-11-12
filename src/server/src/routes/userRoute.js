@@ -6,6 +6,7 @@ import {
     addVoucher,
     changePassword,
     fetchMe,
+    updateProfile,
     uploadAvatar
 } from '../controllers/userController.js'
 import {
@@ -18,5 +19,6 @@ router.get('/me', authorization, fetchMe)
 router.post('/voucher', authorization, addVoucher)
 router.patch('/change-password', authorization, changePassword)
 router.patch('/upload-avatar', authorization, upload.single('avatar'), uploadAvatar)
+router.put('/profile', authorization, updateProfile)
 
 export default router

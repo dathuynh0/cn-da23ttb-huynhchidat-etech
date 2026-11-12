@@ -22,6 +22,8 @@ const createReview = async (req, res) => {
             content
         })
 
+        await productReview.populate('reviewBy', 'fullName avatar')
+
         const reviews = await ProductReview.find({ productId, status: 'active' })
         let numberRating = 0 
         for (const review of reviews) {
@@ -46,6 +48,7 @@ const getReviewOfProduct = async (req, res) => {
         const { productId } = req.params
 
         const reviews = await ProductReview.find({ productId, status: 'active' })
+        .sort({ createdAt: -1 })
         .populate('reviewBy', '_id avatar fullName')
 
         return res.status(200).json({ message: 'Lấy danh sách đánh giá thành công', reviews })
@@ -61,6 +64,8 @@ const likeReview = async (req, res) => {
         const userId = req.user._id
 
         let review = await ProductReview.findById(reviewId)
+        .populate('reviewBy', 'avatar fullName')
+        
         if (!review) {
             return res.status(404).json({ message: 'Không thấy bài đánh giá' })
         }
@@ -93,6 +98,7 @@ const dislikeReview = async (req, res) => {
         const userId = req.user._id
 
         let review = await ProductReview.findById(reviewId)
+        .populate('reviewBy', 'avatar fullName')
 
         if (!review) {
             return res.status(404).json({ message: 'Không thấy bài đánh giá' })
@@ -110,7 +116,6 @@ const dislikeReview = async (req, res) => {
             const likes = review.likeBy
             review.likeBy = likes.filter(l => l.toString() !== userId.toString())
         }
-
         await review.save()
 
         return res.status(200).json({ message: 'Dislike đánh giá thành công', review })
@@ -189,6 +194,35 @@ const toggleReview = async (req, res) => {
     }
 }
 
+const deleteReview = async (req, res) => {
+    try {
+        const { reviewId } = req.params
+
+        const review = await ProductReview.findById(reviewId)
+
+        let product = await Product.findById(review.productId)
+
+        await review.deleteOne()
+
+        const reviews = await ProductReview.find({ productId: product._id, status: 'active' })
+        let numberRating = 0 
+        for (const review of reviews) {
+            numberRating += review.rating
+        }
+
+        if (numberRating !== 0 || reviews.length > 0) {
+            product.ratingCount -= 1
+            product.ratingAvg = parseFloat(numberRating / reviews.length)
+            await product.save()
+        }
+
+        return res.status(200).json({ message: 'Xóa đánh giá thành công' })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm deleteReview ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 
 export {
     createReview,
@@ -197,5 +231,6 @@ export {
     dislikeReview,
     deleteReviewMe,
     // admin
-    toggleReview
+    toggleReview,
+    deleteReview
 }

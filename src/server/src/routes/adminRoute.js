@@ -55,6 +55,7 @@ import {
     updatePost
 } from '../controllers/postController.js'
 import { 
+    deleteReview,
     toggleReview 
 } from '../controllers/productReviewController.js'
 import { 
@@ -102,7 +103,7 @@ router.post('/suppliers', authorization, isAdmin, createSupplier)
 router.get('/products', authorization, isAdmin, getAllProduct)
 router.get('/products/all', authorization, isAdmin, getProductByAdmin)
 router.get('/products/:productId', authorization, isAdmin, getProductById)
-router.post('/products', authorization, isAdmin, upload.array('images', 10), createProduct)
+router.post('/products', authorization, isAdmin, upload.array('images'), createProduct)
 router.post('/products/variant', authorization, isAdmin, addVariant)
 router.put('/products', authorization, isAdmin, updateProduct)
 router.put('/products/variant', authorization, isAdmin, updateVariant)
@@ -116,6 +117,7 @@ router.delete('/products/:productId/image/:publicId', authorization, isAdmin, de
 
 // productReview route
 router.patch('/reviews/:reviewId/toggle', authorization, isAdmin, toggleReview)
+router.delete('/reviews/:reviewId', authorization, isAdmin, deleteReview)
 
 // voucher routes
 router.get('/vouchers', authorization, isAdmin, getAllVoucher)

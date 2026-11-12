@@ -14,6 +14,6 @@ const router = express.Router()
 router.get('/', authorization, getProductFromCart)
 router.post('/', authorization, addToCart)
 router.patch('/quantity', authorization, updateQuantityCart)
-router.delete('/', authorization, deleteProductFromCart)
+router.put('/', authorization, deleteProductFromCart)
 
 export default router

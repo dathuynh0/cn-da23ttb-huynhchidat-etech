@@ -72,12 +72,20 @@ const getProductDetail = async (req, res) => {
         const { slug } = req.params
 
         const product = await Product.findOne({ slug })
-            .populate('categoryId', 'name slug')
-            .populate('brandId', '_id name')
-        
+        .populate('categoryId', 'name slug')
+        .populate('brandId', '_id name')
+        .lean()
+
         if (!product) {
             return res.status(404).json({ message: 'Không tìm thấy sản phẩm' })
         }
+
+        product.variants = product.variants
+        .map(variant => ({
+            ...variant,
+            attributes: variant.attributes.filter(a => a.stock > 0),
+        }))
+        .filter(variant => variant.attributes.length > 0)
 
         return res.status(200).json({ message: 'Lấy chi tiết sản phẩm thành công', product })
     } catch (error) {

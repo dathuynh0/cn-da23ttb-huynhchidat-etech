@@ -5,12 +5,11 @@ const getProductFromCart = async (req, res) => {
     try {
         const user = req.user
 
-        const carts = await Cart.find({ userId: user._id })
-            .populate('items.productId', 'name image slug')
-        
-        const sort = carts.sort((a, b) => b.createdAt - a.createdAt)
+        const carts = await Cart.findOne({ userId: user._id })
+            .sort({ createdAt: -1 })
+            .populate('items.productId', '_id name image slug variants')
 
-        return res.status(200).json({ message: 'Lấy thông tin giỏ hàng thành công', carts: sort })
+        return res.status(200).json({ message: 'Lấy thông tin giỏ hàng thành công', carts })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getProductFromCart ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -20,15 +19,11 @@ const getProductFromCart = async (req, res) => {
 const addToCart = async (req, res) => {
     try {
         const user = req.user
-        const { productId, sku, color, quantity, price } = req.body
+        const { productId, sku, color, quantity } = req.body
 
-        if (!productId || !sku || !color || !quantity || !price) {
+        if (!productId || !sku || !color || !quantity) {
             return res.status(400).json({ message: 'Vui lòng gửi đầy đủ thông tin' })
         }
-
-        if (price < 0) {
-            return res.status(400).json({ message: 'Giá phải lớn hơn 0' })
-        } 
 
         const product = await Product.findById(productId)
         if (!product) {
@@ -36,6 +31,7 @@ const addToCart = async (req, res) => {
         }
 
         const check = product.variants.find(pro => pro.sku === sku)
+        
         if (!check) {
             return res.status(400).json({ message: 'Mã sản phẩm không đúng' })
         }
@@ -58,7 +54,7 @@ const addToCart = async (req, res) => {
                 sku,
                 color,
                 quantity,
-                price
+                price: check.salePrice || check.price
             })
             await cart.save()
         }
@@ -70,11 +66,12 @@ const addToCart = async (req, res) => {
                     sku,
                     color,
                     quantity,
-                    price
+                    price: check.salePrice || check.price
                 }]
             })
         }
 
+        await cart.populate('items.productId', '_id name image slug variants')
         return res.status(201).json({ message: 'Thêm sản phẩm vào giỏ hàng thành công', cart })
     } catch (error) {
         console.error('Lỗi khi gọi hàm addToCart ', error.message)
@@ -84,7 +81,7 @@ const addToCart = async (req, res) => {
 
 const updateQuantityCart = async(req, res) => {
     try {
-        const { sku, quantity } = req.body
+        const { sku, color, quantity } = req.body
         const user = req.user
 
         if (!sku || !quantity || quantity < 1) {
@@ -92,7 +89,7 @@ const updateQuantityCart = async(req, res) => {
         }
 
         const product = await Product.findOne({
-            variants: { $elemMatch: { sku, isActive: true } }
+            variants: { $elemMatch: { sku } }
         })
         if (!product) {
             return res.status(400).json({ message: 'Sản phẩm không tồn tại hoặc ngừng bán' })
@@ -100,7 +97,7 @@ const updateQuantityCart = async(req, res) => {
 
         const updateCart = await Cart.findOneAndUpdate(
             {
-                userId: user._id, 'items.sku': sku
+                userId: user._id, 'items.sku': sku, 'items.color': color
             },
             {
                 $set: { 'items.$.quantity': quantity }
@@ -122,7 +119,7 @@ const updateQuantityCart = async(req, res) => {
 
 const deleteProductFromCart = async (req, res) => {
     try {
-        const { sku } = req.body
+        const { sku, color } = req.body
         const user = req.user
 
         if (!sku) {
@@ -134,12 +131,12 @@ const deleteProductFromCart = async (req, res) => {
             return res.status(404).json({ message: 'Bạn chưa có giỏ hàng' })
         }
 
-        const isProductInCart = cart.items.find(item => item.sku === sku)
+        const isProductInCart = cart.items.find(item => item.sku === sku && item.color.toLowerCase() === color.toLowerCase())
         if (!isProductInCart) {
             return res.status(404).json({ message: 'Sản phẩm không tồn tại trong giỏ hàng' })
         }
 
-        const filter = cart.items.filter(item => item.sku !== sku)
+        const filter = cart.items.filter(item => item.sku !== sku && item.color.toLowerCase() === color.toLowerCase())
         cart.items = filter
         await cart.save()
 

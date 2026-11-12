@@ -20,16 +20,12 @@ const fetchMe = async (req, res) => {
 
 const changePassword = async (req, res) => {
     try {
-        const { password, newPassword } = req.body
-
-        if (!password || !newPassword) {
-            return res.status(400).json({ message: 'Mật khẩu và mật khẩu mới không được thiếu' })
-        }
+        const { currentPassword, newPassword } = req.body
 
         const user = await User.findById(req.user._id)
 
         // kiểm tra mật khẩu
-        const correctPassword = await bcrypt.compare(password, user.password)
+        const correctPassword = await bcrypt.compare(currentPassword, user.password)
 
         if (!correctPassword) {
             return res.status(401).json({ message: 'Mật khẩu hiện tại không đúng' })
@@ -119,9 +115,31 @@ const addVoucher = async (req, res) => {
     }
 }
 
+const updateProfile = async (req, res) => {
+    try {
+        const user = req.user
+        const { fullName, phone, address } = req.body
+
+        if (!fullName || !phone || !address.province || !address.ward || !address.detail) {
+            return res.status(400).json({ message: 'Vui lòng gửi đầy đủ thông tin' })
+        }
+
+        user.fullName = fullName
+        user.phone = phone
+        user.address = address
+        await user.save()
+
+        return res.status(200).json({ message: 'Cập nhật thông tin thành công', user })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm updateProfile: ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 export {
     addVoucher,
     fetchMe,
     changePassword,
-    uploadAvatar
+    uploadAvatar,
+    updateProfile
 }

@@ -36,6 +36,9 @@ const createImportReceipt = async (req, res) => {
             }
 
             attr.stock += item.quantity
+            if (variant.status === 'outOfStock') {
+                variant.status = 'active'
+            }
 
             await product.save()
 
