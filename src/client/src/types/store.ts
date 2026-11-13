@@ -281,6 +281,7 @@ export interface CartState {
 }
 
 export interface UserState {
+    orders: Order[];
     userLoading: boolean;
     
     updateProfile: (
@@ -288,5 +289,6 @@ export interface UserState {
         phone: string,
         address: Address
     ) => Promise<void>;
-    changePassword: (currentPassword: string, newPassword: string) => Promise<void>
+    changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+    getOrderByUser: (status: string) => void;
 }

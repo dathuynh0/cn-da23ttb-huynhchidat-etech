@@ -33,6 +33,7 @@ import Profile from './pages/client/Profile'
 import ProfileIndex from './pages/client/ProfileIndex'
 import Orders from './pages/client/Orders'
 import ChangePassword from './pages/client/ChangPassword'
+import OrderDetail from './pages/client/OrderDetail'
 
 function App() {
 
@@ -52,6 +53,7 @@ function App() {
             <Route path='account' element={<Profile/>}>
               <Route path='profile' element={<ProfileIndex/>}/>
               <Route path='orders' element={<Orders/>}/>
+              <Route path='orders/order-detail/:id' element={<OrderDetail/>}/>
               <Route path='change-password' element={<ChangePassword/>}/>
             </Route>
           </Route>

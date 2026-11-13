@@ -23,5 +23,11 @@ export const userService = {
         }, { withCredentials: true })
 
         return response.data
+    },
+
+    getOrderByUser: async (status: string) => {
+        const response = await api.get(`/users/orders?status=${status}`, { withCredentials: true })
+
+        return response.data
     }
 } 

@@ -5,6 +5,7 @@ import { create } from "zustand";
 import { useAuthStore } from "./useAuthStore";
 
 export const useUserStore = create<UserState>((set, get) => ({
+    orders: [],
     userLoading: false,
 
     updateProfile: async (
@@ -40,6 +41,19 @@ export const useUserStore = create<UserState>((set, get) => ({
         } catch (error: any) {
             console.error(error)
             toast.error(error.response.data.message)
+        } finally {
+            set({ userLoading: false })
+        }
+    },
+
+    getOrderByUser: async (status) => {
+        try {
+            set({ userLoading: true })
+            const { orders } = await userService.getOrderByUser(status)
+
+            set({ orders })
+        } catch (error) {
+            console.error(error)
         } finally {
             set({ userLoading: false })
         }
