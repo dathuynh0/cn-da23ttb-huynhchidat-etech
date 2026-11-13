@@ -252,5 +252,19 @@ export const useProductStore = create<ProductState>((set, get) => ({
         } finally {
             set({ productLoading: false })
         }
+    },
+
+    getProduct: async (slug, page, minPrice, maxPrice) => {
+        try {
+            set({ productLoading: true })
+
+            const { products, totalPage } = await productService.getProduct(slug, page, minPrice, maxPrice)
+
+            set({ products, total: totalPage })
+        } catch (error) {
+            console.error(error)
+        } finally {
+            set({ productLoading: false })
+        }
     }
 }))

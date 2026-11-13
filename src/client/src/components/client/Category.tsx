@@ -12,15 +12,16 @@ const Category = () => {
     }, [])
 
     return (
-        <section className="mx-auto max-w-[1250px] space-y-8 px-4 py-6">
+        <section className="mx-auto max-w-[1250px] px-4 py-6">
             <div>
-                <h2 className="mb-4 text-xl font-bold md:text-2xl">Danh mục sản phẩm</h2>
+                <h2 className="mb-4 text-xl font-bold md:text-xl">Danh mục sản phẩm</h2>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                     {categories.map(category => (
                         <Link
                             key={category._id}
-                            to={`/${category.slug}`}
+                            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                            to={`/collections/${category.slug}`}
                             className="group flex flex-col items-center gap-3 rounded-xl border bg-white p-4 text-center shadow-sm transition hover:border-blue-500 hover:shadow-md"
                         >
                             <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-lg bg-slate-100">

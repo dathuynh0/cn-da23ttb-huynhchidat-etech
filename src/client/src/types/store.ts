@@ -142,6 +142,12 @@ export interface ProductState {
     total: number;
     productLoading: boolean;
 
+    getProduct: (
+        slug: string,
+        page: number,
+        minPrice: number,
+        maxPrice: number
+    ) => void;
     getAllProduct: (page: number) => void;
     getProductByAdmin: () => void;
     getProductById: (productId: string) => void;
@@ -206,6 +212,11 @@ export interface OrderState {
     ) => Promise<void>;
 }
 
+interface PostResponse {
+    post: Post;
+    related: Post[]
+}
+
 export interface PostState {
     posts: Post[];
     total: number;
@@ -215,6 +226,8 @@ export interface PostState {
     createPost: (title: string, content: string, thumbnail: FileList, tags: string) => Promise<boolean>;
     updatePost: (postId: string, title: string, content: string, status: string, thumbnail: FileList, tags: string) => Promise<boolean>;
     deletePost: (postId: string) => Promise<void>;
+    getAllPostUser: (page: number) => void;
+    getPostBySlug: (slug: string) => Promise<PostResponse>;
 }
 
 export interface VoucherState {

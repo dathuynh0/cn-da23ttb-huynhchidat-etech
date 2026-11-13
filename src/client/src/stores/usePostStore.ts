@@ -87,5 +87,24 @@ export const usePostStore = create<PostState>((set, get) => ({
         } finally {
             set({ postLoading: false })
         }
+    },
+
+    getAllPostUser: async (page) => {
+        try {
+            const { posts, totalPage } = await postService.getAllPostUser(page)
+            set({ posts, total: totalPage })
+        } catch (error) {
+            console.error(error)
+        }
+    },
+
+    getPostBySlug: async (slug) => {
+        try {
+            const response = await postService.getPostBySlug(slug)
+
+            return response
+        } catch (error) {
+            console.error(error)
+        }
     }
 }))

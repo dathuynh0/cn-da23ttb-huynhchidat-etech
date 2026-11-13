@@ -134,5 +134,16 @@ export const productService = {
         const response = await api.delete(`/admin/products/${productId}`, { withCredentials: true })
 
         return response.data
+    },
+
+    getProduct: async (
+        slug: string,
+        page: number,
+        minPrice: number,
+        maxPrice: number
+    ) => {
+        const response = await api.get(`/products?slug=${slug}&page=${page}&minPrice=${minPrice}&maxPrice=${maxPrice}`)
+
+        return response.data
     }
 }

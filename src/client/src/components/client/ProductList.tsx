@@ -33,7 +33,7 @@ const navBtn =
     'absolute z-10 hidden group-hover/list:flex h-8 w-8 bg-white text-gray-900 ' +
     'border border-gray-200 shadow-lg hover:bg-gray-100 hover:scale-110 transition-transform'
 
-const ProductCard = ({ product }: ProductCardProps) => {
+export const ProductCard = ({ product }: ProductCardProps) => {
     return (
         <Card className="group/card flex h-full flex-col overflow-hidden rounded-xl border py-0 gap-0 shadow-sm transition-all duration-300 hover:border-blue-600 hover:shadow-lg">
             <a href={`/products/${product.slug}`} className="flex aspect-square w-full items-center justify-center overflow-hidden bg-white">

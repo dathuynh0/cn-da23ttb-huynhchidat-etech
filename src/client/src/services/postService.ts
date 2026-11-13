@@ -55,5 +55,17 @@ export const postService = {
         const response = await api.delete(`/admin/posts/${postId}`, { withCredentials: true })
 
         return response.data
+    },
+
+    getAllPostUser: async (page: number) => {
+        const response = await api.get(`/posts?page=${page}`)
+
+        return response.data
+    },
+    
+    getPostBySlug: async (slug: string) => {
+        const response = await api.get(`/posts/${slug}`)
+
+        return response.data
     }
 }

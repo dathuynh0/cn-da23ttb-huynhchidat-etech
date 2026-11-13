@@ -71,7 +71,7 @@ const MobileNav = () => {
                                                         {category.children.map(child => (
                                                             <li key={child._id}>
                                                                 <Link
-                                                                    to={`/${child.slug}`}
+                                                                    to={`/collections/${child.slug}`}
                                                                     onClick={close}
                                                                     className="block rounded-md px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
                                                                 >
@@ -84,7 +84,7 @@ const MobileNav = () => {
                                             </>
                                         ) : (
                                             <Link
-                                                to={`/${category.slug}`}
+                                                to={`/collections/${category.slug}`}
                                                 onClick={close}
                                                 className="block rounded-md px-3 py-3 font-medium hover:bg-slate-100"
                                             >
@@ -97,7 +97,7 @@ const MobileNav = () => {
 
                             <li>
                                 <Link
-                                    to="/news"
+                                    to="/posts"
                                     onClick={close}
                                     className="flex items-center gap-2 rounded-md px-3 py-3 font-medium hover:bg-slate-100"
                                 >
@@ -114,7 +114,7 @@ const MobileNav = () => {
                         <Link to="/#" onClick={close} className="flex items-center gap-2">
                             <HandHelping className="h-4 w-4" /> Chăm sóc khách hàng
                         </Link>
-                        <Link to="/#" onClick={close} className="flex items-center gap-2">
+                        <Link to="/account/orders" onClick={close} className="flex items-center gap-2">
                             <Truck className="h-4 w-4" /> Tra cứu đơn hàng
                         </Link>
                     </div>

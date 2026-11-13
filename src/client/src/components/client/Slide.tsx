@@ -1,11 +1,11 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "../ui/carousel"
-import slide2 from '@/assets/slide2.jpg'
-import slide from '@/assets/slide.jpg'
+// import slide2 from '@/assets/slide2.jpg'
+// import slide from '@/assets/slide.jpg'
 import { Button } from "../ui/button"
 import { useEffect, useState } from "react"
 import { cn } from '@/lib/utils'
 
-const slides = [slide, slide2]
+const slides = ['anh1.jpg', 'anh2.jpg', 'anh3.jpg', 'anh4.jpg']
 
 const Slide = () => {
     const [api, setApi] = useState<CarouselApi>()

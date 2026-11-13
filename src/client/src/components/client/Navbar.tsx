@@ -17,12 +17,14 @@ import {
 } from "@/components/ui/navigation-menu"
 import MobileNav from "./MobileNav"
 import { useCartStore } from "@/stores/useCartStore"
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+
 
 const Navbar = () => {
     const user = useAuthStore(s => s.user)
     const carts = useCartStore(s => s.carts)
     const getProductFromCart = useCartStore(s => s.getProductFromCart)
-    
 
     const categories = useCategoryStore(s => s.categories)
     const getCategoriesUser = useCategoryStore(s => s.getCategoriesUser)
@@ -34,51 +36,56 @@ const Navbar = () => {
     useEffect(() => {
         if (user) getProductFromCart()
     }, [user])
+
+    const cartCount = carts?.items?.length ?? 0
     
     return (
-        <nav className="z-50 sticky top-0 left-0 right-0">
-            <div className="hidden p-2 md:flex items-center justify-between text-white/90 text-sm bg-blue-900">
-                <p className="font-bold flex items-center gap-2">
-                    <Phone className="w-4 h-4"/> Hotline miễn phí 1800.2099
-                </p>
-                <div className="flex items-center gap-2">
-                    <Link
-                        to='/#'
-                        className="flex items-center gap-2 border-r pr-2"
-                    >
-                        <HandHelping className="h-4 w-4"/>
-                        Chăm sóc khách hàng
-                    </Link>
-                    <Link
-                        to='/#'
-                        className="flex items-center gap-2"
-                    >
-                        <Truck className="w-4 h-4"/>
-                        Tra cứu đơn hàng
-                    </Link>
+        <header className="sticky top-0 left-0 right-0 z-50">
+            <div className="hidden bg-blue-900 text-xs text-white/90 md:block">
+                <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5">
+                    <p className="flex items-center gap-2 font-semibold">
+                        <Phone className="h-3.5 w-3.5" />
+                        Hotline miễn phí 1800.2099
+                    </p>
+                    <div className="flex items-center gap-4">
+                        <Link to="/#" className="flex items-center gap-1.5 hover:text-white">
+                            <HandHelping className="h-3.5 w-3.5" />
+                            Chăm sóc khách hàng
+                        </Link>
+                        <span className="h-3 w-px bg-white/30" />
+                        <Link to="/account/orders" className="flex items-center gap-1.5 hover:text-white">
+                            <Truck className="h-3.5 w-3.5" />
+                            Tra cứu đơn hàng
+                        </Link>
+                    </div>
                 </div>
             </div>
 
-            <div className="bg-slate-100 px-2 md:px-4 py-3 md:py-5 flex items-center justify-between">
-                <div className="flex items-center gap-2 md:gap-6">
+            <nav className="border-b bg-white/90 shadow-sm backdrop-blur">
+                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
                     <MobileNav />
-                    <Link to='/' className="font-bold text-xl">
-                        E Tech
+
+                    <Link to="/" className="flex shrink-0 items-center gap-2">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-900 text-sm font-bold text-white">
+                            E
+                        </span>
+                        <span className="text-xl font-bold tracking-tight text-blue-900">Tech</span>
                     </Link>
 
-                    <NavigationMenu className={'hidden md:block'}>
+                    <NavigationMenu className="hidden flex-1 justify-center md:flex">
                         <NavigationMenuList>
-                            {categories.map(category => (
+                            {categories.map((category) => (
                                 <NavigationMenuItem key={category._id}>
                                     {category.children?.length ? (
                                         <>
                                             <NavigationMenuTrigger>{category.name}</NavigationMenuTrigger>
                                             <NavigationMenuContent>
                                                 <ul className="grid w-48 gap-1 p-1">
-                                                    {category.children.map(child => (
+                                                    {category.children.map((child) => (
                                                         <li key={child._id}>
                                                             <NavigationMenuLink
-                                                                render={<Link to={`/${child.slug}`} />}
+                                                                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                                                                render={<Link to={`/collections/${child.slug}`} />}
                                                             >
                                                                 {child.name}
                                                             </NavigationMenuLink>
@@ -90,78 +97,64 @@ const Navbar = () => {
                                     ) : (
                                         <NavigationMenuLink
                                             className={navigationMenuTriggerStyle()}
-                                            render={<Link to={`/${category.slug}`} />}
+                                            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                                            render={<Link to={`/collections/${category.slug}`} />}
                                         >
                                             {category.name}
                                         </NavigationMenuLink>
                                     )}
                                 </NavigationMenuItem>
                             ))}
+
+                            <NavigationMenuItem>
                                 <NavigationMenuLink
-                                    render={<Link to={'/news'} />}
+                                    className={navigationMenuTriggerStyle()}
+                                    render={<Link to="/posts" />}
                                 >
                                     Tin tức công nghệ
                                 </NavigationMenuLink>
+                            </NavigationMenuItem>
                         </NavigationMenuList>
                     </NavigationMenu>
-                </div>
 
-                <div className="flex items-center gap-1 md:gap-3">
-                    <div className="relative hidden md:block">
-                        <Input
-                            placeholder="Nhập tên điện thoại, laptop, phụ kiện,..."
-                            className="pl-10 max-w-md"
-                        />
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="absolute left-0 top-0 h-full"
-                        >
-                            <Search className="h-4 w-4" />
+                    <div className="ml-auto flex items-center gap-1 md:ml-0 md:gap-2">
+                        <Button type="button" variant="ghost" size="icon" title="Tìm kiếm" aria-label="Tìm kiếm">
+                            <Search className="h-5 w-5" />
                         </Button>
-                    </div>
 
-                    <Button
-                        asChild
-                        size="lg"
-                        variant="ghost"
-                        className="gap-2 px-3 font-semibold transition-colors hover:bg-blue-500 hover:text-white"
-                    >
                         <Link
-                            className="flex items-center gap-2"
                             to="/carts"
-                            aria-label={`Giỏ hàng, ${carts?.items?.length} sản phẩm`}
+                            title="Giỏ hàng"
+                            aria-label={`Giỏ hàng, ${cartCount} sản phẩm`}
+                            className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'relative')}
                         >
-                            <span className="relative inline-flex">
-                                <ShoppingCart className="h-5 w-5" />    
-                                {carts?.items?.length > 0 && (
-                                    <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
-                                        {carts?.items?.length > 99 ? "99+" : carts?.items?.length}
-                                    </span>
-                                )}
-                            </span>
-                            <span className="hidden md:inline">Giỏ hàng</span>
+                            <ShoppingCart className="h-5 w-5" />
+                            {cartCount > 0 && (
+                                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
+                                    {cartCount > 99 ? '99+' : cartCount}
+                                </span>
+                            )}
                         </Link>
-                    </Button>
 
-                    {user ? (
-                        <InforUser />
-                    ) : (
-                        <Button
-                            variant="outline"
-                            size="lg"
-                            className="font-bold hover:bg-blue-500 hover:text-white px-3"
-                            onClick={() => window.location.href = '/login'}
-                            aria-label="Đăng nhập"
-                        >
-                            <UserCircle2 />
-                            <span className="hidden md:inline">Đăng nhập</span>
-                        </Button>
-                    )}
+                        {user ? (
+                            <InforUser />
+                        ) : (
+                            <Link
+                                to="/login"
+                                aria-label="Đăng nhập"
+                                className={cn(
+                                    buttonVariants({ variant: 'default' }),
+                                    'gap-2 bg-blue-900 font-semibold text-white hover:bg-blue-800'
+                                )}
+                            >
+                                <UserCircle2 className="h-5 w-5" />
+                                <span className="hidden md:inline">Đăng nhập</span>
+                            </Link>
+                        )}
+                    </div>
                 </div>
-            </div>
-        </nav>
+            </nav>
+        </header>
     )
 }
 
