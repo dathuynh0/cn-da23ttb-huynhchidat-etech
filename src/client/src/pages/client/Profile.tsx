@@ -30,7 +30,7 @@ const Profile = () => {
     
 
     return (
-        <section className="max-w-[1250px] mx-auto grid grid-cols-10 gap-4 lg:my-8">
+        <section className="max-w-[1250px] mx-auto grid grid-cols-10 gap-4 lg:py-8">
             {/* side bar */}
             <div className="col-span-3 bg-white shadow-md p-4">
                 <div className="flex gap-4 border-b pb-4">

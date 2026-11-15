@@ -137,13 +137,26 @@ export const productService = {
     },
 
     getProduct: async (
-        slug: string,
-        page: number,
-        minPrice: number,
-        maxPrice: number
+        slug?: string,
+        page: number = 1,
+        minPrice?: number,
+        maxPrice?: number
     ) => {
-        const response = await api.get(`/products?slug=${slug}&page=${page}&minPrice=${minPrice}&maxPrice=${maxPrice}`)
+        const response = await api.get('/products', {
+            params: {
+                slug: slug ?? undefined,
+                page,
+                minPrice: minPrice ?? undefined,
+                maxPrice: maxPrice ?? undefined,
+            },
+        })
 
         return response.data
+    },
+
+    countViewProduct: async (productId: string) => {
+        await api.patch('/products/count-view', {
+            productId
+        })
     }
 }

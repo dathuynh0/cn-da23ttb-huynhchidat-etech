@@ -14,6 +14,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { useOrderStore } from "@/stores/useOrderStore";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 type Option = { code: number; name: string };
 
@@ -64,14 +65,16 @@ const selected = JSON.parse(localStorage.getItem('selected'))
 
 const Checkout = () => {
     const createOrder = useOrderStore(s => s.createOrder)
+    const user = useAuthStore(s => s.user)
 
     const [provinces, setProvinces] = useState<Option[]>([]);
     const [wards, setWards] = useState<Option[]>([]);
+    const [addressMode, setAddressMode] = useState('address-new')
 
-    const { register, handleSubmit, setValue, watch } = useForm<FormValue>({
+    const { register, handleSubmit, setValue, getValues, watch, reset } = useForm<FormValue>({
         defaultValues: {
             address: { fullName: "", phone: "", province: "", ward: "", detail: "" },
-            items: selected.map(({ productId, sku, color, quantity }) => ({
+            items: selected?.map(({ productId, sku, color, quantity }) => ({
                 productId,
                 sku,
                 color,
@@ -110,10 +113,43 @@ const Checkout = () => {
             ignore = true;
         };
     }, [provinceCode]);
+
+    useEffect(() => {
+        if (addressMode !== "address-default" || wards.length === 0) return
+        if (!user?.address?.ward) return
+
+        setValue("address.ward", user.address.ward)
+    }, [wards, addressMode]);
     
     const formatVND = (n: number) =>
         Number(n).toLocaleString('vi-VN')
     const total = selected.reduce((sum, i) => sum + i.price * i.quantity, 0)
+
+    const emptyAddress = { fullName: "", phone: "", province: "", ward: "", detail: "" }
+
+    const handleAddressModeChange = (value: string) => {
+        const mode = value as "address-new" | "address-default";
+        setAddressMode(mode);
+
+        if (mode === "address-new") {
+            reset({
+                ...getValues(),
+                address: emptyAddress,
+            })
+        }
+        if (mode === 'address-default') {
+            reset({
+                ...getValues(),
+                address: {
+                    fullName: user?.fullName,
+                    phone: user?.phone,
+                    province: user?.address?.province,
+                    ward: user?.address?.ward,
+                    detail: user?.address?.detail
+                }
+            })
+        }
+    }
 
     const onSubmit = (data: FormValue) => {
         const { address, items, voucherId, paymentMethod } = data
@@ -148,6 +184,18 @@ const Checkout = () => {
             <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-10 gap-4 items-start">
                 <div className="bg-white shadow-md lg:col-span-6 p-4 rounded-lg space-y-4">
                     <h2 className="text-lg font-bold">Thông tin nhận hàng</h2>
+
+                    <RadioGroup value={addressMode} onValueChange={handleAddressModeChange}>
+                        <div className="flex items-center gap-3">
+                            <RadioGroupItem value="address-new" id="address-new" />
+                            <Label htmlFor="address-new">Địa chỉ khác</Label>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <RadioGroupItem value="address-default" id="address-default" disabled={!user?.address}/>
+                            <Label htmlFor="address-default">Địa chỉ mặc định</Label>
+                        </div>
+                    </RadioGroup>
+
                     <div className="flex items-center gap-4">
                         <Field>
                             <FieldLabel>Họ và tên</FieldLabel>

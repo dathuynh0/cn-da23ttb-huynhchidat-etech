@@ -108,8 +108,9 @@ const Navbar = () => {
 
                             <NavigationMenuItem>
                                 <NavigationMenuLink
+                                    onClick={() => window.scrollTo({ top: 0, 'behavior': 'smooth' })}
                                     className={navigationMenuTriggerStyle()}
-                                    render={<Link to="/posts" />}
+                                    render={<Link to="/blog" />}
                                 >
                                     Tin tức công nghệ
                                 </NavigationMenuLink>
@@ -123,6 +124,7 @@ const Navbar = () => {
                         </Button>
 
                         <Link
+                            onClick={() => window.scrollTo({ top: 0, 'behavior': 'smooth' })}
                             to="/carts"
                             title="Giỏ hàng"
                             aria-label={`Giỏ hàng, ${cartCount} sản phẩm`}

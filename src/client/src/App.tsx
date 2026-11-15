@@ -37,6 +37,7 @@ import OrderDetail from './pages/client/OrderDetail'
 import CategoryPage from './pages/client/CategoryPage'
 import PostPage from './pages/client/PostPage'
 import PostDetail from './pages/client/PostDetail'
+import CollectionPage from './pages/client/CollectionPage'
 
 function App() {
 
@@ -52,9 +53,10 @@ function App() {
             <Route path='carts' element={<Cart/>}/>
             <Route path='checkout' element={<Checkout/>}/>
             <Route path='order-success' element={<OrderSuccess/>}/>
+            <Route path='collections' element={<CollectionPage/>}/>
             <Route path='collections/:slug' element={<CategoryPage/>}/>
-            <Route path='posts' element={<PostPage/>}/>
-            <Route path='posts/:slug' element={<PostDetail/>}/>
+            <Route path='blog' element={<PostPage/>}/>
+            <Route path='blog/:slug' element={<PostDetail/>}/>
             {/* Profile */}
             <Route path='account' element={<Profile/>}>
               <Route path='profile' element={<ProfileIndex/>}/>

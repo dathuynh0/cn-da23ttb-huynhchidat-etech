@@ -5,6 +5,7 @@ import type {
     Brand, 
     Cart, 
     Category, 
+    Comment, 
     ImportReceipt, 
     Order, 
     OrderItems, 
@@ -137,6 +138,11 @@ export interface BrandState {
     getBrandByUser: () => void;
 }
 
+interface ProductSlug {
+    product: Product;
+    related: Product[];
+}
+
 export interface ProductState {
     products: Product[];
     total: number;
@@ -151,7 +157,8 @@ export interface ProductState {
     getAllProduct: (page: number) => void;
     getProductByAdmin: () => void;
     getProductById: (productId: string) => void;
-    getProductBySlug: (slug: string) => Promise<Product>;
+    getProductBySlug: (slug: string) => Promise<ProductSlug>;
+    countViewProduct: (productId: string) => void;
     createProduct: (
         categoryId: string,
         brandId: string,
@@ -226,8 +233,11 @@ export interface PostState {
     createPost: (title: string, content: string, thumbnail: FileList, tags: string) => Promise<boolean>;
     updatePost: (postId: string, title: string, content: string, status: string, thumbnail: FileList, tags: string) => Promise<boolean>;
     deletePost: (postId: string) => Promise<void>;
-    getAllPostUser: (page: number) => void;
+    getAllPostUser: (page: number, tag: string) => void;
     getPostBySlug: (slug: string) => Promise<PostResponse>;
+    increaseCountView: (postId: string) => void;
+    likePost: (postId: string) => Promise<Post>;
+    dislikePost: (postId: string) => Promise<Post>;
 }
 
 export interface VoucherState {
@@ -304,4 +314,10 @@ export interface UserState {
     ) => Promise<void>;
     changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
     getOrderByUser: (status: string) => void;
+}
+
+export interface CommentState {
+    comments: Comment[];
+
+    getCommentOfPost: (postId: string) => void; 
 }

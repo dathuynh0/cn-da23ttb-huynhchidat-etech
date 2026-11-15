@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "../ui/badge";
 import { ShoppingCart, Star } from "lucide-react";
 import { Button } from "../ui/button";
+import { useProductStore } from "@/stores/useProductStore";
 
 interface Product {
     _id: string;
@@ -34,8 +35,24 @@ const navBtn =
     'border border-gray-200 shadow-lg hover:bg-gray-100 hover:scale-110 transition-transform'
 
 export const ProductCard = ({ product }: ProductCardProps) => {
+    const countViewProduct = useProductStore(s => s.countViewProduct)
+
+    const variant = product.variants[0];
+    const price = variant?.price ?? 0;
+    const salePrice = variant?.salePrice ?? 0;
+
+    const hasDiscount = salePrice > 0 && salePrice < price;
+    const discountPercent = hasDiscount
+        ? Math.round(((price - salePrice) / price) * 100)
+        : 0;
+    
     return (
-        <Card className="group/card flex h-full flex-col overflow-hidden rounded-xl border py-0 gap-0 shadow-sm transition-all duration-300 hover:border-blue-600 hover:shadow-lg">
+        <Card onClick={() => countViewProduct(product._id)} className="relative group/card flex h-full flex-col overflow-hidden rounded-xl border py-0 gap-0 shadow-sm transition-all duration-300 hover:border-blue-600 hover:shadow-lg">
+            {hasDiscount && (
+                <span className="absolute top-2 right-2 z-10 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white shadow">
+                    -{discountPercent}%
+                </span>
+            )}
             <a href={`/products/${product.slug}`} className="flex aspect-square w-full items-center justify-center overflow-hidden bg-white">
                 <img
                     src={product.image.url}
@@ -81,7 +98,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
     )
 }
 
-// Sản phẩm bán chạy
+
 const ProductList = ({ data, title }: ProductListProps) => {
     const isHot = title === 'Sản phẩm bán chạy'
 

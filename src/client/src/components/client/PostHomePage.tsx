@@ -2,6 +2,7 @@ import type { Post } from "@/types/other"
 import { Card, CardContent } from "../ui/card"
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
+import { usePostStore } from "@/stores/usePostStore";
 
 interface PostProps {
     post: Post;
@@ -20,8 +21,13 @@ export const PostCard = ({ post }: PostProps) => {
     // trong component
     const excerpt = useMemo(() => stripHtml(post.content ?? ""), [post.content]);
 
+    const increaseCountView = usePostStore(s => s.increaseCountView)
+
     return (
-        <Link to={`/posts/${post.slug}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+        <Link to={`/blog/${post.slug}`} onClick={() => {
+            increaseCountView(post._id)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}>
             <Card className="h-full overflow-hidden">
                 <CardContent className="space-y-2">
                     <img
@@ -44,7 +50,7 @@ const PostHomePage = ({ posts }: PostHomePageProps) => {
                 posts.length !== 0 && (
                     <>
                         <h2 className="text-xl font-bold">Tin tức công nghệ</h2>
-                        <ul className="grid grid-cols-2 lg:grid-cols-3">
+                        <ul className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                             {
                                 posts.map(post => {
                                     return (

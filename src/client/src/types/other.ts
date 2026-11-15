@@ -242,3 +242,15 @@ export interface Cart {
     userId: string;
     items: ItemCart[];
 }
+
+export interface Comment {
+    _id: string;
+    postId: string;
+    commentBy: {
+        _id: string;
+        avatar: null | Avatar;
+        fullName: string;
+    };
+    content: string;
+    createdAt: Date;
+}

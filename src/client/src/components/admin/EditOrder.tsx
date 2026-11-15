@@ -192,7 +192,7 @@ const EditOrder = ({ order, onClose }: Props) => {
                     >
                         Đóng
                     </Button>
-                    <AlertDialog>
+                    {/* <AlertDialog>
                         <AlertDialogTrigger render={<Button variant="destructive"><Trash2/> Xóa đơn hàng </Button>} />
                         <AlertDialogContent>
                             <AlertDialogHeader>
@@ -215,7 +215,7 @@ const EditOrder = ({ order, onClose }: Props) => {
                                 </AlertDialogAction>
                             </AlertDialogFooter>
                         </AlertDialogContent>
-                    </AlertDialog>
+                    </AlertDialog> */}
                 </div>
             </motion.div>
         </motion.div>

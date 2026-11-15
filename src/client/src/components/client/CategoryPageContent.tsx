@@ -12,7 +12,7 @@ interface CategoryPageContentProps {
     products: Product[]
 }
 
-const getPrice = (p: Product) => Math.min(...p.variants.map((v) => v.salePrice ?? v.price));
+const getPrice = (p: Product) => Math.min(...p.variants.map((v) => v.salePrice ?? v.price))
 
 const CategoryPageContent = ({ name, page, products }: CategoryPageContentProps) => {
     const total = useProductStore(s => s.total)
@@ -21,7 +21,7 @@ const CategoryPageContent = ({ name, page, products }: CategoryPageContentProps)
     const [filter, setFilter] = useState('new')
 
     const filterProducts = useMemo(() => {
-        const list = [...products]; // copy để không làm thay đổi mảng gốc
+        const list = [...products];
 
         switch (filter) {
             case "old":

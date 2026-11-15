@@ -57,14 +57,37 @@ export const postService = {
         return response.data
     },
 
-    getAllPostUser: async (page: number) => {
-        const response = await api.get(`/posts?page=${page}`)
+    getAllPostUser: async (page: number, tag: string) => {
+        const response = await api.get(`/posts`, {
+            params: {
+                page,
+                tag: tag ?? undefined
+            }
+        })
 
         return response.data
     },
     
     getPostBySlug: async (slug: string) => {
         const response = await api.get(`/posts/${slug}`)
+
+        return response.data
+    },
+
+    increaseCountView: async (postId: string) => {
+        await api.patch(`/posts/increase`, {
+            postId
+        })
+    },
+
+    likePost: async (postId: string) => {
+        const response = await api.patch(`/posts/${postId}/like`, {}, { withCredentials: true })
+
+        return response.data
+    },
+
+    dislikePost: async (postId: string) => {
+        const response = await api.patch(`/posts/${postId}/dislike`, {}, { withCredentials: true })
 
         return response.data
     }

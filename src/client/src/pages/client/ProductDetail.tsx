@@ -1,10 +1,12 @@
 import FormatDesc from "@/components/client/FormatDesc"
-import ProductDescription from "@/components/client/FormatDesc"
+import { ProductCard } from "@/components/client/ProductList"
 import ProductReviews from "@/components/client/ProductReviews"
 import ProductSpecifications from "@/components/client/ProductSpecifications"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
+import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useAuthStore } from "@/stores/useAuthStore"
 import { useCartStore } from "@/stores/useCartStore"
@@ -12,7 +14,7 @@ import { useProductStore } from "@/stores/useProductStore"
 import { useReviewStore } from "@/stores/useReviewStore"
 import type { Product, Variant } from "@/types/other"
 import { cn } from "cn"
-import { ChevronLeft, ChevronRight, Heart, RefreshCcw, ShieldCheck, ShoppingBasket, Star, Truck } from "lucide-react"
+import { ChevronLeft, ChevronRight, Heart, Minus, Plus, RefreshCcw, ShieldCheck, ShoppingBasket, Star, Truck } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link, Navigate, useParams } from "react-router-dom"
 
@@ -27,6 +29,7 @@ const ProductDetail = () => {
     const addToCart = useCartStore(s => s.addToCart)
 
     const [product, setProduct] = useState<Product | null>(null)
+    const [related, setRelated] = useState<Product[]>([])
  
     const [activeImg, setActiveImg] = useState(0)
     const [variantIdx, setVariantIdx] = useState(0)
@@ -38,7 +41,8 @@ const ProductDetail = () => {
         const fetchProduct = async () => {
             const data = await getProductBySlug(slug)
             
-            setProduct(data)
+            setProduct(data.product)
+            setRelated(data.related)
         }
 
         fetchProduct()
@@ -69,6 +73,14 @@ const ProductDetail = () => {
         setColorIdx(index)
         setQty(1)
     }
+
+    const maxQty = attribute?.stock ?? 1;
+
+    const hasDiscount = variant?.salePrice > 0 && variant?.salePrice < variant?.price;
+    const discountPercent = hasDiscount
+        ? Math.round(((variant?.price - variant?.salePrice) / variant?.price) * 100)
+        : 0;
+    
 
     const handleAddToCart = async () => {
         if (!product || !variant || !attribute) return;
@@ -139,7 +151,12 @@ const ProductDetail = () => {
                                 </Button>
                             </>
                         )}
-                        <div className="flex aspect-[4/3] items-center justify-center">
+                        <div className="relative flex aspect-[4/3] items-center justify-center">
+                            {hasDiscount && (
+                                <span className="absolute flex items-center justify-center top-2 right-2 z-10 h-10 w-10 rounded-full bg-red-600 px-2 py-0.5 text-xs font-bold text-white shadow">
+                                    -{discountPercent}%
+                                </span>
+                            )}
                             <img
                                 src={product?.images[activeImg]?.url}
                                 alt={product?.name}
@@ -170,7 +187,7 @@ const ProductDetail = () => {
                 {/* Cột phải */}
                 <div className="space-y-6">
                     <div className="flex flex-wrap items-center gap-3">
-                        <h1 className="text-xl font-bold md:text-2xl">{product?.name}</h1>
+                        <h1 className="text-xl font-bold md:text-2xl">{product?.name} {product?.variants[variantIdx].ram} {product?.variants[variantIdx].storage}</h1>
                         <div className="flex items-center gap-1 text-sm">
                             <Star className={`h-4 w-4 ${rating > 0 ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
                             <span className="font-medium">{rating > 0 ? rating.toFixed(1) : 'Chưa có đánh giá'}</span>
@@ -247,6 +264,46 @@ const ProductDetail = () => {
                         </ul>
                     </div>
 
+                    <div className="space-y-3">
+                        <h3 className="font-bold">Số lượng</h3>
+
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                onClick={() => setQty(qty - 1)}
+                                disabled={qty <= 1}
+                            >
+                                <Minus className="h-4 w-4" />
+                            </Button>
+
+                            <Input
+                                type="number"
+                                min={1}
+                                max={maxQty}
+                                value={qty}
+                                onChange={(e) => setQty(parseInt(e.target.value, 10))}
+                                onBlur={(e) => {
+                                    if (!e.target.value) setQty(1);
+                                }}
+                                className="w-16 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                            />
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                onClick={() => setQty(qty + 1)}
+                                disabled={qty >= maxQty}
+                            >
+                                <Plus className="h-4 w-4" />
+                            </Button>
+
+                            <span className="text-sm text-muted-foreground">Còn {maxQty} sản phẩm</span>
+                        </div>
+                    </div>
+
                     <div className="flex w-full items-center gap-3">
                         <Button
                             variant="outline"
@@ -261,12 +318,55 @@ const ProductDetail = () => {
                         <Button
                             size="lg"
                             className="h-12 flex-1 rounded-xl bg-blue-800 text-base font-semibold text-white transition-all hover:bg-blue-700 active:scale-[0.98]"
+                            onClick={() => {
+                                localStorage.setItem('selected',
+                                    JSON.stringify([
+                                        {
+                                            productId: product?._id,
+                                            sku: variant.sku,
+                                            color: attribute.color,
+                                            quantity: qty,
+                                            price: variant.salePrice || variant.price,
+                                            name: product?.name,
+                                            image: product?.image,
+                                        },
+                                    ])
+                                )
+                                window.location.href = '/checkout'
+                            }}
                         >
                             Mua ngay
                         </Button>
                     </div>
                 </div>
             </div>
+
+            {
+                related.length !== 0 && (
+                    <section className="mt-10">
+                        <h2 className="mb-4 text-xl font-bold md:text-2xl">Sản phẩm liên quan</h2>
+
+                        <Carousel
+                            opts={{ align: "start", loop: related.length > 4 }}
+                            className="w-full"
+                        >
+                            <CarouselContent className="-ml-3 md:-ml-4">
+                            {related.map((r) => (
+                                <CarouselItem
+                                key={r._id}
+                                className="basis-1/2 pl-3 md:basis-1/3 md:pl-4 lg:basis-1/4"
+                                >
+                                <ProductCard product={r} />
+                                </CarouselItem>
+                            ))}
+                            </CarouselContent>
+
+                            <CarouselPrevious className="-left-3 hidden md:flex" />
+                            <CarouselNext className="-right-3 hidden md:flex" />
+                        </Carousel>
+                    </section>
+                )
+            }
 
             <h2 className="pt-4 text-xl font-bold">Đặc điểm nổi bậc của {product?.name}</h2>
             <FormatDesc html={product?.description} />

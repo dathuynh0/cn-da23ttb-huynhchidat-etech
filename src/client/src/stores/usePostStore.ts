@@ -89,9 +89,9 @@ export const usePostStore = create<PostState>((set, get) => ({
         }
     },
 
-    getAllPostUser: async (page) => {
+    getAllPostUser: async (page, tag) => {
         try {
-            const { posts, totalPage } = await postService.getAllPostUser(page)
+            const { posts, totalPage } = await postService.getAllPostUser(page, tag)
             set({ posts, total: totalPage })
         } catch (error) {
             console.error(error)
@@ -105,6 +105,38 @@ export const usePostStore = create<PostState>((set, get) => ({
             return response
         } catch (error) {
             console.error(error)
+        }
+    },
+
+    increaseCountView: async (postId) => {
+        try {
+            await postService.increaseCountView(postId)
+        } catch (error) {
+            console.error(error)
+        }
+    },
+
+    likePost: async (postId) => {
+        try {
+            const { post } = await postService.likePost(postId)
+            
+            // toast.success(message)
+            return post
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        }
+    },
+
+    dislikePost: async (postId) => {
+        try {
+            const { post } = await postService.dislikePost(postId)
+            
+            // toast.success(message)
+            return post
+        } catch (error) {
+            console.error(error)
+            toast.error(error.response.data.message)
         }
     }
 }))

@@ -48,9 +48,9 @@ export const useProductStore = create<ProductState>((set, get) => ({
         try {
             set({ productLoading: true })
 
-            const { product } = await productService.getProductBySlug(slug)
+            const data = await productService.getProductBySlug(slug)
 
-            return product
+            return data
         } catch (error: any) {
             console.error(error)
             toast.error(error.response.data.message)
@@ -266,5 +266,9 @@ export const useProductStore = create<ProductState>((set, get) => ({
         } finally {
             set({ productLoading: false })
         }
+    },
+
+    countViewProduct: async (productId) => {
+        await productService.countViewProduct(productId)
     }
 }))

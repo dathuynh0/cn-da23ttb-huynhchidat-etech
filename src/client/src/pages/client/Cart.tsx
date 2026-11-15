@@ -156,7 +156,7 @@ const Cart = () => {
                                                     aria-label={`Chọn ${product?.name}`}
                                                 />
 
-                                                <Link to={`/${product?.slug}`} className="shrink-0">
+                                                <Link onClick={() => window.scrollTo({ top: 0, 'behavior': 'smooth' })} to={`/products/${product?.slug}`} className="shrink-0">
                                                     <img
                                                         src={product?.image?.url}
                                                         alt={product?.name}
@@ -167,7 +167,8 @@ const Cart = () => {
                                                 <div className="flex min-w-0 flex-1 flex-col">
                                                     <div className="flex items-start justify-between gap-2">
                                                         <Link
-                                                            to={`/${product?.slug}`}
+                                                            onClick={() => window.scrollTo({ top: 0, 'behavior': 'smooth' })}
+                                                            to={`/products/${product?.slug}`}
                                                             className="line-clamp-2 text-sm font-semibold hover:text-blue-600 md:text-base"
                                                         >
                                                             {product?.name}

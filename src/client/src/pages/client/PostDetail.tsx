@@ -1,17 +1,34 @@
 import FormatContentPost from "@/components/client/FormatContentPost"
 import { PostCard } from "@/components/client/PostHomePage"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
+import { Button } from "@/components/ui/button"
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
+import { Textarea } from "@/components/ui/textarea"
+import { useAuthStore } from "@/stores/useAuthStore"
+import { useCommentStore } from "@/stores/useCommentStore"
 import { usePostStore } from "@/stores/usePostStore"
 import type { Post } from "@/types/other"
+import { cn } from "cn"
+import { Eye, Tag, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 
 const PostDetail = () => {
     const { slug } = useParams()
     const getPostBySlug = usePostStore(s => s.getPostBySlug)
+    const likePost = usePostStore(s => s.likePost)
+    const dislikePost = usePostStore(s => s.dislikePost)
+    const user = useAuthStore(s => s.user)
+
+    const comments = useCommentStore(s => s.comments)
+    const getCommentOfPost = useCommentStore(s => s.getCommentOfPost)
+
     const [post, setPost] = useState<Post | null>(null)
     const [related, setRelated] = useState<Post[]>([])
+
+    const [content, setContent] = useState('')
 
     useEffect(() => {
         if (!slug) return;
@@ -25,7 +42,33 @@ const PostDetail = () => {
         fetchPost();
     }, [slug]);
 
-    console.log(post)
+    useEffect(() => {
+        if (!post) return
+        
+        getCommentOfPost(post?._id)
+    }, [post?._id])
+
+    const handleLikePost = async () => {
+        const data: Post = await likePost(post?._id)
+        if (data) {
+            setPost(data)
+        }
+    }
+
+    const handleDislikePost = async () => {
+        const data: Post = await dislikePost(post?._id)
+        if (data) {
+            setPost(data)
+        }
+    }
+
+    const isLiked = !!user?._id && !!post?.likeBy?.some(
+        (id: any) => String(id) === String(user._id)
+    )
+    const isDisliked = !!user?._id && !!post?.dislikeBy?.some(
+        (id: any) => String(id) === String(user._id)
+    )
+    
     return (
         <section className="max-w-[1250px] mx-auto p-4 space-y-6">
             <Breadcrumb>
@@ -37,7 +80,7 @@ const PostDetail = () => {
                     </BreadcrumbItem>
                     <BreadcrumbSeparator/>
                     <BreadcrumbItem>
-                        <BreadcrumbLink href="/posts">
+                        <BreadcrumbLink href="/blog">
                             Tin tức
                         </BreadcrumbLink>
                     </BreadcrumbItem>
@@ -62,27 +105,170 @@ const PostDetail = () => {
                         <p className="font-bold text-blue-800">{post?.authorId.fullName}</p>
                         <span className="text-xs text-muted-foreground">Ngày viết: {new Date(post?.createdAt).toLocaleDateString('vi-VN')}</span>
                     </div>
+
+                    {/* view and like, dislike */}
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <span className="flex items-center gap-1.5 px-2" title="Lượt xem">
+                            <Eye className="size-4" />
+                            {post?.viewCount ?? 0}
+                        </span>
+
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className={`gap-1.5`}
+                            title="Thích bài viết này"
+                            onClick={handleLikePost}
+                        >
+                            <ThumbsUp className={cn("size-4", isLiked && "fill-current")}/>
+                            <span>{post?.likeBy?.length ?? 0}</span>
+                        </Button>
+
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="gap-1.5"
+                            title="Không thích bài viết này"
+                            onClick={handleDislikePost}
+                        >
+                            <ThumbsDown className={cn("size-4", isDisliked && "fill-current")} />
+                            <span>{post?.dislikeBy?.length ?? 0}</span>
+                        </Button>
+                    </div>
                 </div>
                 <FormatContentPost html={post?.content}/>
+
+                <div className="flex flex-wrap items-center gap-2 pb-2">
+                    <span className="flex items-center gap-1 text-sm font-semibold text-muted-foreground">
+                        <Tag className="h-4 w-4" />
+                        Tags:
+                    </span>
+
+                    <ul className="flex flex-wrap items-center gap-2">
+                        {post?.tags.map((tag) => (
+                            <li key={tag}>
+                                <Badge
+                                    variant="outline"
+                                    className="rounded-full px-3 py-1 text-xs font-medium"
+                                >
+                                    <a href={`/blog?tag=${encodeURIComponent(tag)}`}>
+                                        #{tag}
+                                    </a>
+                                </Badge>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+
                 {/* các bài viết liên quan */}
-                {
-                    related.length !== 0 && (
-                        <div className="space-y-4">
-                            <h3 className="text-lg font-bold">Các bài viết liên quan</h3>
-                            <ul className="grid grid-cols-1 lg:grid-cols-4">
-                                {
-                                    related.map(post => {
-                                        return (
-                                            <li key={post._id}>
-                                                <PostCard post={post}/>
-                                            </li>
-                                        )
-                                    })
-                                }
-                            </ul>
+                {related.length !== 0 && (
+                    <div className="space-y-4">
+                        <h3 className="text-lg font-bold">Các bài viết liên quan</h3>
+
+                        <Carousel
+                            opts={{ align: "start", loop: related.length > 4 }}
+                            className="w-full px-1 md:px-4"
+                        >
+                            <CarouselContent>
+                                {related.map((item) => (
+                                    <CarouselItem
+                                        key={item._id}
+                                        className="pl-4 basis-full sm:basis-1/2 lg:basis-1/4"
+                                    >
+                                        <PostCard post={item} />
+                                    </CarouselItem>
+                                ))}
+                            </CarouselContent>
+
+                            <CarouselPrevious className="hidden md:flex" />
+                            <CarouselNext className="hidden md:flex" />
+                        </Carousel>
+                    </div>
+                )}
+
+                <div className="space-y-6">
+                    <h2 className="text-lg font-bold">Bình luận</h2>
+
+                    {/* Form nhập bình luận */}
+                    {user ? (
+                        <div className="flex gap-3">
+
+                            <div className="flex-1 space-y-2">
+                                <Textarea
+                                    value={content}
+                                    onChange={(e) => setContent(e.target.value)}
+                                    placeholder="Viết bình luận của bạn..."
+                                    rows={3}
+                                    maxLength={1000}
+                                />
+                                <div className="flex items-center justify-between">
+                                    <span className="text-xs text-muted-foreground">{content.length}/1000</span>
+                                    <Button
+                                        size="sm"
+                                        // onClick={handleSubmitComment}
+                                    >
+                                        Gửi bình luận
+                                    </Button>
+                                </div>
+                            </div>
                         </div>
-                    )
-                }
+                    ) : (
+                        <a href="/login" className="text-sm text-muted-foreground">Đăng nhập để bình luận.</a>
+                    )}
+
+                    {/* Danh sách bình luận */}
+                    {comments.length === 0 ? (
+                        <p className="text-muted-foreground">Chưa có bình luận nào cho bài viết này</p>
+                    ) : (
+                        <ul className="space-y-5">
+                            {comments.map((comment) => {
+                                const isOwner = String(comment.commentBy?._id) === String(user?._id)
+
+                                return (
+                                    <li key={comment._id} className="flex items-center gap-3">
+                                        <Avatar className="h-10 w-10 shrink-0">
+                                            <AvatarImage
+                                                src={comment.commentBy?.avatar?.url ?? undefined}
+                                                alt={comment.commentBy?.fullName}
+                                            />
+                                            <AvatarFallback className="bg-blue-600 font-semibold text-white">
+                                                {comment.commentBy?.fullName?.charAt(0).toUpperCase()}
+                                            </AvatarFallback>
+                                        </Avatar>
+
+                                        <div className="flex-1 space-y-1 rounded-lg bg-muted/50 px-4 py-3">
+                                            <div className="flex flex-wrap items-center items-baseline gap-x-2">
+                                                <span className="font-semibold">{comment.commentBy?.fullName}</span>
+                                                <span className="text-xs text-muted-foreground">
+                                                    {new Date(comment.createdAt).toLocaleString("vi-VN", {
+                                                        hour: "2-digit",
+                                                        minute: "2-digit",
+                                                        day: "2-digit",
+                                                        month: "2-digit",
+                                                        year: "numeric",
+                                                    })}
+                                                </span>
+                                                {isOwner && (
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon-sm"
+                                                        title="Xóa bình luận"
+                                                        className="text-muted-foreground hover:text-destructive"
+                                                        // onClick={() => handleDeleteComment(comment._id)}
+                                                    >
+                                                        <Trash2 className="size-4" />
+                                                    </Button>
+                                                )}
+                                            </div>
+
+                                            <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground font-medium">{comment.content}</p>
+                                        </div>
+                                    </li>
+                                )
+                            })}
+                        </ul>
+                    )}
+                </div>
             </div>
         </section>
     )
