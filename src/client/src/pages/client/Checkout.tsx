@@ -16,6 +16,7 @@ import { useForm } from "react-hook-form";
 import { useOrderStore } from "@/stores/useOrderStore";
 import { useAuthStore } from "@/stores/useAuthStore";
 
+
 type Option = { code: number; name: string };
 
 const API = "https://provinces.open-api.vn/api/v2";
@@ -95,6 +96,8 @@ const Checkout = () => {
             .then((res) => res.json())
             .then(setProvinces)
             .catch(console.error);
+        
+        document.title = 'Đặt hàng'
     }, []);
 
     useEffect(() => {

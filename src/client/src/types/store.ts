@@ -319,5 +319,7 @@ export interface UserState {
 export interface CommentState {
     comments: Comment[];
 
-    getCommentOfPost: (postId: string) => void; 
+    getCommentOfPost: (postId: string) => void;
+    createComment: (content: string, postId: string) => void;
+    deleteCommentForMe: (commentId: string) => void;
 }

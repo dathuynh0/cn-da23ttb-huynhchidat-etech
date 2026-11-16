@@ -18,6 +18,10 @@ const PostPage = () => {
         getAllPostUser(page, tag)
     }, [page, tag])
 
+    useEffect(() => {
+        document.title = tag ? `Bài viết liên quan đến ${tag}` : 'Bài viết'
+    }, [])
+
     return (
         <section className="max-w-[1250px] mx-auto p-4 space-y-6">
             <Breadcrumb>

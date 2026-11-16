@@ -3,8 +3,9 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useUserStore } from "@/stores/useUserStore"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
+
 
 const ChangePassword = () => {
     const [currentPassword, setCurrentPassword] = useState('')
@@ -28,6 +29,10 @@ const ChangePassword = () => {
         setCurrentPassword('')
         setNewPassword('')
     }
+
+    useEffect(() => {
+        document.title = 'Đổi mật khẩu'
+    }, [])
     return (
         <section className="bg-white shadow-md p-6">
             <form onSubmit={handleSubmit} action="" className="space-y-4">

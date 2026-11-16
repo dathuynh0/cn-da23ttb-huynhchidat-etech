@@ -11,6 +11,7 @@ import { SlidersHorizontal } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useParams, useSearchParams } from "react-router-dom"
 
+
 const CategoryPage = () => {
     const { slug } = useParams()
     const products = useProductStore(s => s.products)
@@ -34,6 +35,8 @@ const CategoryPage = () => {
 
     useEffect(() => {
         getCategoriesUser()
+        
+        document.title = `${currentCategory?.name}`
     }, [slug])
 
     const handleChangePage = (newPage: number) => {

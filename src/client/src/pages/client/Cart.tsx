@@ -4,11 +4,12 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { useCartStore } from "@/stores/useCartStore"
 import { Minus, Plus, Trash2 } from "lucide-react"
 import EmptyCart from '@/assets/cart-trong.png'
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "cn"
 import { Link } from "react-router-dom"
 import type { Avatar } from "@/types/user"
+
 
 interface ItemSelect {
     productId: string;
@@ -69,6 +70,10 @@ const Cart = () => {
         () => selectedItems.reduce((sum, i) => sum + i.price * i.quantity, 0),
         [selectedItems]
     )
+
+    useEffect(() => {
+        document.title = 'Giỏ hàng'
+    }, [])
 
     return (
         <section className="max-w-[1250px] mx-auto space-y-6 p-4">

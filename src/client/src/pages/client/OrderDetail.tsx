@@ -48,6 +48,10 @@ const OrderDetail = () => {
     useEffect(() => {
         getOrderByUser('')
     }, [id])
+
+    useEffect(() => {
+        document.title = `Chi tiết đơn hàng ${order?.orderCode}`
+    }, [])
     
     const paymentStatus = PAYMENT_STATUS_CONFIG[order?.paymentStatus]
     const shippingFee = Number(order?.shippingFee ?? 0)
@@ -110,6 +114,8 @@ const OrderDetail = () => {
                                             {Number(item.price).toLocaleString('vi-VN')}đ
                                             <span className="mx-1">×</span>
                                             {item.quantity}
+                                            <span className="mx-1">-</span>
+                                            {item.color}
                                         </p>
                                     </div>
                                     <div className="shrink-0 text-right text-sm font-semibold">

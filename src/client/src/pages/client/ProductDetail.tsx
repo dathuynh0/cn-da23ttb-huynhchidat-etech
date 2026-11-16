@@ -52,6 +52,7 @@ const ProductDetail = () => {
         if (!product) return
 
         getReviewOfProduct(product._id)
+        document.title = `${product?.name}`
     }, [product])
  
     const images = useMemo(() => {
@@ -95,10 +96,6 @@ const ProductDetail = () => {
             </div>
         )
     }
-
-    // if (!product) {
-    //     return <Navigate to={'/404'} />
-    // }
  
     return (
         <div className="mx-auto max-w-[1250px] space-y-4 p-4">
@@ -112,7 +109,7 @@ const ProductDetail = () => {
                     </BreadcrumbItem>
                     <BreadcrumbSeparator/>
                     <BreadcrumbItem>
-                        <BreadcrumbLink href={product?.categoryId?.slug}>
+                        <BreadcrumbLink href={`/collections/${product?.categoryId?.slug}`}>
                             {product?.categoryId?.name}
                         </BreadcrumbLink>
                     </BreadcrumbItem>

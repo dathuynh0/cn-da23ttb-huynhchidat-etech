@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button"
 import { Link } from "react-router-dom"
 import { Skeleton } from "@/components/ui/skeleton"
 
+
 export type OrderStatus =
     | 'pending'
     | 'confirmed'
@@ -99,6 +100,10 @@ const Orders = () => {
     useEffect(() => {
         getOrderByUser(status)
     }, [status])
+
+    useEffect(() => {
+        document.title = 'Tất cả đơn hàng'
+    }, [])
 
     return (
         <section className="bg-white shadow-md p-6">
@@ -182,6 +187,8 @@ const Orders = () => {
                                                             {Number(item.price).toLocaleString('vi-VN')}đ
                                                             <span className="mx-1">×</span>
                                                             {item.quantity}
+                                                            <span className="mx-1">-</span>
+                                                            {item.color}
                                                         </p>
                                                     </div>
                                                     <div className="shrink-0 text-right text-sm font-semibold">

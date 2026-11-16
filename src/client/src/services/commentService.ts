@@ -5,5 +5,17 @@ export const commentService = {
         const response = await api.get(`/comments/${postId}`)
         // console.log(response.data)
         return response.data
+    },
+
+    createComment: async (content: string, postId: string) => {
+        const response = await api.post(`/comments/${postId}`, { content }, { withCredentials: true })
+
+        return response.data
+    },
+
+    deleteCommentForMe: async (commentId: string) => {
+        const response = await api.delete(`/comments/${commentId}`)
+
+        return response.data
     }
 }

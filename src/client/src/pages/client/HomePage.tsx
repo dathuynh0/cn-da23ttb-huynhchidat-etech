@@ -7,6 +7,7 @@ import api from "@/lib/axios"
 import type { Post, Variant } from "@/types/other";
 import { useEffect, useState } from "react"
 
+
 interface HomePage {
     _id: string;
     name: string;
@@ -44,6 +45,10 @@ const HomePage = () => {
         }
 
         fetchDataHomePage()
+    }, [])
+
+    useEffect(() => {
+        document.title = 'Trang chủ - E Tech'
     }, [])
 
     return (

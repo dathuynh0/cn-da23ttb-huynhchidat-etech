@@ -3,7 +3,6 @@ import Navbar from '@/components/client/Navbar'
 import { Outlet } from 'react-router-dom'
 
 const ClientLayout = () => {
-  document.title = 'E-Tech'
 
   return (
     <div>

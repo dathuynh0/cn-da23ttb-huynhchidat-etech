@@ -39,7 +39,7 @@ const formatDate = (date: string) =>
         minute: '2-digit',
     })
 
-const getPageNumbers = (current: number, totalPages: number): (number | 'ellipsis')[] => {
+export const getPageNumbers = (current: number, totalPages: number): (number | 'ellipsis')[] => {
     if (totalPages <= 5) {
         return Array.from({ length: totalPages }, (_, i) => i + 1)
     }

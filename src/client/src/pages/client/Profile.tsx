@@ -2,6 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useAuthStore } from "@/stores/useAuthStore"
 import { cn } from "cn"
 import { KeyRound, ShoppingBag, User } from "lucide-react"
+import { useEffect } from "react"
 import { Link, Outlet } from "react-router-dom"
 
 const nav = [
@@ -22,12 +23,12 @@ const nav = [
     }
 ]
 
+
 const Profile = () => {
     const user = useAuthStore(s => s.user)
 
     const pathname = window.location.pathname
     // console.log(pathname);
-    
 
     return (
         <section className="max-w-[1250px] mx-auto grid grid-cols-10 gap-4 lg:py-8">

@@ -76,7 +76,11 @@ const ProfileIndex = () => {
     useEffect(() => {
         if (wards.length === 0) return;
         setValue("address.ward", getValues("address.ward"));
-    }, [wards, setValue, getValues]);
+    }, [wards, setValue, getValues])
+
+    useEffect(() => {
+        document.title = 'Thông tin tài khoản'
+    }, [])
 
     const onSubmit = (data: User) => {
         const { fullName, phone, address } = data

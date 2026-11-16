@@ -34,6 +34,7 @@ const CollectionPage = () => {
 
     useEffect(() => {
         getCategoriesUser()
+        document.title = 'Tất cả sản phẩm'
     }, [])
 
     const handleChangePage = (newPage: number) => {

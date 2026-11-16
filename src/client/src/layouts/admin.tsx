@@ -5,8 +5,6 @@ import { Outlet } from 'react-router-dom'
 import Header from '@/components/admin/Header'
 import { useAuthStore } from '@/stores/useAuthStore'
 
-document.title = 'Quản trị'
-
 const AdminLayout = () => {
   const user = useAuthStore().user
   const fetchMe = useAuthStore(s => s.fetchMe)
@@ -16,6 +14,10 @@ const AdminLayout = () => {
     if (!user && isLogin) {
       fetchMe()
     } 
+  }, [])
+
+  useEffect(() => {
+    document.title = 'Quản trị'
   }, [])
   
   return (
