@@ -67,6 +67,7 @@ import {
     getOrderStatus,
     getPendingOrders,
     getRecentOrders,
+    getRevenueLast6Month,
     getTopProducts
 } from '../controllers/analysis.js'
 import { 
@@ -148,6 +149,7 @@ router.get('/analysis/pending', authorization, isAdmin, getPendingOrders)
 router.get('/analysis/recent', authorization, isAdmin, getRecentOrders)
 router.get('/analysis/top-product', authorization, isAdmin, getTopProducts)
 router.get('/analysis/low-stock', authorization, isAdmin, getLowStock)
+router.get('/analysis/revenue', authorization, isAdmin, getRevenueLast6Month)
 
 // import receipt
 router.get('/imports', authorization, isAdmin, getImport)

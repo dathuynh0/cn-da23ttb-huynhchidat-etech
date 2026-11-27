@@ -5,6 +5,37 @@ import {
 } from '../middlewares/uploadMiddleware.js'
 import toSlug from "../utils/toSlug.js"
 
+const getAllPostUser = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1
+        const tag = req.query.tag
+        const limit = 20
+        const skip = (page - 1) * limit
+
+        const filter = {
+            status: 'active'
+        }
+
+        if (tag) {
+            filter.tags = tag
+        }
+
+        const [posts, total] = await Promise.all([
+            Post.find(filter)
+            .populate('authorId', 'avatar fullName')
+            .limit(limit)
+            .skip(skip),
+            Post.countDocuments(filter)
+        ])
+        const totalPage = Math.ceil(total / limit)
+
+        return res.status(200).json({ message:'Lấy danh sách post thành công', posts, totalPage })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getAllPost ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 const getAllPost = async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1
@@ -32,12 +63,18 @@ const getPostBySlug = async (req, res) => {
         const { slug } = req.params
 
         const post = await Post.findOne({ slug })
+        .populate('authorId', 'avatar fullName')
 
         if (!post) {
             return res.status(404).json({ message: 'Không tìm thấy post' })
         }
 
-        return res.status(200).json({ post })
+        const related = await Post.find({ 
+            _id: { $ne: post._id },
+            status: 'active' 
+        }).sort({ createdAt: -1 }).limit(6)
+
+        return res.status(200).json({ post, related })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getPostBySlug ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -46,26 +83,16 @@ const getPostBySlug = async (req, res) => {
 
 const increaseCountView = async (req, res) => {
     try {
-        const { postId } = req.params
+        const { postId } = req.body
 
         const post = await Post.findById(postId)
-        
+
         if (!post) {
             return res.status(404).json({ message: 'Không tìm thấy post' })
         }
 
-        const viewedPost = req.cookies.viewedPost ? JSON.stringify(req.cookies.viewedPost) : []
-
-        if (!viewedPost.includes(postId)) {
-            post.viewCount += 1
-
-            viewedPost.push(postId)
-        }
-
-        res.cookie('viewedPost', viewedPost, {
-            maxAge: 30 * 24 * 60 * 60 * 1000,
-            httpOnly: true
-        })
+        post.viewCount += 1
+        await post.save()
 
         return res.sendStatus(204)
     } catch (error) {
@@ -80,6 +107,7 @@ const likePost = async (req, res) => {
         const { postId } = req.params
 
         let post = await Post.findOne({ _id: postId, status: 'active' })
+        .populate('authorId', 'avatar fullName')
 
         if (!post) {
             return res.status(404).json({ message: 'Không tìm thấy bài post' })
@@ -112,6 +140,7 @@ const dislikePost = async (req, res) => {
         const { postId } = req.params
 
         let post = await Post.findOne({ _id: postId, status: 'active' })
+        .populate('authorId', 'avatar fullName')
 
         if (!post) {
             return res.status(404).json({ message: 'Không tìm thấy bài post' })
@@ -246,6 +275,7 @@ const deletePost = async (req, res) => {
 }
 
 export {
+    getAllPostUser,
     createPost,
     getAllPost,
     updatePost,

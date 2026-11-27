@@ -260,11 +260,64 @@ const getLowStock = async (req, res) => {
     }
 }
 
+const getRevenueLast6Month = async (req, res) => {
+    try {
+        const now = new Date()
+        // Ngày đầu tiên của tháng cách đây 5 tháng (cộng tháng hiện tại là đủ 6 tháng)
+        const startDate = new Date(now.getFullYear(), now.getMonth() - 5, 1)
+
+        const result = await Order.aggregate([
+            {
+                $match: {
+                    status: 'delivered',
+                    createdAt: { $gte: startDate, $lte: now }
+                }
+            },
+            {
+                $group: {
+                    _id: {
+                        year: { $year: { date: '$createdAt' } },
+                        month: { $month: { date: '$createdAt' } }
+                    },
+                    revenue: { $sum: '$finalPrice' },
+                    totalOrders: { $sum: 1 }
+                }
+            }
+        ])
+
+        // Đảm bảo đủ 6 tháng, tháng không có đơn thì doanh thu = 0
+        const data = []
+        for (let i = 5; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+            const year = d.getFullYear()
+            const month = d.getMonth() + 1
+
+            const found = result.find(
+                (item) => item._id.year === year && item._id.month === month
+            )
+
+            data.push({
+                month: `${String(month).padStart(2, '0')}/${year}`,
+                revenue: found ? found.revenue : 0,
+                totalOrders: found ? found.totalOrders : 0
+            })
+        }
+
+        return res.status(200).json({
+            data
+        })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm revenueLast6Month ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 export {
     getAnalysis,
     getOrderStatus,
     getPendingOrders,
     getRecentOrders,
     getTopProducts,
-    getLowStock
+    getLowStock,
+    getRevenueLast6Month
 }

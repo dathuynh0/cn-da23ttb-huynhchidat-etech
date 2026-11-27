@@ -34,21 +34,25 @@ const Profile = () => {
         <section className="max-w-[1250px] mx-auto grid grid-cols-10 gap-4 lg:py-8">
             {/* side bar */}
             <div className="col-span-3 bg-white shadow-md p-4">
-                <div className="flex gap-4 border-b pb-4">
-                    <Avatar>
-                        <AvatarImage
-                            src={user?.avatar?.url}
-                            alt={user?.fullName}
-                        />
-                        <AvatarFallback className="bg-blue-600 text-white">
-                            {user?.fullName?.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                    </Avatar>
-                    <div>
-                        <h2 className="font-bold text-lg">{user?.fullName}</h2>
-                        <p className="text-xs text-muted-foreground">{user?.email}</p>
-                    </div>
-                </div>
+                {
+                    user && (
+                        <div className="flex gap-4 border-b pb-4">
+                            <Avatar>
+                                <AvatarImage
+                                    src={user?.avatar?.url}
+                                    alt={user?.fullName}
+                                />
+                                <AvatarFallback className="bg-blue-600 text-white">
+                                    {user?.fullName?.charAt(0).toUpperCase()}
+                                </AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <h2 className="font-bold text-lg">{user?.fullName}</h2>
+                                <p className="text-xs text-muted-foreground">{user?.email}</p>
+                            </div>
+                        </div>
+                    )
+                }
 
                 <ul className="pt-4 space-y-2">
                     {

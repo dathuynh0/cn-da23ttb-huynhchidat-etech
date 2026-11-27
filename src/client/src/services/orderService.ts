@@ -26,12 +26,14 @@ export const orderService = {
 
     // user
     createOrder: async (
+        userId: string,
         address: ShippingAddress,
         items: OrderItems[],
         voucherId: string,
         paymentMethod: string
     ) => {
         const response = await api.post('/orders', {
+            userId,
             address,
             items,
             voucherId,

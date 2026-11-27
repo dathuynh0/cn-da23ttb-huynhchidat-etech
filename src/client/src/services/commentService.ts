@@ -17,5 +17,11 @@ export const commentService = {
         const response = await api.delete(`/comments/${commentId}`)
 
         return response.data
+    },
+    
+    deleteComment: async (commentId: string) => {
+        const response = await api.delete(`/admin/comments/${commentId}`)
+
+        return response.data
     }
 }

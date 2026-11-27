@@ -29,5 +29,11 @@ export const analysisService = {
         const response = await api.get('/admin/analysis/pending', { withCredentials: true })
 
         return response.data
+    },
+
+    getRevenueLast6Month: async () => {
+        const response = await api.get('/admin/analysis/revenue')
+
+        return response.data
     }
 }

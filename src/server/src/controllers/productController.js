@@ -2,54 +2,56 @@ import Product from '../models/Product.js'
 import Category from '../models/Category.js'
 import Brand from '../models/Brand.js'
 import Supplier from '../models/Supplier.js'
+import Post from '../models/Post.js'
 import toSlug from '../utils/toSlug.js'
 import {
     deleteImageFromCloudinary,
     uploadImageFromBuffer
 } from '../middlewares/uploadMiddleware.js'
-import { application } from 'express'
 
 
 const PAGE_SIZE = 12
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+const toNumber = (value) => {
+    if (value === undefined || value === null || value === '') return null
+    const n = Number(value)
+    return Number.isFinite(n) ? n : null
+}
+
 const getProduct = async (req, res) => {
     try {
-        const { category, search, minPrice, maxPrice, sortBy } = req.query
+        const { slug, search, minPrice, maxPrice } = req.query
         const page = Number(req.query.page || 1)
         const skip = (page - 1) * PAGE_SIZE
         
         let query = {
-            status: 'active'
+            'variants.status': 'active'
         }
 
-        if (category) {
-            query.categoryId = category
+        if (slug) {
+            const category = await Category.findOne({ slug })
+
+            const children = await Category.find({ parentId: category._id }).select('_id')
+            query.categoryId = { $in: [category._id, ...children.map(c => c._id)] }
         }
 
         if (search) {
             query.name = { $regex: escapeRegex(search.trim()), $options: 'i' }
         }
 
-        if (minPrice || maxPrice) {
-            query.variants = {}
-            if (minPrice) {
-                query.variants.price.$gte = Number(minPrice)
-            }
-            if (maxPrice) {
-                query.variants.price.$lte = Number(maxPrice)
-            }
+        const min = toNumber(minPrice)
+        const max = toNumber(maxPrice)
+
+        if (min !== null || max !== null) {
+            const priceCondition = {}
+            if (min !== null) priceCondition.$gte = min
+            if (max !== null) priceCondition.$lte = max
+            query.variants = { $elemMatch: { price: priceCondition } }
         }
-        
-        const sortMap = {
-            asc: { 'variants.price': 1, _id: 1 },
-            desc: { 'variants.price': -1, _id: -1 }
-        }
-        const sort = sortMap[sortBy] || { createdAt: -1, _id: -1 }
 
         const [products, totalItems] = await Promise.all([
             Product.find(query)
-            .sort(sort)
             .skip(skip)
             .limit(PAGE_SIZE)
             .lean(),
@@ -62,7 +64,7 @@ const getProduct = async (req, res) => {
             totalPage: Math.ceil(totalItems / PAGE_SIZE)
          })
     } catch (error) {
-        console.error('Lỗi khi gọi hàm getProductByCategory ', error.message)
+        console.error('Lỗi khi gọi hàm getProduct ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
     }
 }
@@ -87,7 +89,18 @@ const getProductDetail = async (req, res) => {
         }))
         .filter(variant => variant.attributes.length > 0)
 
-        return res.status(200).json({ message: 'Lấy chi tiết sản phẩm thành công', product })
+        const related = await Product.find({ 
+            categoryId: product.categoryId, 
+            _id: { $ne: product._id }, 
+            'variants.attributes': {
+                $elemMatch: {
+                stock: { $gt: 0 }
+            }}
+        })
+        .sort({ createdAt: -1 })
+        .limit(20)
+
+        return res.status(200).json({ message: 'Lấy chi tiết sản phẩm thành công', product, related })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getProductDetail ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -191,13 +204,19 @@ const getProductByHomePage = async (req, res) => {
         // phụ kiện
         const accessories = await getProductsByCategorySlug('phu-kien')
 
+        // Bài viết
+        const posts = await Post.find({ status: 'active' })
+        .sort({ createdAt: -1 })
+        .limit(3)
+
         return res.status(200).json({
             bestsellers,
             news,
             hots,
             phones,
             laptops,
-            accessories
+            accessories,
+            posts
         })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getProductByHomePage ', error.message)

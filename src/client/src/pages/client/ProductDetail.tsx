@@ -17,6 +17,7 @@ import { cn } from "cn"
 import { ChevronLeft, ChevronRight, Heart, Minus, Plus, RefreshCcw, ShieldCheck, ShoppingBasket, Star, Truck } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link, Navigate, useParams } from "react-router-dom"
+import { toast } from "sonner"
 
 
 const ProductDetail = () => {
@@ -27,6 +28,7 @@ const ProductDetail = () => {
     const getReviewOfProduct = useReviewStore(s => s.getReviewOfProduct)
 
     const addToCart = useCartStore(s => s.addToCart)
+    const accessToken = useAuthStore(s => s.accessToken)
 
     const [product, setProduct] = useState<Product | null>(null)
     const [related, setRelated] = useState<Product[]>([])
@@ -86,7 +88,38 @@ const ProductDetail = () => {
     const handleAddToCart = async () => {
         if (!product || !variant || !attribute) return;
 
-        await addToCart(product._id, variant.sku, attribute.color, qty)
+        if (accessToken) {
+            await addToCart(product._id, variant.sku, attribute.color, qty)
+        } else {
+            const cart = JSON.parse(localStorage.getItem('cart')) || []
+
+            if (cart && cart.length !== 0) {
+                const existing = cart.find(c => c.productId._id === product._id && c.sku === variant.sku && c.color === attribute.color)
+
+                if (existing) {
+                    toast.error('Sản phẩm đã có trong giỏ')
+                    return
+                }
+            }
+            cart.push(
+                {
+                    productId: {
+                        _id: product._id,
+                        image: product.image,
+                        name: product.name,
+                        slug: product.slug,
+                        variants: product.variants
+                    },
+                    sku: variant.sku,
+                    color: attribute.color,
+                    quantity: qty,
+                    price: variant.salePrice > 0 ? variant.salePrice : variant.price,
+                })
+
+            localStorage.setItem('cart', JSON.stringify(cart))
+            toast.success('Thêm vào giỏ hàng thành công')
+            window.location.reload()
+        }
     }
 
     if (productLoading) {

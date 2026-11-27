@@ -55,8 +55,13 @@ const HomePage = () => {
         <section className="space-y-8">
             <Slide/>
             <Benefit/>
-            <ProductList title="Sản phẩm bán chạy" data={bestsellers} />
+            { bestsellers.length !== 0 && <ProductList title="Sản phẩm bán chạy" data={bestsellers} /> }
             <Category/>
+            { hots.length !== 0 && <ProductList title="Sản phẩm hot" data={hots}/> }
+            { news.length !== 0 && <ProductList title="Sản phẩm mới" data={news}/> }
+            { phones.length !== 0 && <ProductList title="Điện thoại" data={phones}/> }
+            { laptops.length !== 0 && <ProductList title="Laptop" data={laptops}/> }
+            { accessories.length !== 0 && <ProductList title="Phụ kiện" data={accessories}/> }
             <PostHomePage posts={posts}/>
         </section>
     )

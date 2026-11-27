@@ -12,6 +12,7 @@ import type {
     PendingOrder, 
     Post, 
     Product, 
+    RevenueLast6Month, 
     Review, 
     ShippingAddress, 
     StockVariant, 
@@ -104,6 +105,7 @@ export interface AnalysisState {
         '30_day': [],
         'all_time': []
     };
+    revenueLast6Month: RevenueLast6Month[];
     outOfStock: StockVariant[];
     lowStock: StockVariant[];
     pendingOrders: PendingOrder[];
@@ -114,6 +116,7 @@ export interface AnalysisState {
     getTopProducts: () => void;
     getLowStock: () => void;
     getPendingOrder: () => void;
+    getRevenueLast6Month: () => void;
 }
 
 export interface BrandState {
@@ -211,12 +214,13 @@ export interface OrderState {
 
     // user
     createOrder: (
+        userId: string,
         address: ShippingAddress,
         items: OrderItems[],
         voucherId: string,
         paymentMethod: string
 
-    ) => Promise<void>;
+    ) => Promise<boolean>;
 }
 
 interface PostResponse {
@@ -322,4 +326,5 @@ export interface CommentState {
     getCommentOfPost: (postId: string) => void;
     createComment: (content: string, postId: string) => void;
     deleteCommentForMe: (commentId: string) => void;
+    deleteComment: (commentId: string) => void;
 }

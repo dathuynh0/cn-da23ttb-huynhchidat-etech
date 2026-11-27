@@ -9,6 +9,9 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { cn } from "cn"
 import { Link } from "react-router-dom"
 import type { Avatar } from "@/types/user"
+import { useAuthStore } from "@/stores/useAuthStore"
+import { toast } from "sonner"
+import type { Cart, ItemCart } from "@/types/other"
 
 
 interface ItemSelect {
@@ -27,10 +30,18 @@ const isSame = (a: ItemSelect, b: ItemSelect) =>
     a.productId === b.productId && a.sku === b.sku && a.color === b.color
 
 const Cart = () => {
+    const accessToken = useAuthStore(s => s.accessToken)
     const carts = useCartStore(s => s.carts)
     const updateQuantity = useCartStore(s => s.updateQuantity)
     const deleteProductFromCart = useCartStore(s => s.deleteProductFromCart)
-    const items = carts?.items ?? []
+    const [cartLocalStore, setCartLocalStore] = useState<ItemCart[]>(() => {
+        try {
+            return JSON.parse(localStorage.getItem('cart') || '[]')
+        } catch {
+            return []
+        }
+    })
+    const items = accessToken ? carts?.items : cartLocalStore ?? []
 
     const [selected, setSelected] = useState<ItemSelect[]>([])
 
@@ -70,6 +81,14 @@ const Cart = () => {
         () => selectedItems.reduce((sum, i) => sum + i.price * i.quantity, 0),
         [selectedItems]
     )
+
+    const handleRemoveLocal = (sku: string, color: string) => {
+        setCartLocalStore(prev => {
+            const next = prev.filter(c => !(c.sku === sku && c.color === color))
+            localStorage.setItem('cart', JSON.stringify(next))
+            return next
+        })
+    }
 
     useEffect(() => {
         document.title = 'Giỏ hàng'
@@ -182,7 +201,14 @@ const Cart = () => {
                                                             variant="ghost"
                                                             size="icon"
                                                             title="Xóa sản phẩm"
-                                                            onClick={() => deleteProductFromCart(item.sku, item.color)}
+                                                            onClick={() => {
+                                                                if (accessToken) {
+                                                                    deleteProductFromCart(item.sku, item.color)
+                                                                } else {
+                                                                    handleRemoveLocal(item.sku, item.color)
+                                                                    toast.success('Xóa sản phẩm khỏi giỏ hàng thành công')
+                                                                }
+                                                            }}
                                                             className="-mr-2 -mt-2 h-8 w-8 shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-600"
                                                         >
                                                             <Trash2 className="h-4 w-4" />
@@ -205,7 +231,21 @@ const Cart = () => {
                                                                 size="icon"
                                                                 className="h-8 w-8"
                                                                 disabled={item.quantity <= 1}
-                                                                onClick={() => updateQuantity(item.sku, item.color, item.quantity - 1)}
+                                                                onClick={() => {
+                                                                    if (accessToken) {
+                                                                        updateQuantity(item.sku, item.color, item.quantity - 1)
+                                                                    } else {
+                                                                        setCartLocalStore(prev => {
+                                                                            const next = prev.map(c =>
+                                                                                c.sku === item.sku && c.color === item.color
+                                                                                    ? { ...c, quantity: c.quantity - 1 }
+                                                                                    : c
+                                                                            )
+                                                                            localStorage.setItem('cart', JSON.stringify(next))
+                                                                            return next
+                                                                        })
+                                                                    }
+                                                                }}
                                                             >
                                                                 <Minus className="h-4 w-4" />
                                                             </Button>
@@ -215,7 +255,21 @@ const Cart = () => {
                                                                 size="icon"
                                                                 className="h-8 w-8"
                                                                 disabled={item.quantity >= stock}
-                                                                onClick={() => updateQuantity(item.sku, item.color, item.quantity + 1)}
+                                                                onClick={() => {
+                                                                    if (accessToken) {
+                                                                        updateQuantity(item.sku, item.color, item.quantity + 1)
+                                                                    } else {
+                                                                        setCartLocalStore(prev => {
+                                                                            const next = prev.map(c =>
+                                                                                c.sku === item.sku && c.color === item.color
+                                                                                    ? { ...c, quantity: c.quantity + 1 }
+                                                                                    : c
+                                                                            )
+                                                                            localStorage.setItem('cart', JSON.stringify(next))
+                                                                            return next
+                                                                        })
+                                                                    }
+                                                                }}
                                                             >
                                                                 <Plus className="h-4 w-4" />
                                                             </Button>

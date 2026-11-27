@@ -1,3 +1,4 @@
+import { Spinner } from "@/components/ui/spinner"
 import { useAuthStore } from "@/stores/useAuthStore"
 import type { User } from "@/types/user"
 import { useEffect, useState } from "react"
@@ -31,7 +32,11 @@ const ProtectedRoute = () => {
     }, [])
 
     if (loading || starting) {
-        return <h1>Loading</h1>
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <Spinner/>
+            </div>
+        )
     }
 
     if (pathname.startsWith('/admin') && user?.role !== 'admin') {

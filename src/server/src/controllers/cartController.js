@@ -44,7 +44,7 @@ const addToCart = async (req, res) => {
         let cart = await Cart.findOne({ userId: user._id })
 
         if (cart) {
-            const hasAdd = cart.items.find(item => item.sku === sku)
+            const hasAdd = cart.items.find(item => item.sku === sku && item.color.toLowerCase() === color.toLowerCase())
 
             if (hasAdd) {
                 return res.status(400).json({ message: 'Sản sản đã có trong giỏ hàng' })

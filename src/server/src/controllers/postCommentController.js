@@ -6,6 +6,7 @@ const getCommentOfPost = async (req, res) => {
         const { postId } = req.params
 
         const comments = await PostComment.find({ postId, status: 'active' })
+            .sort({ createdAt: -1 })
             .populate('commentBy', '_id fullName avatar')
 
         return res.status(200).json({ message: 'Lấy danh sách comment thành công', comments })
@@ -36,7 +37,9 @@ const createComment = async (req, res) => {
             content
         })
 
-        return res.status(201).json({ message: 'Comment thành công', comment })
+        await comment.populate('commentBy', '_id avatar fullName')
+
+        return res.status(201).json({ message: 'Bình luận thành công', comment })
     } catch (error) {
         console.error('Lỗi khi gọi hàm createComment ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -66,6 +69,29 @@ const editComment = async (req, res) => {
     }
 }
 
+const deleteCommentForMe = async (req, res) => {
+    try {
+        const { commentId } = req.params
+
+        const comment = await PostComment.findById(commentId)
+
+        if (!comment) {
+            return res.status(404).json({ message: 'Không tìm thấy comment' })
+        }
+
+        if (comment.commentBy.toString() !== req.user._id.toString()) {
+            return res.status(403).json({ message: 'Bạn không có quyền xóa bình luận' })
+        }
+
+        await comment.deleteOne()
+
+        return res.status(200).json({ message: 'Xóa bình luận thành công' })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm deleteComment ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 const deleteComment = async (req, res) => {
     try {
         const { commentId } = req.params
@@ -78,7 +104,7 @@ const deleteComment = async (req, res) => {
 
         await comment.deleteOne()
 
-        return res.status(200).json({ message: 'Xóa comment thành công' })
+        return res.status(200).json({ message: 'Xóa bình luận thành công' })
     } catch (error) {
         console.error('Lỗi khi gọi hàm deleteComment ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -89,5 +115,6 @@ export {
     getCommentOfPost,
     createComment,
     editComment,
+    deleteCommentForMe,
     deleteComment
 }

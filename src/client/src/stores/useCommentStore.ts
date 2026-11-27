@@ -42,5 +42,19 @@ export const useCommentStore = create<CommentState>((set, get) => ({
             console.error(error)
             toast.error(error.response.data.message)
         }
+    },
+
+    deleteComment: async (commentId) => {
+        try {
+            const { message } = await commentService.deleteComment(commentId)
+            set((s) => ({
+                comments: s.comments.filter(c => c._id !== commentId)
+            }))
+
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        }
     }
 }))

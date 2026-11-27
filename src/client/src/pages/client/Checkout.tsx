@@ -49,6 +49,7 @@ interface ItemCart {
 }
 
 interface FormValue {
+    userId: string | null;
     address: {
         fullName: string;
         phone: string;
@@ -61,12 +62,12 @@ interface FormValue {
     paymentMethod: string;
 }
 
-
 const selected = JSON.parse(localStorage.getItem('selected'))
 
 const Checkout = () => {
     const createOrder = useOrderStore(s => s.createOrder)
     const user = useAuthStore(s => s.user)
+    const accessToken = useAuthStore(s => s.accessToken)
 
     const [provinces, setProvinces] = useState<Option[]>([]);
     const [wards, setWards] = useState<Option[]>([]);
@@ -74,6 +75,7 @@ const Checkout = () => {
 
     const { register, handleSubmit, setValue, getValues, watch, reset } = useForm<FormValue>({
         defaultValues: {
+            userId: user?._id || null,
             address: { fullName: "", phone: "", province: "", ward: "", detail: "" },
             items: selected?.map(({ productId, sku, color, quantity }) => ({
                 productId,
@@ -126,7 +128,7 @@ const Checkout = () => {
     
     const formatVND = (n: number) =>
         Number(n).toLocaleString('vi-VN')
-    const total = selected.reduce((sum, i) => sum + i.price * i.quantity, 0)
+    const total = selected?.reduce((sum, i) => sum + i.price * i.quantity, 0)
 
     const emptyAddress = { fullName: "", phone: "", province: "", ward: "", detail: "" }
 
@@ -155,11 +157,32 @@ const Checkout = () => {
     }
 
     const onSubmit = (data: FormValue) => {
-        const { address, items, voucherId, paymentMethod } = data
-        console.log(paymentMethod);
+        const { userId, address, items, voucherId, paymentMethod } = data
 
-        createOrder(address, items, voucherId, paymentMethod)
+        const success = createOrder(userId, address, items, voucherId, paymentMethod)
+        if (!success) return
+
+        if (!accessToken) {
+            const cartLocal: ItemCart[] = JSON.parse(localStorage.getItem('cart') ?? '[]')
+
+            // Giữ lại những món KHÔNG nằm trong đơn vừa đặt
+            const remaining = cartLocal.filter(
+                c => !items.some(i => i.sku === c.sku && i.color === c.color)
+            )
+
+            localStorage.setItem('cart', JSON.stringify(remaining))
+            // const order = JSON.parse(localStorage.getItem('order') ?? '[]')
+            // order.push({
+            //     address: address,
+            //     items: items,
+            //     voucher: voucherId,
+            //     paymentMethod: paymentMethod
+            // })
+            // localStorage.setItem('order', order)
+        }
+
         localStorage.removeItem('selected')
+        window.location.href = '/order-success'
     }
 
     return (
@@ -219,7 +242,7 @@ const Checkout = () => {
                                 })}
                                 >
                                 <NativeSelectOption value="">Chọn tỉnh / thành phố</NativeSelectOption>
-                                {provinces.map((p) => (
+                                {provinces?.map((p) => (
                                     <NativeSelectOption key={p.code} value={p.name}>
                                     {p.name}
                                     </NativeSelectOption>
@@ -237,7 +260,7 @@ const Checkout = () => {
                                 <NativeSelectOption value="">
                                     {provinceCode ? "- Chọn xã / phường -" : "Vui lòng chọn tỉnh trước"}
                                 </NativeSelectOption>
-                                {wards.map((w) => (
+                                {wards?.map((w) => (
                                     <NativeSelectOption key={w.code} value={w.name}>
                                     {w.name}
                                     </NativeSelectOption>
@@ -285,7 +308,7 @@ const Checkout = () => {
                 <div className="bg-white shadow-md lg:col-span-4 p-4 rounded-lg space-y-4">
                     <h2 className="font-bold">Tóm tắt đơn hàng</h2>
                     {
-                        selected.map(item => {
+                        selected?.map(item => {
                             return (
                                 <Card className="">
                                     <CardContent className="flex flex-row items-center gap-4">

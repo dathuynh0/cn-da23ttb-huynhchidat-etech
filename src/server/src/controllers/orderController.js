@@ -11,8 +11,18 @@ import {
 const getOrderByUser = async (req, res) => {
     try {
         const user = req.user
+        const { status } = req.query
 
-        const orders = await Order.find({ userId: user._id })
+        const filter = {
+            userId: user._id
+        }
+
+        if (status) {
+            filter.status = status
+        }
+
+        const orders = await Order.find(filter)
+        .sort({ createdAt: -1 })
 
         return res.status(200).json({ message: 'Lấy dữ liệu đơn hàng thành công', orders })
     } catch (error) {
@@ -23,8 +33,7 @@ const getOrderByUser = async (req, res) => {
 
 const createOrder = async (req, res) => {
     try {
-        const user = req.user
-        const { address, items, voucherId, paymentMethod, shippingFee = 0 } = req.body
+        const { userId, address, items, voucherId, paymentMethod, shippingFee = 0 } = req.body
 
         /* items = [
             {
@@ -47,22 +56,9 @@ const createOrder = async (req, res) => {
             return res.status(400).json({ message: 'Phương thức thanh toán không hợp lệ' });
         }
 
-        let cart = await Cart.findOne({ userId: user._id })
-
-        if (!cart || cart.items.length === 0) {
-            return res.status(400).json({ message: 'Giỏ hàng trống' })
-        }
-
-        for (const i of items) {
-            if (i.quantity < 1) {
-                return res.status(400).json({ message: 'Số lượng không hợp lệ' })
-            }
-            // sản phẩm phải đang nằm trong giỏ của chính user
-            const inCart = cart.items.some(c => c.productId.toString() === i.productId.toString() && c.sku === i.sku)
-
-            if (!inCart) {
-                return res.status(400).json({ message: `Sản phẩm ${i.sku} không có trong giỏ hàng` })
-            }
+        let cart
+        if (userId) {
+            cart = await Cart.findOne({ userId })
         }
 
         const products = await Product.find({ _id: { $in: items.map(i => i.productId) } })
@@ -102,7 +98,7 @@ const createOrder = async (req, res) => {
             })
         }
 
-        const orderCode = crypto.randomBytes(4).toString('hex').toUpperCase()
+        const orderCode = `DH${crypto.randomBytes(4).toString('hex').toUpperCase()}`
         const totalPrice = productItems.reduce((sum, i) => sum + i.price * i.quantity, 0)
         let discount = 0
         let voucher = null
@@ -131,12 +127,18 @@ const createOrder = async (req, res) => {
         }
         const finalPrice = totalPrice + shippingFee - discount
 
-
         if (paymentMethod === 'cod') {
-            // xóa giỏ hàng
-            cart.items.pull({ sku: productItems.sku });
-        
-            await cart.save()
+            if (cart) {
+                for (const p of productItems) {
+                    cart.items.pull({
+                        productId: p.productId,
+                        sku: p.sku,
+                        color: p.color,
+                    })
+                }
+                await cart.save()
+            }
+
             // trừ tồn kho
             for (const p of productItems) {
                 const product = await Product.findById(p.productId)
@@ -148,7 +150,7 @@ const createOrder = async (req, res) => {
             }
 
             const order = await Order.create({
-                userId: user._id,
+                userId: userId ?? null,
                 orderCode,
                 shippingAddress: address,
                 items: productItems,
@@ -167,7 +169,7 @@ const createOrder = async (req, res) => {
             return res.status(201).json({ message: 'Tạo đơn hàng thành công', order })
         } else if (paymentMethod === 'vnpay') {
             const order = await Order.create({
-                userId: user._id,
+                userId: userId ?? null,
                 orderCode,
                 shippingAddress: address,
                 items: productItems,
@@ -233,14 +235,37 @@ const updateOrderStatus = async (req, res) => {
 
         if (status === 'delivered') {
             for (const o of order.items) {
-                const product = await Product.findOne(o.productId)
+                const product = await Product.findById(o.productId)
                 product.soldCount += o.quantity
                 await product.save()
             }
+
+            order.paymentStatus = 'paid'
         }
         
         if (status === 'canceled') {
-            
+            for (const o of order.items) {
+                const product = await Product.findOne({
+                    _id: o.productId,
+                    variants: {
+                        $elemMatch: {
+                            sku: o.sku,
+                            'attributes.color': o.color,
+                        },
+                    },
+                })
+
+                const variant = product.variants.find(
+                    (v) => v.sku === o.sku
+                )
+
+                const attribute = variant.attributes.find(a => a.color.toLowerCase() === o.color.toLowerCase())
+
+                attribute.stock += o.quantity
+
+                product.markModified('variants')
+                await product.save()
+            }
         }
         order.status = status
         await order.save()

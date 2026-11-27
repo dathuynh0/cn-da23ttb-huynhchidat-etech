@@ -1,8 +1,14 @@
 import { Button } from "@/components/ui/button"
 import { CheckCircle2 } from "lucide-react"
+import { useEffect } from "react"
 import { Link } from "react-router-dom"
 
 const OrderSuccess = () => {
+
+    useEffect(() => {
+        document.title = 'Đặt hàng thành công'
+    }, [])
+
     return (
         <div className="flex min-h-[80vh] w-full items-center justify-center px-4">
             <section className="w-xl bg-white shadow-lg mx-auto py-8 flex flex-col items-center justify-center h-full">

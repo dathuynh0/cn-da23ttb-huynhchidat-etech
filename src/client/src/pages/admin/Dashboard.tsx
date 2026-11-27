@@ -2,6 +2,7 @@ import AnalysisCard from "@/components/admin/AnalysisCard"
 import LowStock from "@/components/admin/LowStock"
 import OrderStatusChart from "@/components/admin/OrderStatusChart"
 import PendingOrdersTable from "@/components/admin/PendingOrderTable"
+import RevenueLast6MonthChart from "@/components/admin/RevenueLast6MonthChart"
 import TopProductsChart from "@/components/admin/TopProductChart"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
@@ -19,8 +20,9 @@ const Dashboard = () => {
     const outOfStock = useAnalysisStore.getState().outOfStock
     const lowStock = useAnalysisStore.getState().lowStock
     const pendingOrders = useAnalysisStore.getState().pendingOrders
+    const revenueLast6Month = useAnalysisStore.getState().revenueLast6Month
     const analysisLoading = useAnalysisStore.getState().analysisLoading
-    const { getAnalysis, getOrderStatus, getTopProducts, getLowStock, getPendingOrder } = useAnalysisStore()
+    const { getAnalysis, getOrderStatus, getTopProducts, getLowStock, getPendingOrder, getRevenueLast6Month } = useAnalysisStore()
     const [day, setDay] = useState('all_time')
 
     useEffect(() => {
@@ -29,6 +31,7 @@ const Dashboard = () => {
         getTopProducts()
         getLowStock()
         getPendingOrder()
+        getRevenueLast6Month()
     }, [])
 
     if (analysisLoading) {
@@ -38,6 +41,9 @@ const Dashboard = () => {
             </div>
         )
     }
+
+    console.log(revenueLast6Month);
+    
 
     return (
         <section className="p-4 space-y-3">
@@ -75,11 +81,16 @@ const Dashboard = () => {
                     <AnalysisCard value={analysis?.[day]?.count_users} title="Người dùng" icon={User}/>
                 </div>
             </div>
-            <div className="flex gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <RevenueLast6MonthChart data={revenueLast6Month}/>
                 <OrderStatusChart orderStatus={orderStatus}/>
-                <TopProductsChart topProducts={topProducts}/>
             </div>
-            <LowStock lowStock={lowStock} outOfStock={outOfStock}/>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <TopProductsChart topProducts={topProducts}/>
+                <LowStock lowStock={lowStock} outOfStock={outOfStock}/>
+            </div>
+            
             <PendingOrdersTable pendingOrders={pendingOrders}/>
         </section>
     )

@@ -20,8 +20,9 @@ const timeAgo = (date: string) => {
 const PendingOrdersTable = ({ pendingOrders }: Props) => {
     return (
         <Card>
-            <CardHeader>
+            <CardHeader className='flex items-center justify-between'>
                 <CardTitle className='font-bold'>Đơn hàng chờ xác nhận ({pendingOrders.length})</CardTitle>
+                <a href="/admin/orders" className='hover:underline text-muted-foreground'>Xem chi tiết</a>
             </CardHeader>
 
             <CardContent>
@@ -30,12 +31,13 @@ const PendingOrdersTable = ({ pendingOrders }: Props) => {
                         Không có đơn nào cần xử lý
                     </p>
                 ) : (
-                    <div className='overflow-x-auto'>
+                    <div className='border rounded-md'>
                         <table className='w-full text-sm'>
                             <thead>
-                                <tr className='border-b text-left text-muted-foreground'>
+                                <tr className='bg-gray-100 border-b text-left text-muted-foreground'>
                                     <th className='px-3 py-2 font-medium'>Mã đơn</th>
                                     <th className='px-3 py-2 font-medium'>Khách hàng</th>
+                                    <th className='px-3 py-2 font-medium'>Số điện thoại</th>
                                     <th className='px-3 py-2 text-center font-medium'>Số lượng</th>
                                     <th className='px-3 py-2 text-right font-medium'>Tổng tiền</th>
                                     <th className='px-3 py-2 font-medium'>Thanh toán</th>
@@ -56,7 +58,13 @@ const PendingOrdersTable = ({ pendingOrders }: Props) => {
 
                                             <td className='px-3 py-2'>
                                                 <div className='text-xs font-medium'>
-                                                    {order.userId?.fullName}
+                                                    {order.shippingAddress?.fullName}
+                                                </div>
+                                            </td>
+
+                                            <td className='px-3 py-2'>
+                                                <div className='text-xs font-medium'>
+                                                    {order.shippingAddress?.phone}
                                                 </div>
                                             </td>
 

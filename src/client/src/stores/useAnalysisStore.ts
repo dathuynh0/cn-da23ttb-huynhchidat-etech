@@ -22,6 +22,7 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
         '30_day': [],
         'all_time': []
     },
+    revenueLast6Month: [],
     outOfStock: [],
     lowStock: [],
     pendingOrders: [],
@@ -90,5 +91,18 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
         } finally {
             set({ analysisLoading: false })
         }
-    }
+    },
+    
+    getRevenueLast6Month: async () => {
+        try {
+            set({ analysisLoading: true })
+
+            const { data } = await analysisService.getRevenueLast6Month()
+            set({ revenueLast6Month: data })
+        } catch (error) {
+            console.error(error)
+        } finally {
+            set({ analysisLoading: false })
+        }
+    },
 }))

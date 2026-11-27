@@ -10,6 +10,6 @@ import {
 const router = express.Router()
 
 router.get('/me', authorization, getOrderByUser)
-router.post('/', authorization, createOrder)
+router.post('/', createOrder)
 
 export default router

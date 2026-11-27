@@ -2,6 +2,7 @@ import express from 'express'
 import { 
     dislikePost,
     getAllPost, 
+    getAllPostUser, 
     getPostBySlug, 
     increaseCountView,
     likePost
@@ -12,9 +13,9 @@ import {
 
 const router = express.Router()
 
-router.get('/', getAllPost)
+router.get('/', getAllPostUser)
 router.get('/:slug', getPostBySlug)
-router.get('/:postId/increase', increaseCountView)
+router.patch('/increase', increaseCountView)
 router.patch('/:postId/like', authorization, likePost)
 router.patch('/:postId/dislike', authorization, dislikePost)
 

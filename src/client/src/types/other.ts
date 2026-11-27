@@ -69,6 +69,12 @@ export interface PendingOrder {
     createdAt: string;
 }
 
+export interface RevenueLast6Month {
+    month: Date;
+    revenue: number;
+    totalOrders: number;
+}
+
 export interface Brand {
     _id: string;
     name: string;

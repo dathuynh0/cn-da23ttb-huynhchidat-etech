@@ -50,7 +50,7 @@ export const useCartStore = create<CartState>((set, get) => ({
         quantity
     ) => {
         try {
-            const { message } = await cartService.updateQuantity(sku, color, quantity)
+            await cartService.updateQuantity(sku, color, quantity)
 
             set((state) => {
                 return {
@@ -60,7 +60,6 @@ export const useCartStore = create<CartState>((set, get) => ({
                     }
                 }
             })
-            toast.success(message)
         } catch (error: any) {
             console.error(error)
             toast.error(error.response.data.message)

@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils'
 
 const Navbar = () => {
     const user = useAuthStore(s => s.user)
+    const accessToken = useAuthStore(s => s.accessToken)
     const carts = useCartStore(s => s.carts)
     const getProductFromCart = useCartStore(s => s.getProductFromCart)
 
@@ -34,10 +35,12 @@ const Navbar = () => {
     }, [])
 
     useEffect(() => {
-        if (user) getProductFromCart()
+        if (accessToken) getProductFromCart()
     }, [user])
 
-    const cartCount = carts?.items?.length ?? 0
+    const cart = JSON.parse(localStorage.getItem('cart')) ?? []
+
+    const cartCount = accessToken ? carts?.items?.length : cart.length ?? 0
     
     return (
         <header className="sticky top-0 left-0 right-0 z-50">
