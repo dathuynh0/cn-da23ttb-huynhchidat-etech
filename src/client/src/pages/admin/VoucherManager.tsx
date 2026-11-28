@@ -19,15 +19,6 @@ const VoucherManager = () => {
     const page = parseInt(searchParams.get('page')) || 1
     const navigate = useNavigate()
     const [voucher, setVoucher] = useState<Voucher | null>(null)
- 
-    const handleChangePage = (newPage: number) => {
-        setSearchParams((pre) => {
-            pre.set('page', newPage)
-            return pre
-        })
-
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
 
     useEffect(() => {
         getAllVoucher(page)
@@ -149,7 +140,7 @@ const VoucherManager = () => {
             </div>
 
             { voucher && <EditVoucher voucher={voucher} onClose={() => setVoucher(null)}/> }
-            {  total > 1 && <PaginationAdmin currentPage={page} totalPage={total} onChange={handleChangePage}/>}
+            {  total > 1 && <PaginationAdmin currentPage={page} totalPage={total}/>}
         </section>
     )
 }

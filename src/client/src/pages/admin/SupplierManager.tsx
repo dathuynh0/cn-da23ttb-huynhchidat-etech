@@ -19,15 +19,6 @@ const SupplierManager = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const page = parseInt(searchParams.get('page')) || 1
 
-    const handleChangePage = (newPage: string) => {
-        setSearchParams(prev => {
-            prev.set('page', newPage)
-            return prev
-        })
-
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
     useEffect(() => {
         getSupplier(page)
     }, [page])
@@ -144,7 +135,7 @@ const SupplierManager = () => {
                 </Table>
             </div>
 
-            { total > 1 && <PaginationAdmin currentPage={page} totalPage={total} onChange={handleChangePage}/> }
+            { total > 1 && <PaginationAdmin currentPage={page} totalPage={total} /> }
         </section>
     )
 }

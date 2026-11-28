@@ -23,16 +23,6 @@ const ProductManager = () => {
         getAllProduct(page)
     }, [page])
 
-    const handlePageChange = (pageNumber: string) => {
-        setSearchParams((prev: any) => {
-            prev.set('page', pageNumber)
-            return prev
-        });
-        
-        // Tùy chọn: Cuộn mượt lên đầu trang khi chuyển trang
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
     if (productLoading) {
         return (
             <div className="min-h-[90%] z-20 flex items-center justify-center">
@@ -183,7 +173,7 @@ const ProductManager = () => {
                 </Table>
             </div>
 
-            { total > 1 && <PaginationAdmin currentPage={page} onChange={handlePageChange} totalPage={total}/> }
+            { total > 1 && <PaginationAdmin currentPage={page} totalPage={total}/> }
         </section>
     )
 }

@@ -7,14 +7,25 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination"
+import { useSearchParams } from "react-router-dom";
 
 interface PaginationProp {
     currentPage: number;
     totalPage: number;
-    onChange: (currentPage: number) => void;
 }
 
-const PaginationAdmin = ({ currentPage, totalPage, onChange }: PaginationProp) => {
+const PaginationAdmin = ({ currentPage, totalPage }: PaginationProp) => {
+    const [searchParams, setSearchParams] = useSearchParams()
+
+    const goToPage = (p: number) => {
+        setSearchParams((prev) => {
+            const next = new URLSearchParams(prev)
+            next.set("page", String(p))
+            return next
+        })
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     const pagination = () => {
         const pages = []
 
@@ -42,7 +53,7 @@ const PaginationAdmin = ({ currentPage, totalPage, onChange }: PaginationProp) =
                     <PaginationPrevious
                         onClick={(e) => {
                             e.preventDefault()
-                            onChange(currentPage - 1)
+                            goToPage(currentPage - 1)
                         }}
                         className={`text-white bg-blue-900 ${currentPage === 1 && 'pointer-events-none opacity-50'}`}
                     />
@@ -59,7 +70,7 @@ const PaginationAdmin = ({ currentPage, totalPage, onChange }: PaginationProp) =
                                 isActive={p === currentPage}
                                 onClick={(e) => {
                                     e.preventDefault()
-                                    onChange(p)
+                                    goToPage(p)
                                 }}
                                 className={`text-white bg-blue-900 ${p === currentPage && 'bg-none'}`}
                             >{p}</PaginationLink>
@@ -70,7 +81,7 @@ const PaginationAdmin = ({ currentPage, totalPage, onChange }: PaginationProp) =
                     <PaginationNext 
                         onClick={(e) => {
                             e.preventDefault()
-                            onChange(currentPage + 1)
+                            goToPage(currentPage + 1)
                         }}
                         className={`text-white bg-blue-900 ${currentPage === totalPage && 'pointer-events-none opacity-50'}`}
                     />

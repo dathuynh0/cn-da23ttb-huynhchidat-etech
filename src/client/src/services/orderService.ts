@@ -41,5 +41,13 @@ export const orderService = {
         }, { withCredentials: true })
 
         return response.data
+    },
+
+    cancelOrder: async (orderId: string) => {
+        const response = await api.patch('/orders/cancel', {
+            orderId
+        })
+
+        return response.data
     }
 }

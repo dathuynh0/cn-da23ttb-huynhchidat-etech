@@ -274,6 +274,7 @@ export interface ChatProduct {
 export interface ChatMessage {
     _id: string;
     userId: string;
+    sessionId: string;
     message: string;
     sender: 'user' | 'bot';
     products?: ChatProduct[]

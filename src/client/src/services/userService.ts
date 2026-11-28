@@ -29,5 +29,25 @@ export const userService = {
         const response = await api.get(`/users/orders?status=${status}`, { withCredentials: true })
 
         return response.data
+    },
+
+    // admin
+    getAllUser: async (page: number, name: string) => {
+        const response = await api.get('/admin/users', {
+            params: {
+                page,
+                name
+            }
+        })
+
+        return response.data
+    },
+
+    blockUser: async (userId: string) => {
+        const response = await api.patch('/admin/users/block', {
+            userId
+        })
+
+        return response.data
     }
 } 

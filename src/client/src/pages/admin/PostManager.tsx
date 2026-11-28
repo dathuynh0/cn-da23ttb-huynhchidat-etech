@@ -18,15 +18,6 @@ const PostManager = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const page = parseInt(searchParams.get('page')) || 1
 
-    const handleChangePage = (newPage: number) => {
-        setSearchParams((prev) => {
-            prev.set('page', newPage)
-            return prev
-        })
-
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
     useEffect(() => {
         getAllPost(page)
     }, [page])
@@ -177,7 +168,7 @@ const PostManager = () => {
                 </Table>
             </div>
 
-            { total > 1 && <PaginationAdmin currentPage={page} totalPage={total} onChange={handleChangePage} /> }
+            { total > 1 && <PaginationAdmin currentPage={page} totalPage={total} /> }
         </section>
     )
 }

@@ -24,16 +24,6 @@ const OrderManager = () => {
         getOrderByAdmin(page)
     }, [page])
 
-    const handleChangePage = (newPage: number) => {
-        setSearchParams(prev => {
-            prev.set('page', newPage)
-            return prev
-        })
-
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    
-
     return (
         <section className="p-4 space-y-3">
             <Breadcrumb>
@@ -137,7 +127,7 @@ const OrderManager = () => {
             </div>
             
             { edit && <EditOrder order={edit} onClose={() => setEdit(null)}/> }
-            { total > 1 && <PaginationAdmin currentPage={page} totalPage={total} onChange={handleChangePage}/> }
+            { total > 1 && <PaginationAdmin currentPage={page} totalPage={total}/> }
         </section>
     )
 }

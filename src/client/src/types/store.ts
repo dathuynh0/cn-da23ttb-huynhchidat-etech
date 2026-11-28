@@ -215,7 +215,7 @@ export interface OrderState {
 
     // user
     createOrder: (
-        userId: string,
+        userId: string | null,
         address: ShippingAddress,
         items: OrderItems[],
         voucherId: string,
@@ -309,7 +309,9 @@ export interface CartState {
 }
 
 export interface UserState {
+    users: User[];
     orders: Order[];
+    total: number;
     userLoading: boolean;
     
     updateProfile: (
@@ -319,6 +321,11 @@ export interface UserState {
     ) => Promise<void>;
     changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
     getOrderByUser: (status: string) => void;
+    cancelOrder: (orderId: string) => void;
+
+    // admin
+    getAllUser: (page: number, name: string) => void;
+    blockUser: (userId: string) => void;
 }
 
 export interface CommentState {
@@ -334,7 +341,9 @@ export interface ChatBotState {
     messages: ChatMessage[];
     chatLoading: boolean;
 
+    clearChatState: () => void;
     addMessage: (message: string, sender: string) => void;
     fetchMessage: () => void;
-    createMessage: (message: string) => void;
+    createMessage: (userId: string, message: string) => void;
+    refreshChat: () => void;
 }

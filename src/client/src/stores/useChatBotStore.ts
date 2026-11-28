@@ -9,6 +9,10 @@ export const useChatBotStore = create<ChatBotState>((set, get) => ({
     messages: [],
     chatLoading: false,
 
+    clearChatState: () => {
+        set({ messages: [] })
+    },
+
     addMessage: (message, sender) => {
         const tempId = crypto.randomUUID()
 
@@ -32,7 +36,7 @@ export const useChatBotStore = create<ChatBotState>((set, get) => ({
         }
     },
 
-    createMessage: async (content) => {
+    createMessage: async (userId, content) => {
         set({ chatLoading: true })
         const userMessage: ChatMessage = {
             _id: crypto.randomUUID(),
@@ -45,7 +49,7 @@ export const useChatBotStore = create<ChatBotState>((set, get) => ({
         }))
         try {
 
-            const { message: botMessage } = await chatBotService.createMessage(content)
+            const { message: botMessage } = await chatBotService.createMessage(userId, content)
 
             set((state) => ({
             messages: [...state.messages, botMessage],
@@ -53,6 +57,19 @@ export const useChatBotStore = create<ChatBotState>((set, get) => ({
         } catch (error) {
             console.error(error)
             toast.error(error.response.data.message)
+        } finally {
+            set({ chatLoading: false })
+        }
+    },
+
+    refreshChat: async () => {
+        try {
+            set({ chatLoading: true })
+            await chatBotService.refreshChat()
+            get().clearChatState()
+            
+        } catch (error) {
+            console.error(error)
         } finally {
             set({ chatLoading: false })
         }

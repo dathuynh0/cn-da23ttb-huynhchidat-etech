@@ -9,7 +9,7 @@ const ProtectedRoute = () => {
     const user = useAuthStore(s => s.user)
     const accessToken = useAuthStore(s => s.accessToken)
     const { fetchMe, refresh, loading } = useAuthStore()
-    const isLogin = localStorage.getItem('isLogin')
+    const isLogin = JSON.parse(localStorage.getItem('isLogin')) || false
     const [starting, setStarting] = useState(true)
 
     const { pathname } = useLocation()

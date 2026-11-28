@@ -26,16 +26,6 @@ const BrandManager = () => {
         getBrand(page)
     }, [])
 
-    const handlePageChange = (pageNumber: string) => {
-        setSearchParams((prev: any) => {
-            prev.set('page', pageNumber)
-            return prev
-        });
-        
-        // Tùy chọn: Cuộn mượt lên đầu trang khi chuyển trang
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
     if (brandLoading) {
         return (
             <div className="min-h-[90%] z-20 flex items-center justify-center">
@@ -177,7 +167,7 @@ const BrandManager = () => {
             </div>
 
             { edit && <EditBrand current={edit} onClose={() => setEdit(null)}/> }
-            { total > 1 && <PaginationAdmin totalPage={total} currentPage={page} onChange={handlePageChange}/> }
+            { total > 1 && <PaginationAdmin totalPage={total} currentPage={page}/> }
         </section>
     )
 }

@@ -7,11 +7,16 @@ export const chatBotService = {
         return response.data
     },
 
-    createMessage: async (message: string) => {
+    createMessage: async (userId: string, message: string) => {
         const response = await api.post('/chats', {
+            userId,
             message
         })
 
         return response.data
+    },
+
+    refreshChat: async () => {
+        await api.delete('/chats/refresh')
     }
 }

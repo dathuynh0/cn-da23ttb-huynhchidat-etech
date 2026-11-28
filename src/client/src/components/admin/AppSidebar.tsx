@@ -14,7 +14,6 @@ import {
 import { Award, FileText, Handshake, LayoutDashboard, Package, ShoppingCart, Store, Tags, Ticket, User2, Users, Warehouse } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu"
 import { Label } from "../ui/label"
-import { useAuthStore } from "@/stores/useAuthStore"
 import { NavLink, useLocation } from "react-router-dom"
 import { Button } from "../ui/button"
 
@@ -25,47 +24,47 @@ const items = [
         url: '/admin'
     },
     {
-        name: 'Quản danh mục',
+        name: 'Danh mục',
         icon: Tags,
         url: '/admin/categories'
     },
     {
-        name: 'Quản lý nhà cung cấp',
+        name: 'Nhà cung cấp',
         icon: Handshake,
         url: '/admin/suppliers'
     },
     {
-        name: 'Quản thương hiệu',
+        name: 'Thương hiệu',
         icon: Award,
         url: '/admin/brands'
     },
     {
-        name: 'Quản lý sản phẩm',
+        name: 'Sản phẩm',
         icon: Package,
         url: '/admin/products'
     },
     {
-        name: 'Quản lý nhập hàng',
+        name: 'Nhập hàng',
         icon: Warehouse,
         url: '/admin/warehouses'
     },
     {
-        name: 'Quản lý đơn hàng',
+        name: 'Đơn hàng',
         icon: ShoppingCart,
         url: '/admin/orders'
     },
     {
-        name: 'Quản lý khách hàng',
+        name: 'Khách hàng',
         icon: Users,
         url: '/admin/customers'
     },
     {
-        name: 'Quản lý bài viết',
+        name: 'Bài viết',
         icon: FileText,
         url: '/admin/posts'
     },
     {
-        name: 'Quản lý vouchers',
+        name: 'Khuyến mãi',
         icon: Ticket,
         url: '/admin/vouchers'
     }

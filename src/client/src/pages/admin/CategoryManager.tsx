@@ -37,16 +37,6 @@ const CategoryManager = () => {
         getCategories(page)
     }, [page])
 
-    const handlePageChange = (pageNumber: string) => {
-        setSearchParams((prev: any) => {
-            prev.set('page', pageNumber)
-            return prev
-        });
-        
-        // Tùy chọn: Cuộn mượt lên đầu trang khi chuyển trang
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
     if (categoryLoading) {
         return (
             <div className="min-h-[90%] z-20 flex items-center justify-center">
@@ -198,7 +188,7 @@ const CategoryManager = () => {
             </div>
             { child && <ManagerChildCategory child={child} onClose={() => setChild(null)} /> }
             { edit && <EditCategory current={edit} onClose={() => setEdit(null)} /> }
-            { total > 2 && <PaginationAdmin onChange={handlePageChange} currentPage={page} totalPage={total}/> }
+            { total > 2 && <PaginationAdmin currentPage={page} totalPage={total}/> }
         </section>
     )
 }

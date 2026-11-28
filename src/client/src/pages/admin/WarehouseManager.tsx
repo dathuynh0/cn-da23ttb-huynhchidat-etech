@@ -33,12 +33,6 @@ const WarehouseManager = () => {
     const [searchParams, setSearchParams] = useSearchParams()
     const page = parseInt(searchParams.get('page')) || 1 
 
-    const handleChangePage = (newPage: string) => {
-        setSearchParams(prev => {
-            prev.set('page', newPage)
-            return prev
-        })
-    }
     const [selected, setSelected] = useState<ImportReceipt | null>(null)
     const printRef = useRef<HTMLDivElement>(null);
     const handlePrint = useReactToPrint({
@@ -437,7 +431,7 @@ const WarehouseManager = () => {
                     </div>
                 </DialogContent>
             </Dialog>
-            { total > 1 && <PaginationAdmin currentPage={page} totalPage={total} onChange={handleChangePage} /> }
+            { total > 1 && <PaginationAdmin currentPage={page} totalPage={total} /> }
         </section>
     )
 }

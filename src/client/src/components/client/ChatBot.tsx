@@ -55,6 +55,7 @@ import { Bubble, BubbleContent } from "../ui/bubble"
 import { Textarea } from "../ui/textarea"
 import { useChatBotStore } from "@/stores/useChatBotStore"
 import { useEffect, useMemo, useRef, useState } from "react"
+import { useAuthStore } from "@/stores/useAuthStore"
 
 function TypingIndicator() {
   return (
@@ -79,6 +80,9 @@ export function ChatBot() {
   const chatLoading = useChatBotStore(s => s.chatLoading)
   const fetchMessage = useChatBotStore(s => s.fetchMessage)
   const createMessage = useChatBotStore(s => s.createMessage)
+  const refreshChat = useChatBotStore(s => s.refreshChat)
+
+  const user = useAuthStore(s => s.user)
 
   const [message, setMessage] = useState('')
    const bottomRef = useRef<HTMLDivElement>(null)
@@ -101,7 +105,11 @@ export function ChatBot() {
     if (!content || chatLoading) return
 
     setMessage('')
-    await createMessage(content)
+    await createMessage(user?._id, content)
+  }
+
+  const handleRefreshChat = async () => {
+    await refreshChat()
   }
 
   return (
@@ -137,6 +145,7 @@ export function ChatBot() {
                     size="icon"
                     className="h-9 w-9 text-slate-500 hover:bg-slate-100"
                     aria-label="Reset conversation"
+                    onClick={handleRefreshChat}
                   >
                     <RotateCwIcon size={18} />
                   </Button>
@@ -195,7 +204,7 @@ export function ChatBot() {
 
               {chatLoading && (
                 <Message className="justify-start">
-                  <Bubble align="start" variant="secondary">
+                  <Bubble align="start" variant="ghost">
                     <BubbleContent>
                       <TypingIndicator />
                     </BubbleContent>
@@ -275,7 +284,7 @@ export function ChatBot() {
                         variant="default"
                         size="icon-sm"
                         className="ml-auto rounded-lg bg-blue-600 hover:bg-blue-700"
-                        disabled={!message.trim() || chatLoading}
+                        disabled={chatLoading}
                         onClick={() => handleSendMessage(message)}
                     >
                     <ArrowUpIcon size={18} />

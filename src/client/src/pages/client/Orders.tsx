@@ -21,6 +21,7 @@ import type { LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Link } from "react-router-dom"
 import { Skeleton } from "@/components/ui/skeleton"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 
 
 export type OrderStatus =
@@ -94,6 +95,7 @@ const Orders = () => {
     const orders = useUserStore(s => s.orders)
     const getOrderByUser = useUserStore(s => s.getOrderByUser)
     const userLoading = useUserStore(s => s.userLoading)
+    const cancelOrder = useUserStore(s => s.cancelOrder)
 
     const [status, setStatus] = useState('')
 
@@ -104,6 +106,10 @@ const Orders = () => {
     useEffect(() => {
         document.title = 'Tất cả đơn hàng'
     }, [])
+
+    const handleCancelOrder = async (orderId: string) => {
+        await cancelOrder(orderId)
+    }
 
     return (
         <section className="bg-white shadow-md p-6">
@@ -200,13 +206,29 @@ const Orders = () => {
                                     </CardContent>
 
                                     <CardFooter className="justify-between">
-                                        <div className="text-sm">
+                                        <div className="text-sm space-x-2">
                                             <span className="text-muted-foreground">
                                                 Tổng tiền ({order.items.length} sản phẩm):{' '}
                                             </span>
                                             <span className="text-lg font-bold text-red-600">
                                                 {Number(order.finalPrice).toLocaleString('vi-VN')}đ
                                             </span>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger render={<Button disabled={order.status === 'canceled' || order.status === 'delivered'} size={'sm'} variant="outline">Hủy đơn hàng</Button>} />
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                    <AlertDialogTitle>Hủy đơn hàng {order.orderCode}</AlertDialogTitle>
+                                                    {/* <AlertDialogDescription>
+                                                        This action cannot be undone. This will permanently delete your
+                                                        account from our servers.
+                                                    </AlertDialogDescription> */}
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                    <AlertDialogCancel>Thoát</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleCancelOrder(order._id)}>Hủy đơn hàng</AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
                                         </div>
                                         <Link
                                             to={`/account/orders/order-detail/${order._id}`}
