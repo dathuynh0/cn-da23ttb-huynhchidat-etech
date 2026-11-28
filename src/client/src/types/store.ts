@@ -5,6 +5,7 @@ import type {
     Brand, 
     Cart, 
     Category, 
+    ChatMessage, 
     Comment, 
     ImportReceipt, 
     Order, 
@@ -327,4 +328,13 @@ export interface CommentState {
     createComment: (content: string, postId: string) => void;
     deleteCommentForMe: (commentId: string) => void;
     deleteComment: (commentId: string) => void;
+}
+
+export interface ChatBotState {
+    messages: ChatMessage[];
+    chatLoading: boolean;
+
+    addMessage: (message: string, sender: string) => void;
+    fetchMessage: () => void;
+    createMessage: (message: string) => void;
 }

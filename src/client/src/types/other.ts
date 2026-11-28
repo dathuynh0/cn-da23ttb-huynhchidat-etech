@@ -260,3 +260,21 @@ export interface Comment {
     content: string;
     createdAt: Date;
 }
+
+export interface ChatProduct {
+    slug: string
+    name: string
+    image?: string
+    sku: string
+    variantLabel?: string
+    price: number
+    salePrice: number | null
+}
+
+export interface ChatMessage {
+    _id: string;
+    userId: string;
+    message: string;
+    sender: 'user' | 'bot';
+    products?: ChatProduct[]
+}
