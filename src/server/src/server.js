@@ -16,6 +16,7 @@ import postCommentRoute from './routes/postCommentRoute.js'
 import favoriteRoute from './routes/favoriteRoute.js'
 import supplierRoute from './routes/supplierRoute.js'
 import adminRoute from './routes/adminRoute.js'
+import chatRoute from './routes/chatRoute.js'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import { v2 as cloudinary } from 'cloudinary'
@@ -38,6 +39,8 @@ cloudinary.config({
     api_key: process.env.CLOUDINARY_API_KEY,
     api_secret: process.env.CLOUDINARY_API_SECRET
 })
+
+app.use('/api/chats', chatRoute)
 
 // api routes
 app.use('/api/auth', authRoute)
