@@ -277,26 +277,41 @@ const updateOrderStatus = async (req, res) => {
     }
 }
 
-const deleteOrder = async (req, res) => {
+const cancelOrder = async (req, res) => {
     try {
-        const { orderId } = req.params
+        const { orderId } = req.body
 
         const order = await Order.findById(orderId)
 
-        await order.deleteOne()
+        if (order.status !== 'pending') {
+            return res.status(400).json({ message: 'Đơn hàng đang được vận chuyển không thể hủy' })
+        }
 
-        return res.status(200).json({ message: 'Xóa đơn hàng thành công', order })
+        for (const item of order.items) {
+            const product = await Product.findById(item.productId)
+
+            const variant = product.variants.find(v => v.sku === item.sku)
+            const attribute = variant.attributes.find(a => a.color === item.color)
+            attribute.stock += item.quantity
+            product.save()
+        }
+
+        order.status = 'canceled'
+        await order.save()
+
+        return res.status(200).json({ message: 'Hủy đơn hàng thành công' })
     } catch (error) {
-        console.error('Lỗi khi gọi hàm deleteOrder ', error)
+        console.error('Lỗi khi gọi hàm cancelOrder ', error)
         return res.status(500).json({ message: 'Lỗi server' })
     }
 }
 
+
 export {
     createOrder,
     getOrderByUser,
+    cancelOrder,
     // admin
     getOrder,
     updateOrderStatus,
-    deleteOrder
 }

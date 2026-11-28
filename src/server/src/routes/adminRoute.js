@@ -70,8 +70,7 @@ import {
     getRevenueLast6Month,
     getTopProducts
 } from '../controllers/analysis.js'
-import { 
-    deleteOrder,
+import {
     getOrder, 
     updateOrderStatus
 } from '../controllers/orderController.js'
@@ -79,6 +78,10 @@ import {
     createImportReceipt, 
     getImport
 } from '../controllers/importReceiptController.js'
+import { 
+    blockUser, 
+    getAllUser
+} from '../controllers/userController.js'
 
 const router = express.Router()
 
@@ -136,11 +139,9 @@ router.delete('/posts/:postId', authorization, isAdmin, deletePost)
 // comment route
 router.delete('/comments/:commentId', authorization, isAdmin, deleteComment)
 
-
 // order
 router.get('/orders/', authorization, isAdmin, getOrder)
 router.patch('/orders/status', authorization, isAdmin, updateOrderStatus)
-router.delete('/orders/:orderId', authorization, isAdmin, deleteOrder)
 
 // analysis
 router.get('/analysis', authorization, isAdmin, getAnalysis)
@@ -155,5 +156,8 @@ router.get('/analysis/revenue', authorization, isAdmin, getRevenueLast6Month)
 router.get('/imports', authorization, isAdmin, getImport)
 router.post('/imports', authorization, isAdmin, createImportReceipt)
 
+// users
+router.get('/users', authorization, isAdmin, getAllUser)
+router.patch('/users/block', authorization, isAdmin, blockUser)
 
 export default router

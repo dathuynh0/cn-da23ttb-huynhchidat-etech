@@ -1,15 +1,14 @@
 import express from 'express'
-import {
-    authorization
-} from '../middlewares/authMiddleware.js'
 import { 
     createMessage, 
-    fetchMessage 
+    fetchMessage, 
+    refreshChat
 } from '../controllers/geminiController.js'
 
 const router = express.Router()
 
-router.get('/', authorization, fetchMessage)
-router.post('/', authorization, createMessage)
+router.get('/', fetchMessage)
+router.post('/', createMessage)
+router.delete('/refresh', refreshChat)
 
 export default router

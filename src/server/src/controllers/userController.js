@@ -136,10 +136,68 @@ const updateProfile = async (req, res) => {
     }
 }
 
+//admin
+const getAllUser = async (req, res) => {
+    try {
+        const page = parseInt(req.query.page) || 1
+        const skip = (page - 1) * 20
+        const name = req.query.name
+
+        let query = {
+            role: 'user'
+        }
+
+        if (name) {
+            const escaped = name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            query.fullName = { $regex: escaped, $options: 'i' }
+        }
+
+        const [users, count] = await Promise.all([
+            User.find(query)
+                .select('-password')
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(20),
+            User.countDocuments(query)
+        ])
+
+        return res.status(200).json({
+            users,
+            total: Math.ceil(count/20)
+        })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getAllUser: ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const blockUser = async (req, res) => {
+    try {
+        const { userId } = req.body
+
+        const user = await User.findById(userId)
+
+        if (user.status === 'inactive') {
+            return res.status(400).json({ message: 'Người dùng đã bị khóa' })
+        }
+
+        user.status = 'inactive'
+        await user.save()
+
+        return res.status(200).json({ message: 'Khóa đăng nhập thành công', user })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm blockUser: ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 export {
     addVoucher,
     fetchMe,
     changePassword,
     uploadAvatar,
-    updateProfile
+    updateProfile,
+    // admin
+    getAllUser,
+    blockUser
 }

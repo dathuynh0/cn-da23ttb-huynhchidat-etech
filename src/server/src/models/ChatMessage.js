@@ -6,6 +6,10 @@ const chatMessageSchema = new mongoose.Schema({
         ref: 'User',
         default: null
     },
+    sessionId: {
+        type: String,
+        required: true
+    },
     message: {
         type: String,
         required: true,

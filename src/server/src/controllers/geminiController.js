@@ -3,6 +3,7 @@ import ChatMessage from '../models/ChatMessage.js'
 import Product from '../models/Product.js'
 import Brand from '../models/Brand.js'
 import Category from '../models/Category.js'
+import crypto from 'crypto'
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
 
@@ -39,6 +40,8 @@ const RESPONSE_SCHEMA = {
   },
   required: ['reply', 'recommendations'],
 }
+
+const getStatus = (err) => err?.status ?? err?.code ?? err?.error?.code
 
 const isOverloaded = (err) =>
   [503, 504].includes(getStatus(err)) || /UNAVAILABLE/.test(err?.message || '')
@@ -239,25 +242,38 @@ const buildCards = (recommendations, products) => {
 
 const createMessage = async (req, res) => {
   try {
+    let sessionId = req.cookies?.sessionId
+    // nếu không có session tạo session mới
+    if (!sessionId) {
+      sessionId = crypto.randomBytes(16).toString('hex')
+    }
+
+    res.cookie('sessionId', sessionId, {
+      httpOnly: true,
+      secure: true
+    })
+
     const message = req.body.message?.trim()
+    const userId = req.body?.userId
     if (!message || message.length > 1000) {
       return res.status(400).json({ message: 'Tin nhắn không hợp lệ' })
     }
 
-    const recent = await ChatMessage.find({ userId: req.user._id })
+    const recent = await ChatMessage.find({ sessionId })
       .sort({ createdAt: -1 })
       .limit(6)
       .lean()
     const history = recent.reverse()
     const recentSlugs = history.flatMap((m) => (m.products || []).map((x) => x.slug))
 
-    await ChatMessage.create({ userId: req.user._id, message, sender: 'user' })
+    await ChatMessage.create({ userId, sessionId, message, sender: 'user' })
 
     const products = await retrieveProducts(message, recentSlugs)
     const aiResult = await geminiChat({ history, message, products })
 
     const botMessage = await ChatMessage.create({
-      userId: req.user._id,
+      userId,
+      sessionId,
       message: aiResult.reply,
       sender: 'bot',
       products: buildCards(aiResult.recommendations, products),
@@ -278,7 +294,9 @@ const createMessage = async (req, res) => {
 
 const fetchMessage = async (req, res) => {
   try {
-    const messages = await ChatMessage.find({ userId: req.user._id })
+    const sessionId = req.cookies?.sessionId ?? null
+
+    const messages = await ChatMessage.find({ sessionId })
       .sort({ createdAt: -1 })
       .limit(20)
       .lean()
@@ -290,8 +308,25 @@ const fetchMessage = async (req, res) => {
   }
 }
 
+const refreshChat = async (req, res) => {
+  try {
+    const sessionId = req.cookies?.sessionId
+    if (sessionId) {
+      await ChatMessage.deleteMany({ sessionId })
+
+      res.clearCookie('sessionId')
+    }
+
+    return res.sendStatus(204)
+  } catch (error) {
+    console.error('Lỗi khi gọi hàm refreshChat ', error.message)
+    return res.status(500).json({ message: 'Lỗi server' })
+  }
+}
+
 export { 
     geminiChat, 
     createMessage, 
-    fetchMessage 
+    fetchMessage,
+    refreshChat
 }
