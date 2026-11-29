@@ -211,7 +211,7 @@ const ProductDetail = () => {
                         </div>
                     )}
 
-                    <ProductSpecifications specifications={product?.variants[variantIdx].specifications} />
+                    <ProductSpecifications specifications={product?.variants[variantIdx]?.specifications} />
                 </div>
 
                 {/* Cột phải */}

@@ -83,8 +83,6 @@ export const useProductStore = create<ProductState>((set, get) => ({
 
     addVariant: async (productId, variant) => {
         try {
-            set({ productLoading: true })
-            
             const { message, product } = await productService.addVariant(productId, variant)
             set((state) => ({
                 products: state.products.map((p) => p._id === productId ? product : p)
@@ -96,15 +94,11 @@ export const useProductStore = create<ProductState>((set, get) => ({
             console.error(error)
             toast.error(error.response.data.message)
             return false
-        } finally {
-            set({ productLoading: false })
         }
     },
 
     updateVariant: async (productId, variant) => {
         try {
-            set({ productLoading: true })
-            
             const { message, product } = await productService.updateVariant(productId, variant)
             set((state) => ({
                 products: state.products.map((p) => p._id === productId ? product : p)
@@ -116,15 +110,11 @@ export const useProductStore = create<ProductState>((set, get) => ({
             console.error(error)
             toast.error(error.response.data.message)
             return false
-        } finally {
-            set({ productLoading: false })
         }
     },
 
     updateMainVariant: async (productId, variant) => {
         try {
-            set({ productLoading: true })
-            
             const { message, product } = await productService.updateMainVariant(productId, variant)
             set((state) => ({
                 products: state.products.map((p) => p._id === productId ? product : p)
@@ -134,15 +124,11 @@ export const useProductStore = create<ProductState>((set, get) => ({
         } catch (error: any) {
             console.error(error)
             toast.error(error.response.data.message)
-        } finally {
-            set({ productLoading: false })
         }
     },
 
     updateMainImage: async (productId, image) => {
         try {
-            set({ productLoading: true })
-            
             const { message, product } = await productService.updateMainImage(productId, image)
             set((state) => ({
                 products: state.products.map((p) => p._id === productId ? product : p)
@@ -152,8 +138,6 @@ export const useProductStore = create<ProductState>((set, get) => ({
         } catch (error: any) {
             console.error(error)
             toast.error(error.response.data.message)
-        } finally {
-            set({ productLoading: false })
         }
     },
 
@@ -183,7 +167,6 @@ export const useProductStore = create<ProductState>((set, get) => ({
         description
     ) => {
         try {
-            set({ productLoading: true })
 
             const { message, product } = await productService.updateProduct(productId, name, categoryId, brandId, description)
 
@@ -195,15 +178,11 @@ export const useProductStore = create<ProductState>((set, get) => ({
         } catch (error: any) {
             console.error(error)
             toast.error(error.response.data.message)
-        } finally {
-            set({ productLoading: false })
         }
     },
 
     deleteImage: async (productId, publicId) => {
         try {
-            set({ productLoading: true })
-
             const { message, product } = await productService.deleteImage(productId, publicId)
             set((state) => ({
                 products: state.products.map((p) => p._id === productId ? product : p)
@@ -213,15 +192,11 @@ export const useProductStore = create<ProductState>((set, get) => ({
         } catch (error: any) {
             console.error(error)
             toast.error(error.response.data.message)
-        } finally {
-            set({ productLoading: false })
         }
     },
     
     deleteVariant: async (productId, variantId) => {
         try {
-            set({ productLoading: true })
-
             const { message, product } = await productService.deleteVariant(productId, variantId)
             set((state) => ({
                 products: state.products.map((p) => p._id === productId ? product : p)
@@ -231,8 +206,6 @@ export const useProductStore = create<ProductState>((set, get) => ({
         } catch (error: any) {
             console.error(error)
             toast.error(error.response.data.message)
-        } finally {
-            set({ productLoading: false })
         }
     },
 

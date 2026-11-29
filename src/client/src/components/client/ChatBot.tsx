@@ -72,7 +72,7 @@ function TypingIndicator() {
 const WELCOME_MESSAGE = {
   _id: "welcome",
   message: "Xin chào! Mình là TechMate, trợ lý tư vấn của ETech. Mình có thể hỗ trợ gì cho bạn ạ",
-  sender: "bot" as const,
+  sender: "bot",
 }
 
 export function ChatBot() {
@@ -197,21 +197,20 @@ export function ChatBot() {
                         </Bubble>
                     </Message>
                   ))}
+                  
+                  {chatLoading && (
+                    <Message className="justify-start">
+                      <Bubble align="start" variant="ghost">
+                        <BubbleContent>
+                          <TypingIndicator />
+                        </BubbleContent>
+                      </Bubble>
+                    </Message>
+                  )}
                 </MessageScrollerContent>
                 
                 <div ref={bottomRef} />
               </MessageScrollerViewport>
-
-              {chatLoading && (
-                <Message className="justify-start">
-                  <Bubble align="start" variant="ghost">
-                    <BubbleContent>
-                      <TypingIndicator />
-                    </BubbleContent>
-                  </Bubble>
-                </Message>
-              )}
-
 
               <MessageScrollerButton />
             </MessageScroller>

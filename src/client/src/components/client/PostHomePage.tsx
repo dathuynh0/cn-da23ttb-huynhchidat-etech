@@ -50,7 +50,7 @@ const PostHomePage = ({ posts }: PostHomePageProps) => {
                 posts.length !== 0 && (
                     <>
                         <h2 className="text-xl font-bold">Tin tức công nghệ</h2>
-                        <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        <ul className="grid grid-cols-2 lg:grid-cols-5 gap-3">
                             {
                                 posts.map(post => {
                                     return (

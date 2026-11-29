@@ -83,15 +83,25 @@ const Navbar = () => {
                                         <>
                                             <NavigationMenuTrigger>{category.name}</NavigationMenuTrigger>
                                             <NavigationMenuContent>
-                                                <ul className="grid w-48 gap-1 p-1">
+                                                <ul className="grid w-[420px] grid-cols-2 gap-2 p-2">
                                                     {category.children.map((child) => (
                                                         <li key={child._id}>
-                                                            <NavigationMenuLink
-                                                                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                                                                render={<Link to={`/collections/${child.slug}`} />}
-                                                            >
-                                                                {child.name}
-                                                            </NavigationMenuLink>
+                                                        <NavigationMenuLink
+                                                            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                                                            render={<Link to={`/collections/${child.slug}`} />}
+                                                            className="flex-row items-center gap-3 rounded-lg p-2 transition-colors hover:bg-accent hover:text-accent-foreground"
+                                                        >
+                                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md">
+                                                                <img
+                                                                    src={child.image.url}
+                                                                    alt={child.name}
+                                                                    className="h-full w-full object-cover p-1"
+                                                                />
+                                                            </div>
+                                                            <span className="line-clamp-2 text-sm font-medium leading-tight">
+                                                            {child.name}
+                                                            </span>
+                                                        </NavigationMenuLink>
                                                         </li>
                                                     ))}
                                                 </ul>

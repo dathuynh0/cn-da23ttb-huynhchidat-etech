@@ -110,7 +110,7 @@ const ProductList = ({ data, title }: ProductListProps) => {
                     {
                         data?.map(product => {
                             return (
-                                <CarouselItem key={product._id} className="basis-1/2 lg:basis-1/4">
+                                <CarouselItem key={product._id} className="basis-1/2 lg:basis-1/5">
                                     <ProductCard product={product} />
                                 </CarouselItem>
                             )
