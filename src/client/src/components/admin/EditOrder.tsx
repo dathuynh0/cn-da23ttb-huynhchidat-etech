@@ -30,7 +30,7 @@ interface Props {
 
 const formatVND = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫"
 const EditOrder = ({ order, onClose }: Props) => {
-    const { updateOrderStatus, deleteOrder } = useOrderStore()
+    const { updateOrderStatus } = useOrderStore()
     const printRef = useRef<HTMLDivElement>(null);
     const handlePrint = useReactToPrint({
         contentRef: printRef,

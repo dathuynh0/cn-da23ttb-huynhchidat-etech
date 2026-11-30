@@ -24,17 +24,17 @@ const CollectionPage = () => {
     const page = Number(searchParams.get('page')) || 1
     const minPrice = Number(searchParams.get('minPrice')) || null
     const maxPrice = Number(searchParams.get('maxPrice')) || null
+    const search = searchParams.get('search')
 
-    const categories = useCategoryStore(s => s.categories)
     const getCategoriesUser = useCategoryStore(s => s.getCategoriesUser)
 
     useEffect(() => {
-        getProduct(slug, page, minPrice, maxPrice)
-    }, [slug, page, minPrice, maxPrice]) 
+        getProduct(slug, page, minPrice, maxPrice, search)
+    }, [slug, page, minPrice, maxPrice, search]) 
 
     useEffect(() => {
         getCategoriesUser()
-        document.title = 'Tất cả sản phẩm'
+        document.title = `${search ? `Kết quả của ${search}` : 'Tất cả sản phẩm'} `
     }, [])
 
     const handleChangePage = (newPage: number) => {
@@ -73,7 +73,7 @@ const CollectionPage = () => {
                     </BreadcrumbItem>
                     <BreadcrumbSeparator/>
                     <BreadcrumbPage>
-                        Tất cả sản phẩm
+                        { search ? `Kết quả của ${search}` : 'Tất cả sản phẩm' }
                     </BreadcrumbPage>
                 </BreadcrumbList>
             </Breadcrumb>
@@ -96,7 +96,7 @@ const CollectionPage = () => {
                     </div>
 
                     <CategoryPageContent
-                        name={'Tất cả sản phẩm'}
+                        name={ search ? `Kết quả của ${search}` : 'Tất cả sản phẩm' }
                         page={page}
                         products={products}
                     />

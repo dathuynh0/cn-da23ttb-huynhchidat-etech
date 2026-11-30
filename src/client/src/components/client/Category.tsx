@@ -11,13 +11,15 @@ const Category = () => {
         if (!categories.length) getCategoriesUser()
     }, [])
 
+    const sliceCat = categories?.slice(0, 6)
+
     return (
         <section className="mx-auto max-w-[1250px] px-4 py-6">
             <div>
                 <h2 className="mb-4 text-xl font-bold md:text-xl">Danh mục sản phẩm</h2>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                    {categories.map(category => (
+                    {sliceCat.map(category => (
                         <Link
                             key={category._id}
                             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

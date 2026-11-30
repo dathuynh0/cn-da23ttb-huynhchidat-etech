@@ -140,7 +140,8 @@ export const productService = {
         slug?: string,
         page: number = 1,
         minPrice?: number,
-        maxPrice?: number
+        maxPrice?: number,
+        search?: string
     ) => {
         const response = await api.get('/products', {
             params: {
@@ -148,6 +149,7 @@ export const productService = {
                 page,
                 minPrice: minPrice ?? undefined,
                 maxPrice: maxPrice ?? undefined,
+                search: search ?? undefined
             },
         })
 

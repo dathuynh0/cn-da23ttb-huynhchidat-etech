@@ -18,7 +18,6 @@ const OrderManager = () => {
     const page = parseInt(searchParams.get('page')) || 1
 
     const [edit, setEdit] = useState<Order | null>(null)
-   
 
     useEffect(() => {
         getOrderByAdmin(page)
@@ -88,8 +87,8 @@ const OrderManager = () => {
                                                 {
                                                     o.status === 'pending' ? <Badge variant={'ghost'} className="bg-amber-100 text-amber-900">Đang chờ</Badge>
                                                     : o.status === 'confirmed' ? <Badge variant={'ghost'} className="bg-blue-100 text-blue-900">Đã xác nhận</Badge> 
-                                                    : o.status === 'processing' ? <Badge variant={'ghost'} className="bg-purple-100 text-purple-900">Đang giao</Badge>
-                                                    : o.status === 'delivered' ? <Badge variant={'ghost'} className="bg-green-100 text-green-900">Đã giao</Badge>
+                                                    : o.status === 'shipping' ? <Badge variant={'ghost'} className="bg-purple-100 text-purple-900">Đang giao</Badge>
+                                                    : o.status === 'delivered' ? <Badge variant={'ghost'} className="bg-green-100 text-green-900">Hoàn thành</Badge>
                                                     : <Badge variant={'ghost'} className="bg-red-100 text-red-900">Đã hủy</Badge>
                                                 }
                                             </TableCell>

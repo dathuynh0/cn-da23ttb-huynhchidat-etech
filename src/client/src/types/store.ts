@@ -156,7 +156,8 @@ export interface ProductState {
         slug: string,
         page: number,
         minPrice: number,
-        maxPrice: number
+        maxPrice: number,
+        search: string
     ) => void;
     getAllProduct: (page: number) => void;
     getProductByAdmin: () => void;
