@@ -45,104 +45,82 @@ export const VNPAY_MESSAGES = {
 const restoreStock = async (items) => {
     for (const i of items) {
         const product = await Product.findById(i.productId)
-        const variant = product.variants.find(p => p.sku === i.sku)
+        if (!product) continue
 
-        variant.quantity += i.quantity
-        if (variant.status === 'outOfStock') variant.status = 'active'
+        const variant = product.variants.find(v => v.sku === i.sku)
+        if (!variant) continue
+
+        const color = variant.attributes.find(
+            a => a.color.toLowerCase() === i.color.toLowerCase()
+        )
+        if (color) color.stock += i.quantity
+
         await product.save()
     }
 }
 
 const processVnpayResult = async (query, isSuccess) => {
-
     const order = await Order.findOne({ orderCode: query.vnp_TxnRef })
-    if (!order) {
-        return { result: 'ORDER_NOT_FOUND' }
-    }
+    if (!order) return { result: 'ORDER_NOT_FOUND' }
 
     if (order.paymentStatus !== 'pending') {
-        return { result: 'ALREADY_PROCESSED' }
+        return { result: 'ALREADY_PROCESSED', paid: order.paymentStatus === 'paid' }
     }
 
-    if (isSuccess) {
-        if (query.vnp_ResponseCode === 0) {
-            // cập nhật trạng thái order từ pending -> paid
-            const updatedOrder = await Order.findOneAndUpdate(
-                {
-                    _id: order._id, paymentStatus: 'pending'
-                },
-                {
-                    $set: {
-                        paymentStatus: 'paid',
-                        status: 'confirmed', // xác nhận
-                    }
-                }
-                ,
-                {
-                    new: true
-                }
+    // query luôn là string -> so sánh với '00'
+    if (isSuccess && query.vnp_ResponseCode === '00') {
+        const updatedOrder = await Order.findOneAndUpdate(
+            { _id: order._id, paymentStatus: 'pending' },
+            { $set: { paymentStatus: 'paid', status: 'confirmed' } },
+            { new: true }
+        )
+        if (!updatedOrder) return { result: 'ALREADY_PROCESSED' }
+
+        await Cart.updateOne(
+            { userId: order.userId },
+            { $pull: { items: { sku: { $in: order.items.map(i => i.sku) } } } }
+        )
+
+        for (const item of order.items) {
+            const product = await Product.findById(item.productId)
+            const variant = product.variants.find(v => v.sku === item.sku)
+            const color = variant.attributes.find(
+                a => a.color.toLowerCase() === item.color.toLowerCase()
             )
-
-            if (!updatedOrder) {
-                return { result: 'ALREADY_PROCESSED' }
-            }
-
-            await Cart.updateOne(
-                { userId: order.userId },
-                {
-                    $pull: { items: { sku: { $in: order.items.map(i => i.sku) } } }
-                }
-            )
-            // cập nhật số lượng tồn
-            for (const item of order.items) {
-                const product = await Product.findOne({ _id: item.productId })
-
-                const variant = product.variants.find(v => v.sku === item.sku)
-                const color = variant.attributes.find(a => a.color.toLowerCase() === item.color.toLowerCase())
-
-                color.stock -= item.quantity
-                product.soldCount += item.quantity
-
-                await product.save()
-            }
-            
-            return { result: 'PROCESSED', status }
+            color.stock -= item.quantity
+            product.soldCount += item.quantity
+            await product.save()
         }
+
+        return { result: 'PROCESSED', paid: true }
     }
 
-    // thất bại hủy đơn
+    // thất bại -> hủy đơn
     const updated = await Order.findOneAndUpdate(
         { _id: order._id, paymentStatus: 'pending' },
-        {
-            $set: {
-                paymentStatus: 'fail',
-                status: 'canceled'
-            }
-        },
-        {
-            new: true
-        }
+        { $set: { paymentStatus: 'fail', status: 'canceled' } },
+        { new: true }
     )
-    
-    restoreStock(updated.items)
+    if (updated) await restoreStock(updated.items)
 
-    return { result: 'PROCESSED' }
+    return { result: 'PROCESSED', paid: false }
 }
 
-const vnpayReturn = (req, res) => {
+const vnpayReturn = async (req, res) => {
     const clientUrl = process.env.CLIENT_URL
 
     try {
         const verify = vnpay.verifyReturnUrl(req.query)
+        const { result, paid } = await processVnpayResult(req.query, verify.isVerified && verify.isSuccess)
 
-        const { result } = processVnpayResult(req.query, verify.isSuccess)
-
-        // chuyển hướng
         if (result === 'ORDER_NOT_FOUND') {
             return res.redirect(`${clientUrl}/payment-result?status=notfound`)
         }
-
-        return res.redirect(`${clientUrl}/payment-result?status=success`)
+        if (paid === false) {
+            return res.redirect(`${clientUrl}/payment-result?status=failed`)
+        }
+        
+        return res.redirect(`${clientUrl}/order-success`)
     } catch (error) {
         console.error('Lỗi trả về VNPay ', error.message)
         return res.redirect(`${clientUrl}/payment-result?status=error`)

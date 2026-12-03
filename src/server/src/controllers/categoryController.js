@@ -8,55 +8,50 @@ import toSlug from '../utils/toSlug.js'
 
 const getAllCategories = async (req, res) => {
     try {
-        const page = parseInt(req.query.page) || 1
-        
-        const limit = 20
-        const skip = (page - 1) * limit
-        const [categories, total] = await Promise.all([
+        const [categories, productCounts] = await Promise.all([
             Category.find()
-            .sort({ name: 1 })
-            .limit(limit)
-            .skip(skip)
-            .lean(),
-            Category.countDocuments()
+                .collation({ locale: 'vi' })
+                .sort({ name: 1 })
+                .lean(),
+            Product.aggregate([
+                { $match: { categoryId: { $ne: null } } },
+                { $group: { _id: '$categoryId', count: { $sum: 1 } } }
+            ])
         ])
-        
-        const productCounts = await Product.aggregate([
-            { $match: { status: 'active' } }, // (Tuỳ chọn) Chỉ đếm sản phẩm đang hoạt động
-            { $group: { _id: '$categoryId', count: { $sum: 1 } } }
-        ]);
 
-        // Chuyển kết quả aggregate thành một object bản đồ (dictionary) để tra cứu nhanh
-        const countMap = {};
+        const countMap = {}
         productCounts.forEach(item => {
-            countMap[item._id.toString()] = item.count;
-        });
-        
+            countMap[item._id.toString()] = item.count
+        })
+
         const map = {}
         categories.forEach(category => {
-            const catId = category._id.toString();
-            map[catId] = { 
-                ...category, 
-                productCount: countMap[catId] || 0,        // Số sản phẩm nằm trực tiếp trong danh mục này
-                totalProductCount: countMap[catId] || 0,   // Tổng sản phẩm (sẽ cộng dồn từ danh mục con ở bước sau)
-                children: [] 
-            };
-        });
+            const id = category._id.toString()
+            map[id] = {
+                ...category,
+                productCount: countMap[id] || 0,
+                totalProductCount: countMap[id] || 0,
+                children: []
+            }
+        })
 
         const tree = []
         categories.forEach(category => {
             const node = map[category._id.toString()]
-            if (category.parentId) {
-                const parent = map[category.parentId.toString()];
-                if (parent) parent.children.push(node)
-                else tree.push(node)
-            }
-            else {
-                tree.push(node)
-            }
+            const parent = category.parentId && map[category.parentId.toString()]
+            if (parent) parent.children.push(node)
+            else tree.push(node)
         })
 
-        return res.status(200).json({ categories: tree, page, total: Math.ceil(total/limit) })
+        const accumulate = (node) => {
+            node.children.forEach(child => {
+                node.totalProductCount += accumulate(child)
+            })
+            return node.totalProductCount
+        }
+        tree.forEach(accumulate)
+
+        return res.status(200).json({ categories: tree })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getAllCategories: ', error)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -66,34 +61,30 @@ const getAllCategories = async (req, res) => {
 const getCategories = async (req, res) => {
     try {
         const categories = await Category.find({ status: 'active' })
+            .populate('parentId', '_id name slug')
             .sort({ name: 1 })
             .lean()
-        
+
         const map = {}
         categories.forEach(category => {
-            const catId = category._id.toString();
-            map[catId] = { 
-                ...category,
-                children: [] 
-            };
-        });
+            map[category._id.toString()] = { ...category, children: [] }
+        })
 
         const tree = []
         categories.forEach(category => {
             const node = map[category._id.toString()]
-            if (category.parentId) {
-                const parent = map[category.parentId.toString()];
-                if (parent) parent.children.push(node)
-                else tree.push(node)
-            }
-            else {
+            const parentId = category.parentId?._id?.toString()
+
+            if (parentId && map[parentId]) {
+                map[parentId].children.push(node)
+            } else {
                 tree.push(node)
             }
         })
 
         return res.status(200).json({ categories: tree })
     } catch (error) {
-        console.error('Lỗi khi gọi hàm getAllCategories: ', error)
+        console.error('Lỗi khi gọi hàm getCategories: ', error)
         return res.status(500).json({ message: 'Lỗi server' })
     }
 }

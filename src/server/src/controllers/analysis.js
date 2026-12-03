@@ -312,6 +312,144 @@ const getRevenueLast6Month = async (req, res) => {
     }
 }
 
+const getTop10CustomersByOrders = async (req, res) => {
+    try {
+        const topCustomers = await Order.aggregate([
+            { $match: { status: 'delivered' } },
+            { $group: { _id: '$userId', totalOrders: { $sum: 1 }, totalSpent: { $sum: '$finalPrice' } } },
+            { $sort: { totalOrders: -1 } },
+            { $limit: 10 },
+            { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'user', pipeline: [{ $project: { name: 1, email: 1, fullName: 1 } }] } },
+        ])
+
+        return res.status(200).json({ topCustomers })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getTop10CustomersByOrders ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const getProductStock = async (req, res) => {
+    try {
+        
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getProductStock ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+const getUnsoldProducts = async (req, res) => {
+    try {
+        const {
+            page = 1,
+            days = 1,       // sản phẩm phải được tạo cách đây ít nhất N ngày
+            maxSold = 0, 
+            search = '',
+            categoryId,
+            brandId,
+        } = req.query
+
+        const pageNum = parseInt(page) || 1
+        const limitNum = 10
+        const daysNum = Math.max(parseInt(days) || 30, 0)
+        const maxSoldNum = Math.max(parseInt(maxSold) || 0, 0)
+
+        const since = new Date(Date.now() - daysNum * 24 * 60 * 60 * 1000)
+
+        const match = {
+            soldCount: { $lte: maxSoldNum },
+            createdAt: { $lte: since }, // loại sản phẩm mới đăng
+        }
+        if (search.trim()) {
+            match.name = { $regex: escapeRegex(search.trim()), $options: 'i' }
+        }
+        // aggregate không tự ép kiểu ObjectId nên phải tự chuyển
+        if (categoryId) match.categoryId = new mongoose.Types.ObjectId(categoryId)
+        if (brandId) match.brandId = new mongoose.Types.ObjectId(brandId)
+
+        const pipeline = [
+            { $match: match },
+            {
+                $addFields: {
+                    // Tổng tồn kho = cộng stock của tất cả màu trong tất cả phiên bản
+                    totalStock: {
+                        $reduce: {
+                            input: '$variants',
+                            initialValue: 0,
+                            in: { $add: ['$$value', { $sum: '$$this.attributes.stock' }] },
+                        },
+                    },
+                    // Giá trị hàng tồn theo giá bán hiện tại (ưu tiên salePrice nếu có)
+                    stockValue: {
+                        $reduce: {
+                            input: '$variants',
+                            initialValue: 0,
+                            in: {
+                                $add: [
+                                    '$$value',
+                                    {
+                                        $multiply: [
+                                            {
+                                                $cond: [
+                                                    { $gt: ['$$this.salePrice', 0] },
+                                                    '$$this.salePrice',
+                                                    '$$this.price',
+                                                ],
+                                            },
+                                            { $sum: '$$this.attributes.stock' },
+                                        ],
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                },
+            },
+            { $match: { totalStock: { $gt: 0 } } }, // chỉ lấy hàng còn trong kho
+            { $sort: { stockValue: -1, _id: 1 } },  // đọng nhiều vốn nhất lên đầu
+            {
+                $facet: {
+                    data: [
+                        { $skip: (pageNum - 1) * limitNum },
+                        { $limit: limitNum },
+                        {
+                            $project: {
+                                name: 1,
+                                slug: 1,
+                                image: 1,
+                                categoryId: 1,
+                                brandId: 1,
+                                soldCount: 1,
+                                countView: 1,
+                                totalStock: 1,
+                                stockValue: 1,
+                                createdAt: 1,
+                            },
+                        },
+                    ],
+                    total: [{ $count: 'count' }],
+                },
+            },
+        ]
+
+        const [result] = await Product.aggregate(pipeline)
+        const total = result.total[0]?.count || 0
+
+        const data = await Product.populate(result.data, [
+            { path: 'categoryId', select: 'name' },
+            { path: 'brandId', select: 'name' },
+        ])
+
+        return res.status(200).json({
+            data,
+            totalPages: Math.ceil(total / limitNum),
+        })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getUnsoldProducts ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 export {
     getAnalysis,
     getOrderStatus,
@@ -319,5 +457,8 @@ export {
     getRecentOrders,
     getTopProducts,
     getLowStock,
-    getRevenueLast6Month
+    getRevenueLast6Month,
+    getTop10CustomersByOrders,
+    getProductStock,
+    getUnsoldProducts
 }
