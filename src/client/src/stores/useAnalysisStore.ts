@@ -26,6 +26,8 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
     outOfStock: [],
     lowStock: [],
     pendingOrders: [],
+    unsoldProducts: [],
+    topCustomers: [],
     analysisLoading: false,
 
     getAnalysis: async () => {
@@ -105,4 +107,29 @@ export const useAnalysisStore = create<AnalysisState>((set, get) => ({
             set({ analysisLoading: false })
         }
     },
+
+    getUnsoldProducts: async (page, days, categoryId) => {
+        try {
+            const { data, totalPages } = await analysisService.getUnsoldProducts(page, days, categoryId)
+
+            set({ unsoldProducts: data })
+
+            return totalPages
+        } catch (error) {
+            console.error(error)
+        }
+    },
+
+    getTopCustomers: async () => {
+        try {
+            set({ analysisLoading: true })
+
+            const { topCustomers } = await analysisService.getTop10Customers()
+            set({ topCustomers })
+        } catch (error) {
+            console.error(error)
+        } finally {
+            set({ analysisLoading: false })
+        }
+    }
 }))

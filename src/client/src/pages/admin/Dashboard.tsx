@@ -3,27 +3,40 @@ import LowStock from "@/components/admin/LowStock"
 import OrderStatusChart from "@/components/admin/OrderStatusChart"
 import PendingOrdersTable from "@/components/admin/PendingOrderTable"
 import RevenueLast6MonthChart from "@/components/admin/RevenueLast6MonthChart"
+import { TopCustomersTable } from "@/components/admin/TopCustomer"
 import TopProductsChart from "@/components/admin/TopProductChart"
+import UnsoldProducts from "@/components/admin/UnsoldProduct"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Spinner } from "@/components/ui/spinner"
 import { useAnalysisStore } from "@/stores/useAnalysisStore"
+import { useCategoryStore } from "@/stores/useCategoryStore"
 import { Coins, DollarSign, ShoppingCart, Tag, User } from "lucide-react"
 import { useEffect, useState } from "react"
 
 
 
 const Dashboard = () => {
-    const analysis = useAnalysisStore.getState().analysis
-    const orderStatus = useAnalysisStore.getState().orderStatus
-    const topProducts = useAnalysisStore.getState().topProducts
-    const outOfStock = useAnalysisStore.getState().outOfStock
-    const lowStock = useAnalysisStore.getState().lowStock
-    const pendingOrders = useAnalysisStore.getState().pendingOrders
-    const revenueLast6Month = useAnalysisStore.getState().revenueLast6Month
-    const analysisLoading = useAnalysisStore.getState().analysisLoading
-    const { getAnalysis, getOrderStatus, getTopProducts, getLowStock, getPendingOrder, getRevenueLast6Month } = useAnalysisStore()
+   const analysis = useAnalysisStore((state) => state.analysis)
+    const orderStatus = useAnalysisStore((state) => state.orderStatus)
+    const topProducts = useAnalysisStore((state) => state.topProducts)
+    const outOfStock = useAnalysisStore((state) => state.outOfStock)
+    const lowStock = useAnalysisStore((state) => state.lowStock)
+    const pendingOrders = useAnalysisStore((state) => state.pendingOrders)
+    const revenueLast6Month = useAnalysisStore((state) => state.revenueLast6Month)
+    const analysisLoading = useAnalysisStore((state) => state.analysisLoading)
+    const unsoldProducts = useAnalysisStore((state) => state.unsoldProducts)
+    const topCustomers = useAnalysisStore((state) => state.topCustomers)
+    const { getAnalysis, getOrderStatus, getTopProducts, getLowStock, getPendingOrder, getRevenueLast6Month, getUnsoldProducts, getTopCustomers } = useAnalysisStore()
+    const categories = useCategoryStore((state) => state.categories)
+    const getCategoriesUser = useCategoryStore((state) => state.getCategoriesUser)
     const [day, setDay] = useState('all_time')
+
+    const [unsoldProductsTotalPages, setUnsoldProductsTotalPages] = useState(0)
+    const [unsoldPage, setUnsoldPage] = useState(1)
+    const [categoryId, setCategoryId] = useState('')
+    const [date, setDate] = useState(30)
+    
 
     useEffect(() => {
         getAnalysis()
@@ -32,7 +45,17 @@ const Dashboard = () => {
         getLowStock()
         getPendingOrder()
         getRevenueLast6Month()
+        getTopCustomers()
     }, [])
+
+    useEffect(() => {
+        getCategoriesUser()
+        const fetchUnsoldProducts = async () => {
+            const totalPages = await getUnsoldProducts(unsoldPage, date, categoryId)
+            setUnsoldProductsTotalPages(totalPages)
+        }
+        fetchUnsoldProducts()
+    }, [unsoldPage, date, categoryId])
 
     if (analysisLoading) {
         return (
@@ -41,9 +64,6 @@ const Dashboard = () => {
             </div>
         )
     }
-
-    console.log(revenueLast6Month);
-    
 
     return (
         <section className="p-4 space-y-3">
@@ -88,9 +108,23 @@ const Dashboard = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <TopProductsChart topProducts={topProducts}/>
-                <LowStock lowStock={lowStock} outOfStock={outOfStock}/>
+                <UnsoldProducts 
+                    unsoldProducts={unsoldProducts} 
+                    totalPages={unsoldProductsTotalPages} 
+                    page={unsoldPage} 
+                    categories={categories}
+                    setPage={setUnsoldPage} 
+                    categoryId={categoryId} 
+                    setCategoryId={setCategoryId} 
+                    date={date} 
+                    setDate={setDate}
+                />
             </div>
-            
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <LowStock lowStock={lowStock} outOfStock={outOfStock}/>
+                <TopCustomersTable customers={topCustomers}/>
+            </div>
             <PendingOrdersTable pendingOrders={pendingOrders}/>
         </section>
     )

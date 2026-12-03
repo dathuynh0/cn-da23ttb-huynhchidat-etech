@@ -75,6 +75,39 @@ export interface RevenueLast6Month {
     totalOrders: number;
 }
 
+export interface UnsoldProduct {
+    _id: string;
+    categoryId: {
+        _id: string;
+        name: string;
+    },
+    brandId: {
+        _id: string;
+        name: string;
+    },
+    name: string;
+    slug: string;
+    image: {
+        url: string;
+        publicId: string;
+    }
+    soldCount: number;
+    createdAt: Date;
+    totalStock: number;
+    stockValue: number;
+}
+
+export interface TopCustomer {
+    _id: string;
+    totalOrders: number;
+    totalSpent: number;
+    user: [{
+        _id: string;
+        email: string;
+        fullName: string;
+    }]
+}
+
 export interface Brand {
     _id: string;
     name: string;

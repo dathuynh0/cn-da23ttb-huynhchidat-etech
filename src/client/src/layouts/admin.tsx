@@ -6,8 +6,8 @@ import Header from '@/components/admin/Header'
 import { useAuthStore } from '@/stores/useAuthStore'
 
 const AdminLayout = () => {
-  const user = useAuthStore().user
-  const fetchMe = useAuthStore(s => s.fetchMe)
+  const user = useAuthStore((state) => state.user)
+  const fetchMe = useAuthStore((state) => state.fetchMe)
   const isLogin = localStorage.getItem('isLogin')
 
   useEffect(() => {

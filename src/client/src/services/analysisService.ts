@@ -35,5 +35,23 @@ export const analysisService = {
         const response = await api.get('/admin/analysis/revenue')
 
         return response.data
+    },
+
+    getUnsoldProducts: async (page: number, days: number, categoryId: string) => {
+        const response = await api.get(`/admin/analysis/unsold`, { 
+            params: {
+                page: page || 1,
+                days: days || 30,
+                categoryId: categoryId || undefined
+            }
+        })
+
+        return response.data
+    },
+
+    getTop10Customers: async () => {
+        const response = await api.get('/admin/analysis/top-customers')
+
+        return response.data
     }
 }

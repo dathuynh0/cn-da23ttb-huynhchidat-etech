@@ -165,7 +165,6 @@ const Checkout = () => {
         if (!accessToken) {
             const cartLocal: ItemCart[] = JSON.parse(localStorage.getItem('cart') ?? '[]')
 
-            // Giữ lại những món KHÔNG nằm trong đơn vừa đặt
             const remaining = cartLocal.filter(
                 c => !items.some(i => i.sku === c.sku && i.color === c.color)
             )
@@ -181,8 +180,10 @@ const Checkout = () => {
             // localStorage.setItem('order', order)
         }
 
-        localStorage.removeItem('selected')
-        window.location.href = '/order-success'
+        if (paymentMethod === 'cod') {
+            localStorage.removeItem('selected')
+            window.location.href = '/order-success'
+        }
     }
 
     return (

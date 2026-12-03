@@ -17,6 +17,8 @@ import type {
     Review, 
     ShippingAddress, 
     StockVariant, 
+    TopCustomer, 
+    UnsoldProduct, 
     Variant, 
     Voucher
 } from "./other"
@@ -111,6 +113,8 @@ export interface AnalysisState {
     lowStock: StockVariant[];
     pendingOrders: PendingOrder[];
     analysisLoading: boolean;
+    unsoldProducts: UnsoldProduct[];
+    topCustomers: TopCustomer[];
 
     getAnalysis: () => void;
     getOrderStatus: () => void;
@@ -118,6 +122,8 @@ export interface AnalysisState {
     getLowStock: () => void;
     getPendingOrder: () => void;
     getRevenueLast6Month: () => void;
+    getUnsoldProducts: (page: number, days: number, categoryId: string) => Promise<number>;
+    getTopCustomers: () => void;
 }
 
 export interface BrandState {
