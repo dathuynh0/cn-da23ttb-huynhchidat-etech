@@ -15,6 +15,7 @@ import postRoute from './routes/postRoute.js'
 import postCommentRoute from './routes/postCommentRoute.js'
 import favoriteRoute from './routes/favoriteRoute.js'
 import supplierRoute from './routes/supplierRoute.js'
+import slideRoute from './routes/slideRoute.js'
 import adminRoute from './routes/adminRoute.js'
 import chatRoute from './routes/chatRoute.js'
 import cookieParser from 'cookie-parser'
@@ -57,6 +58,7 @@ app.use('/api/posts', postRoute)
 app.use('/api/comments', postCommentRoute)
 app.use('/api/favorites', favoriteRoute)
 app.use('/api/suppliers', supplierRoute)
+app.use('/api/slides', slideRoute)
 
 
 // admin routes

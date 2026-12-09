@@ -1,20 +1,21 @@
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import { Banknote, CreditCard } from "lucide-react";
+import { Banknote, CreditCard, Ticket, X } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "cn";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { useOrderStore } from "@/stores/useOrderStore";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { useVoucherStore } from "@/stores/useVoucherStore";
 
 
 type Option = { code: number; name: string };
@@ -62,6 +63,39 @@ interface FormValue {
     paymentMethod: string;
 }
 
+interface Voucher {
+    _id: string;
+    code: string;
+    name: string;
+    description: string;
+    disCountType: "fixed" | "percent";
+    discountValue: number;
+    minOrderValue: number;
+    startDate: string;
+    endDate: string;
+    totalQuantity: number;
+    remainingQuantity: number;
+    status: "active" | "inactive";
+}
+
+const getVoucherIssue = (v: Voucher, total: number): string | null => {
+    const now = new Date();
+    if (v.status !== "active") return "Mã không còn hoạt động";
+    if (new Date(v.startDate) > now) return "Chưa đến thời gian áp dụng";
+    if (new Date(v.endDate) < now) return "Mã đã hết hạn";
+    if (v.remainingQuantity <= 0) return "Mã đã hết lượt sử dụng";
+    if (total < v.minOrderValue)
+        return `Cần mua thêm ${(v.minOrderValue - total).toLocaleString("vi-VN")}đ để áp dụng`;
+    return null;
+};
+
+const calcDiscount = (v: Voucher | null, total: number) => {
+    if (!v) return 0;
+    const value =
+        v.disCountType === "percent" ? (total * v.discountValue) / 100 : v.discountValue;
+    return Math.min(value, total);
+};
+
 const selected = JSON.parse(localStorage.getItem('selected'))
 
 const Checkout = () => {
@@ -69,9 +103,17 @@ const Checkout = () => {
     const user = useAuthStore(s => s.user)
     const accessToken = useAuthStore(s => s.accessToken)
 
+    const vouchers = useVoucherStore(s => s.vouchers)
+    const getVoucher = useVoucherStore(s => s.getVoucher)
+
     const [provinces, setProvinces] = useState<Option[]>([]);
     const [wards, setWards] = useState<Option[]>([]);
     const [addressMode, setAddressMode] = useState('address-new')
+
+    const [showVouchers, setShowVouchers] = useState(false);
+    const [voucherCode, setVoucherCode] = useState("");
+    const [voucherError, setVoucherError] = useState("");
+    const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
 
     const { register, handleSubmit, setValue, getValues, watch, reset } = useForm<FormValue>({
         defaultValues: {
@@ -125,10 +167,53 @@ const Checkout = () => {
 
         setValue("address.ward", user.address.ward)
     }, [wards, addressMode]);
+
+    useEffect(() => {
+        getVoucher()
+    }, [])
     
     const formatVND = (n: number) =>
         Number(n).toLocaleString('vi-VN')
-    const total = selected?.reduce((sum, i) => sum + i.price * i.quantity, 0)
+    const total: number = selected?.reduce((sum, i) => sum + i.price * i.quantity, 0) ?? 0
+
+    // ===== Logic mã giảm giá =====
+    const applyVoucher = (v: Voucher) => {
+        const issue = getVoucherIssue(v, total);
+        if (issue) {
+            setVoucherError(issue);
+            return;
+        }
+        setAppliedVoucher(v);
+        setVoucherCode(v.code);
+        setVoucherError("");
+        setValue("voucherId", v._id);
+        setShowVouchers(false);
+    };
+
+    const applyByCode = () => {
+        const v = (vouchers ?? []).find(
+            (x: Voucher) => x.code.toLowerCase() === voucherCode.trim().toLowerCase()
+        );
+        if (!v) {
+            setVoucherError("Mã giảm giá không tồn tại");
+            return;
+        }
+        applyVoucher(v);
+    };
+
+    const removeVoucher = () => {
+        setAppliedVoucher(null);
+        setVoucherCode("");
+        setVoucherError("");
+        setValue("voucherId", "");
+    };
+
+    const discount = calcDiscount(appliedVoucher, total);
+    const finalTotal = total - discount;
+
+    useEffect(() => {
+        if (appliedVoucher && getVoucherIssue(appliedVoucher, total)) removeVoucher();
+    }, [total]);
 
     const emptyAddress = { fullName: "", phone: "", province: "", ward: "", detail: "" }
 
@@ -170,14 +255,6 @@ const Checkout = () => {
             )
 
             localStorage.setItem('cart', JSON.stringify(remaining))
-            // const order = JSON.parse(localStorage.getItem('order') ?? '[]')
-            // order.push({
-            //     address: address,
-            //     items: items,
-            //     voucher: voucherId,
-            //     paymentMethod: paymentMethod
-            // })
-            // localStorage.setItem('order', order)
         }
 
         if (paymentMethod === 'cod') {
@@ -274,7 +351,7 @@ const Checkout = () => {
                         <Input {...register('address.detail')} placeholder="Vd: 123 Phạm Ngũ Lão, Phường 1"/>
                     </Field>
 
-                    <div className="space-y-4">
+                    <div className="space-y-4 border p-3 rounded-md">
                         <h2 className="font-semibold">Phương thức thanh toán</h2>
 
                         <RadioGroup
@@ -307,11 +384,106 @@ const Checkout = () => {
                 </div>
 
                 <div className="bg-white shadow-md lg:col-span-4 p-4 rounded-lg space-y-4">
+                    {/* ===== Mã giảm giá ===== */}
+                    <div className="space-y-3">
+                        <h2 className="font-bold">Mã giảm giá</h2>
+
+                        <div className="flex gap-2">
+                            <Input
+                                placeholder="Nhập mã giảm giá"
+                                value={voucherCode}
+                                onChange={(e) => {
+                                    setVoucherCode(e.target.value);
+                                    setVoucherError("");
+                                }}
+                                disabled={!!appliedVoucher}
+                            />
+                            {appliedVoucher ? (
+                                <Button type="button" variant="outline" onClick={removeVoucher}>
+                                    <X className="size-4" />
+                                </Button>
+                            ) : (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={applyByCode}
+                                    disabled={!voucherCode.trim()}
+                                >
+                                    Áp dụng
+                                </Button>
+                            )}
+                        </div>
+
+                        {voucherError && <p className="text-sm text-red-600">{voucherError}</p>}
+                        {appliedVoucher && (
+                            <p className="text-sm text-green-600">
+                                Đã áp dụng mã {appliedVoucher.code} - giảm {formatVND(discount)}đ
+                            </p>
+                        )}
+
+                        <Button
+                            type="button"
+                            variant="link"
+                            className="px-0 text-blue-700"
+                            onClick={() => setShowVouchers((s) => !s)}
+                        >
+                            <Ticket className="size-4 mr-1" />
+                            {showVouchers ? "Ẩn mã giảm giá" : "Xem mã giảm giá"}
+                        </Button>
+
+                        {showVouchers && (
+                            <div className="space-y-2 max-h-72 overflow-y-auto">
+                                {(!vouchers || vouchers.length === 0) && (
+                                    <p className="text-sm text-muted-foreground">Hiện chưa có mã giảm giá nào.</p>
+                                )}
+                                {[...(vouchers ?? [])]
+                                    // mã dùng được lên trước
+                                    .sort(
+                                        (a: Voucher, b: Voucher) =>
+                                            Number(!!getVoucherIssue(a, total)) - Number(!!getVoucherIssue(b, total))
+                                    )
+                                    .map((v: Voucher) => {
+                                        const issue = getVoucherIssue(v, total);
+                                        const isApplied = appliedVoucher?._id === v._id;
+                                        return (
+                                            <div
+                                                key={v._id}
+                                                className={cn(
+                                                    "border rounded-lg p-3 flex items-start gap-3",
+                                                    issue && "opacity-60 bg-muted",
+                                                    isApplied && "border-blue-600 bg-blue-50"
+                                                )}
+                                            >
+                                                <Ticket className="size-6 shrink-0 text-blue-700 mt-1" />
+                                                <div className="flex-1 min-w-0 space-y-1">
+                                                    <p className="font-semibold">{v.name}</p>
+                                                    <p className="text-xs font-mono text-blue-700">{v.code}</p>
+                                                    <p className="text-sm text-muted-foreground">{v.description}</p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        HSD: {new Date(v.endDate).toLocaleDateString("vi-VN")} · Còn {v.remainingQuantity} lượt
+                                                    </p>
+                                                    {issue && <p className="text-xs text-red-600">{issue}</p>}
+                                                </div>
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    disabled={!!issue || isApplied}
+                                                    onClick={() => applyVoucher(v)}
+                                                >
+                                                    {isApplied ? "Đã chọn" : "Áp dụng"}
+                                                </Button>
+                                            </div>
+                                        );
+                                    })}
+                            </div>
+                        )}
+                    </div>
+
                     <h2 className="font-bold">Tóm tắt đơn hàng</h2>
                     {
                         selected?.map(item => {
                             return (
-                                <Card className="">
+                                <Card key={`${item.sku}-${item.color}`} className="">
                                     <CardContent className="flex flex-row items-center gap-4">
                                         <img
                                             src={item.image?.url}
@@ -336,15 +508,24 @@ const Checkout = () => {
                             )
                         })
                     }
-                    <div className="flex items-center justify-between border-t pt-3">
-                        <div>
-                            <p className="font-semibold">Tổng thanh toán</p>
-                            <p className="text-xs text-muted-foreground">
-                                (Chưa bao gồm phí vận chuyển)
-                            </p>
+
+                    <div className="space-y-2 border-t pt-3">
+                        <div className="flex items-center justify-between text-sm">
+                            <p>Tạm tính</p>
+                            <span>{formatVND(total)}đ</span>
                         </div>
-                        <span className="text-xl font-bold text-red-600">{formatVND(total)}đ</span>
+                        {discount > 0 && (
+                            <div className="flex items-center justify-between text-sm text-green-600">
+                                <p>Giảm giá ({appliedVoucher?.code})</p>
+                                <span>-{formatVND(discount)}đ</span>
+                            </div>
+                        )}
+                        <div className="flex items-center justify-between">
+                            <p className="font-semibold">Tổng thanh toán</p>
+                            <span className="text-xl font-bold text-red-600">{formatVND(finalTotal)}đ</span>
+                        </div>
                     </div>
+
                     <Button
                         className={'w-full bg-blue-900 text-white'}
                         size={'lg'}

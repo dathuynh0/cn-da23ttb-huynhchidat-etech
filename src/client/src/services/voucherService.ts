@@ -7,6 +7,12 @@ export const voucherService = {
         return response.data
     },
 
+    getVoucher: async () => {
+        const response = await api.get('/vouchers')
+
+        return response.data
+    },
+
     createVoucher: async (
         code: string,
         name: string,

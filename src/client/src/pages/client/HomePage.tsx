@@ -2,9 +2,9 @@ import Benefit from "@/components/client/Benefit";
 import Category from "@/components/client/Category"
 import PostHomePage from "@/components/client/PostHomePage";
 import ProductList from "@/components/client/ProductList";
-import Slide from "@/components/client/Slide"
+import SlidePage from "@/components/client/Slide"
 import api from "@/lib/axios"
-import type { Post, Variant } from "@/types/other";
+import type { Post, Slide, Variant } from "@/types/other";
 import { useEffect, useState } from "react"
 
 
@@ -30,7 +30,17 @@ const HomePage = () => {
     const [laptops, setLaptops] = useState<HomePage[]>([])
     const [accessories, setAccessories] = useState<HomePage[]>([])
     const [posts, setPosts] = useState<Post[]>([])
+    const [slides, setSlides] = useState<Slide[]>([])
+
+    const fetchData = async () => {
+        const response = await api.get('/slides')
+        setSlides(response.data.slides)
+    }
     
+    useEffect(() => {
+        fetchData()
+    }, [])
+
     useEffect(() => {
         const fetchDataHomePage = async () => {
             const response = await api.get('/products/home-page')
@@ -53,7 +63,7 @@ const HomePage = () => {
 
     return (
         <section className="space-y-8">
-            <Slide/>
+            <SlidePage slides={slides}/>
             <Benefit/>
             { bestsellers.length !== 0 && <ProductList title="Sản phẩm bán chạy" data={bestsellers} /> }
             <Category/>

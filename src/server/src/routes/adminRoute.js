@@ -84,6 +84,7 @@ import {
     blockUser, 
     getAllUser
 } from '../controllers/userController.js'
+import { createSlide, deleteSlide, getSlides, updateSlide, updateStatusSlide } from '../controllers/slideController.js'
 
 const router = express.Router()
 
@@ -163,5 +164,12 @@ router.post('/imports', authorization, isAdmin, createImportReceipt)
 // users
 router.get('/users', authorization, isAdmin, getAllUser)
 router.patch('/users/block', authorization, isAdmin, blockUser)
+
+// slide
+router.get('/slides', authorization, isAdmin, getSlides)
+router.post('/slides', authorization, isAdmin, upload.single('image'), createSlide)
+router.put('/slides', authorization, isAdmin, upload.single('image'), updateSlide)
+router.patch('/slides/status', authorization, isAdmin, updateStatusSlide)
+router.delete('/slides/:slideId', authorization, isAdmin, deleteSlide)
 
 export default router

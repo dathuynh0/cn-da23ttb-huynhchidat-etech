@@ -17,6 +17,16 @@ export const useVoucherStore = create<VoucherState>((set, get) => ({
         }
     },
 
+    getVoucher: async () => {
+        try {
+            const { vouchers } = await voucherService.getVoucher()
+
+            set({ vouchers })
+        } catch (error) {
+            console.error(error)
+        }
+    },
+
     createVoucher: async (
         code,
         name,

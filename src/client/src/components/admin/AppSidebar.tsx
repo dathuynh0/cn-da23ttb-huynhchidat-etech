@@ -11,7 +11,7 @@ import {
     SidebarGroupAction,
     SidebarGroupContent
 } from "@/components/ui/sidebar"
-import { Award, FileText, Handshake, LayoutDashboard, Package, ShoppingCart, Store, Tags, Ticket, User2, Users, Warehouse } from "lucide-react"
+import { Award, FileText, Handshake, LayoutDashboard, Megaphone, Package, ShoppingCart, Store, Tags, Ticket, User2, Users, Warehouse } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu"
 import { Label } from "../ui/label"
 import { NavLink, useLocation } from "react-router-dom"
@@ -22,6 +22,11 @@ const items = [
         name: 'Dashboard',
         icon: LayoutDashboard,
         url: '/admin'
+    },
+    {
+        name: 'Banner',
+        icon: Megaphone,
+        url: '/admin/slides'
     },
     {
         name: 'Danh mục',

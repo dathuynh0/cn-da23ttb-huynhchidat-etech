@@ -2,7 +2,6 @@ import Cart from '../models/Cart.js'
 import Product from '../models/Product.js'
 import Order from '../models/Order.js'
 import Voucher from '../models/Voucher.js'
-import UserVoucher from '../models/UserVoucher.js'
 import crypto from 'crypto'
 import {
     createPaymentUrl
@@ -110,11 +109,6 @@ const createOrder = async (req, res) => {
                 return res.status(404).json({ message: 'Không thấy voucher' })
             }
 
-            const userVoucher = await UserVoucher.findOne({ userId: user._id, voucherId })
-            if (!userVoucher) {
-                return res.status(400).json({ message: 'Bạn chưa thua thập voucher' })
-            }
-
             if (new Date(voucher.endDate) < Date.now() || voucher.minOrderValue > totalPrice) {
                 return res.status(400).json({ message: 'Voucher hết hạn hoặc không đủ điều kiện áp mã' })
             }
@@ -124,6 +118,8 @@ const createOrder = async (req, res) => {
             } else {
                 discount = voucher.discountValue
             }
+
+            voucher.remainingQuantity -= 1
         }
         const finalPrice = totalPrice + shippingFee - discount
 

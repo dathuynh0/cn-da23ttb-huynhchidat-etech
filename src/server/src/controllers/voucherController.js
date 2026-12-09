@@ -1,5 +1,19 @@
 import Voucher from '../models/Voucher.js'
 
+const getVoucher = async (req, res) => {
+    try {
+        const vouchers = await Voucher.find({
+            status: 'active'
+        })
+
+        return res.status(200).json({ vouchers })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getVoucher ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
+// admin
 const getAllVoucher = async (req, res) => {
     try {
         const page = parseInt(req.query.page) || 1
@@ -124,6 +138,8 @@ const deleteVoucher = async (req, res) => {
 }
 
 export {
+    getVoucher,
+    // admin
     createVoucher,
     deleteVoucher,
     getAllVoucher,

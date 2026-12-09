@@ -38,6 +38,7 @@ import CategoryPage from './pages/client/CategoryPage'
 import PostPage from './pages/client/PostPage'
 import PostDetail from './pages/client/PostDetail'
 import CollectionPage from './pages/client/CollectionPage'
+import SlideManagerPage from './pages/admin/SlideManagerPage'
 
 function App() {
 
@@ -85,6 +86,7 @@ function App() {
             <Route path='posts/:id/edit' element={<EditPost />}/>
             <Route path='vouchers' element={<VoucherManager />}/>
             <Route path='vouchers/create' element={<CreateVoucher />}/>
+            <Route path='slides' element={<SlideManagerPage />}/>
           </Route>
         </Route>
 

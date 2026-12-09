@@ -312,3 +312,11 @@ export interface ChatMessage {
     sender: 'user' | 'bot';
     products?: ChatProduct[]
 }
+
+export interface Slide {
+    _id: string;
+    title: string;
+    image: Avatar;
+    link: string;
+    displayOrder: number
+}

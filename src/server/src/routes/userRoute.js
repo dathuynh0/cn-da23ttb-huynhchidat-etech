@@ -3,7 +3,6 @@ import {
     authorization
 } from '../middlewares/authMiddleware.js'
 import { 
-    addVoucher,
     changePassword,
     fetchMe,
     updateProfile,
@@ -20,7 +19,6 @@ const router = express.Router()
 
 router.get('/me', authorization, fetchMe)
 router.get('/orders', authorization, getOrderByUser)
-router.post('/voucher', authorization, addVoucher)
 router.patch('/change-password', authorization, changePassword)
 router.patch('/upload-avatar', authorization, upload.single('avatar'), uploadAvatar)
 router.put('/profile', authorization, updateProfile)

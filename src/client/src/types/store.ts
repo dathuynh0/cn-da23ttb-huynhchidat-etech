@@ -258,6 +258,7 @@ export interface VoucherState {
     voucherLoading: boolean;
 
     getAllVoucher: (page: number) => void;
+    getVoucher: () => void;
     createVoucher: (
         code: string,
         name: string,
