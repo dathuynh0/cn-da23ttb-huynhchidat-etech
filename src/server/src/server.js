@@ -21,12 +21,14 @@ import chatRoute from './routes/chatRoute.js'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import { v2 as cloudinary } from 'cloudinary'
+import { sepayWebhook } from './controllers/paymentController.js'
 
 const app = express()
 const PORT = process.env.PORT || 8080
 
 app.use(express.json())
 app.use(cookieParser())
+app.post('/api/webhook/sepay', sepayWebhook)
 
 // cors
 app.use(cors({

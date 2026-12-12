@@ -122,23 +122,28 @@ const deleteProductFromCart = async (req, res) => {
         const { sku, color } = req.body
         const user = req.user
 
-        if (!sku) {
-            return res.status(400).json({ message: 'Mã sản phẩm không được trống' })
+        if (!sku || !color) {
+            return res.status(400).json({ message: 'Mã sản phẩm và màu không được trống' })
         }
 
-        let cart = await Cart.findOne({ userId: user._id })
+        const cart = await Cart.findOne({ userId: user._id })
         if (!cart) {
             return res.status(404).json({ message: 'Bạn chưa có giỏ hàng' })
         }
 
-        const isProductInCart = cart.items.find(item => item.sku === sku && item.color.toLowerCase() === color.toLowerCase())
-        if (!isProductInCart) {
+        const isTarget = item =>
+            item.sku === sku && item.color.toLowerCase() === color.toLowerCase()
+
+        if (!cart.items.some(isTarget)) {
             return res.status(404).json({ message: 'Sản phẩm không tồn tại trong giỏ hàng' })
         }
 
-        const filter = cart.items.filter(item => item.sku !== sku && item.color.toLowerCase() === color.toLowerCase())
-        cart.items = filter
+        // giữ lại tất cả item KHÔNG phải item cần xóa
+        cart.items = cart.items.filter(item => !isTarget(item))
         await cart.save()
+
+        // để frontend vẫn có tên, ảnh, variants
+        await cart.populate('items.productId', 'name slug image variants')
 
         return res.status(200).json({ message: 'Xóa sản phẩm khỏi giỏ hàng thành công', cart })
     } catch (error) {

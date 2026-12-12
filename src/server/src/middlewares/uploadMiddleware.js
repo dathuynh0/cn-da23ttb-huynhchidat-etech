@@ -4,7 +4,7 @@ import { v2 as cloudinary } from 'cloudinary'
 const upload = multer({
     storage: multer.memoryStorage(),
     limits: {
-        fileSize: 1024 * 1024 * 2, // 2MB
+        fileSize: 1024 * 1024 * 5, // 2MB
     }
 })
 

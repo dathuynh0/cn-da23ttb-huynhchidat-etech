@@ -5,12 +5,14 @@ import {
 import { 
     cancelOrder,
     createOrder, 
-    getOrderByUser
+    getOrderByUser,
+    getOrderStatus
 } from '../controllers/orderController.js'
 
 const router = express.Router()
 
 router.get('/me', authorization, getOrderByUser)
+router.get('/:orderId/status', getOrderStatus)
 router.post('/', createOrder)
 router.patch('/cancel', cancelOrder)
 

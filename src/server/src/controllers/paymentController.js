@@ -127,8 +127,48 @@ const vnpayReturn = async (req, res) => {
     }
 }
 
+const sepayWebhook = async (req, res) => {
+    try {
+        if (req.headers.authorization !== `Apikey ${process.env.SEPAY_API_KEY}`) {
+            return res.status(401).json({ success: false })
+        }
+
+        const { content, transferAmount, transferType } = req.body
+        const orderCode = content?.toUpperCase().match(/DH[0-9A-F]{8}/)?.[0]
+        if (transferType !== 'in' || !orderCode) return res.json({ success: true })
+
+        // chỉ đổi 1 lần, webhook gửi lại cũng không trừ kho 2 lần
+        const order = await Order.findOneAndUpdate(
+            { orderCode, paymentMethod: 'qrcode', paymentStatus: 'pending', finalPrice: { $lte: transferAmount } },
+            { paymentStatus: 'paid', status: 'confirmed' },
+            { new: true }
+        )
+        if (!order) return res.json({ success: true })
+
+        for (const p of order.items) {
+            await Product.updateOne(
+                { _id: p.productId },
+                { $inc: { 'variants.$[v].attributes.$[a].stock': -p.quantity } },
+                { arrayFilters: [{ 'v.sku': p.sku }, { 'a.color': p.color }] }
+            )
+            if (order.userId) {
+                await Cart.updateOne(
+                    { userId: order.userId },
+                    { $pull: { items: { productId: p.productId, sku: p.sku, color: p.color } } }
+                )
+            }
+        }
+
+        return res.json({ success: true })
+    } catch (error) {
+        console.error('Lỗi webhook ', error)
+        return res.status(500).json({ success: false })
+    }
+}
+
 export {
     vnpay,
     createPaymentUrl,
-    vnpayReturn
+    vnpayReturn,
+    sepayWebhook
 }

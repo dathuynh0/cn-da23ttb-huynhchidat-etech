@@ -112,7 +112,7 @@ const orderSchema = new mongoose.Schema({
     },
     paymentMethod: {
         type: String,
-        enum: ['cod', 'vnpay'],
+        enum: ['cod', 'vnpay', 'qrcode'],
         required: true
     },
     paymentStatus: {

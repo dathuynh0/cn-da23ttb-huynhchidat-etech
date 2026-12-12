@@ -51,7 +51,7 @@ const createOrder = async (req, res) => {
             return res.status(400).json({ message: 'Đơn hàng phải có ít nhất 1 sản phẩm' });
         }
 
-        if (!['cod', 'vnpay'].includes(paymentMethod)) {
+        if (!['cod', 'vnpay', 'qrcode'].includes(paymentMethod)) {
             return res.status(400).json({ message: 'Phương thức thanh toán không hợp lệ' });
         }
 
@@ -120,6 +120,7 @@ const createOrder = async (req, res) => {
             }
 
             voucher.remainingQuantity -= 1
+            await voucher.save()
         }
         const finalPrice = totalPrice + shippingFee - discount
 
@@ -187,10 +188,48 @@ const createOrder = async (req, res) => {
             })
 
             return res.status(201).json({ message: 'Chuyển sang cổng thanh toán', paymentUrl })
+        } else if (paymentMethod === 'qrcode') {
+            const order = await Order.create({
+                userId: userId ?? null,
+                orderCode,
+                shippingAddress: address,
+                items: productItems,
+                totalPrice,
+                shippingFee,
+                voucher: voucher ? { voucherId, code: voucher.code, discount } : null,
+                finalPrice,
+                paymentMethod,
+                paymentStatus: 'pending'
+            })
+
+            const { BANK_ID, BANK_ACCOUNT, BANK_NAME } = process.env
+            const qrUrl = `https://img.vietqr.io/image/${BANK_ID}-${BANK_ACCOUNT}-compact2.png`
+                + `?amount=${Math.round(order.finalPrice)}&addInfo=${`Thanh toan don hang ${order.orderCode}`}`
+                + `&accountName=${encodeURIComponent(BANK_NAME)}`
+
+            return res.status(201).json({
+                message: 'Quét mã để thanh toán',
+                orderId: order._id,
+                orderCode: order.orderCode,
+                amount: order.finalPrice,
+                qrUrl
+            })
         }
     } catch (error) {
         console.error('Lỗi khi gọi hàm createOrder ', error)
         return res.status(500).json({ message: 'Lỗi server' })   
+    }
+}
+
+const getOrderStatus = async (req, res) => {
+    try {
+        const order = await Order.findById(req.params.orderId).select('paymentStatus')
+        if (!order) return res.status(404).json({ message: 'Không tìm thấy đơn hàng' })
+
+        return res.status(200).json({ paymentStatus: order.paymentStatus })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm getOrderStatus ', error.message)
+        return res.status(500).json({ message: 'Lỗi server' })
     }
 }
 
@@ -302,12 +341,34 @@ const cancelOrder = async (req, res) => {
     }
 }
 
+const updatePaymentStatus = async (req, res) => {
+    try {
+        const { orderId, paymentStatus } = req.body
+
+        const order = await Order.findById(orderId)
+
+        if (!order) {
+            return res.status(404).json({ message: 'Không tìm thấy đơn hàng' })
+        }
+
+        order.paymentStatus = paymentStatus
+        await order.save()
+
+        return res.status(200).json({ message: 'Cập nhật trạng thái đơn hàng thành công' })
+    } catch (error) {
+        console.error('Lỗi khi gọi hàm updatePaymentStatus ', error)
+        return res.status(500).json({ message: 'Lỗi server' })
+    }
+}
+
 
 export {
     createOrder,
     getOrderByUser,
     cancelOrder,
+    getOrderStatus,
     // admin
     getOrder,
     updateOrderStatus,
+    updatePaymentStatus
 }

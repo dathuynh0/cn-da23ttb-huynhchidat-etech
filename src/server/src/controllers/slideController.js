@@ -45,11 +45,6 @@ const createSlide = async (req, res) => {
             return res.status(400).json({ message: 'Hãy điền đầy đủ thông tin' })
         }
 
-        const existing = await Slide.findOne({ displayOrder })
-        if (existing) {
-            return res.status(400).json({ message: 'Vị trí đã có' })
-        }
-
         uploaded = await uploadImageFromBuffer(file.buffer)
 
         const slide = await Slide.create({

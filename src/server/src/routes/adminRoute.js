@@ -74,7 +74,8 @@ import {
 } from '../controllers/analysis.js'
 import {
     getOrder, 
-    updateOrderStatus
+    updateOrderStatus,
+    updatePaymentStatus
 } from '../controllers/orderController.js'
 import { 
     createImportReceipt, 
@@ -145,6 +146,7 @@ router.delete('/comments/:commentId', authorization, isAdmin, deleteComment)
 // order
 router.get('/orders/', authorization, isAdmin, getOrder)
 router.patch('/orders/status', authorization, isAdmin, updateOrderStatus)
+router.patch('/orders/payment-status', authorization, isAdmin, updatePaymentStatus)
 
 // analysis
 router.get('/analysis', authorization, isAdmin, getAnalysis)
