@@ -21,7 +21,7 @@ export interface Category {
     status: string;
     productCount: number;
     totalProductCount: number;
-    children: Category[];
+    children?: Category[];
 }
 
 export interface Supplier {
@@ -319,4 +319,11 @@ export interface Slide {
     image: Avatar;
     link: string;
     displayOrder: number
+}
+
+export interface QrOrder {
+    orderId: string
+    orderCode: string
+    amount: number
+    qrUrl: string
 }

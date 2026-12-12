@@ -86,40 +86,42 @@ const ProductDetail = () => {
     
 
     const handleAddToCart = async () => {
-        if (!product || !variant || !attribute) return;
+        if (!product || !variant || !attribute) return
 
         if (accessToken) {
             await addToCart(product._id, variant.sku, attribute.color, qty)
-        } else {
-            const cart = JSON.parse(localStorage.getItem('cart')) || []
-
-            if (cart && cart.length !== 0) {
-                const existing = cart.find(c => c.productId._id === product._id && c.sku === variant.sku && c.color === attribute.color)
-
-                if (existing) {
-                    toast.error('Sản phẩm đã có trong giỏ')
-                    return
-                }
-            }
-            cart.push(
-                {
-                    productId: {
-                        _id: product._id,
-                        image: product.image,
-                        name: product.name,
-                        slug: product.slug,
-                        variants: product.variants
-                    },
-                    sku: variant.sku,
-                    color: attribute.color,
-                    quantity: qty,
-                    price: variant.salePrice > 0 ? variant.salePrice : variant.price,
-                })
-
-            localStorage.setItem('cart', JSON.stringify(cart))
-            toast.success('Thêm vào giỏ hàng thành công')
-            window.location.reload()
+            return
         }
+
+        const cart: ItemCart[] = JSON.parse(localStorage.getItem('cart') || '[]')
+
+        const existed = cart.some((c: any) =>
+            c.productId._id === product._id &&
+            c.sku === variant.sku &&
+            c.color === attribute.color
+        )
+        if (existed) {
+            toast.error('Sản phẩm đã có trong giỏ')
+            return
+        }
+
+        cart.push({
+            productId: {
+                _id: product._id,
+                image: product.image,
+                name: product.name,
+                slug: product.slug,
+                variants: product.variants
+            },
+            sku: variant.sku,
+            color: attribute.color,
+            quantity: qty,
+            price: variant.salePrice > 0 ? variant.salePrice : variant.price
+        })
+
+        localStorage.setItem('cart', JSON.stringify(cart))
+        toast.success('Thêm vào giỏ hàng thành công')
+        window.location.reload()
     }
 
     if (productLoading) {
@@ -384,7 +386,7 @@ const ProductDetail = () => {
                             {related.map((r) => (
                                 <CarouselItem
                                 key={r._id}
-                                className="basis-1/2 pl-3 md:basis-1/3 md:pl-4 lg:basis-1/4"
+                                className="basis-1/2 pl-3 md:basis-1/3 md:pl-4 lg:basis-1/6"
                                 >
                                 <ProductCard product={r} />
                                 </CarouselItem>

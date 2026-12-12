@@ -22,8 +22,10 @@ export const useCartStore = create<CartState>((set, get) => ({
                 color,
                 quantity
             )
-            set((s) => ({
-                carts: cart
+            set(s => ({
+                carts: s.carts
+                    ? { ...s.carts, items: [...s.carts.items, cart] }
+                    : s.carts
             }))
 
             toast.success(message)
@@ -56,7 +58,7 @@ export const useCartStore = create<CartState>((set, get) => ({
                 return {
                     carts: {
                         ...state.carts,
-                        items: state.carts?.items.map(item => item.sku === sku ? { ...item, quantity } : item)
+                        items: state.carts?.items.map(item => item.sku === sku && item.color === color ? { ...item, quantity } : item)
                     }
                 }
             })
@@ -69,7 +71,16 @@ export const useCartStore = create<CartState>((set, get) => ({
     deleteProductFromCart: async (sku, color) => {
         try {
             const { message, cart } = await cartService.deleteProductFromCart(sku, color)
-            set({ carts: cart })
+            set(state => ({
+                carts: state.carts
+                    ? {
+                        ...state.carts,
+                        items: state.carts.items.filter(
+                            item => !(item.sku === sku && item.color === color)
+                        )
+                    }
+                    : state.carts
+            }))
 
             toast.success(message)
         } catch (error: any) {

@@ -17,7 +17,7 @@ import type { Slide } from "@/types/other"
 const AUTOPLAY_DELAY = 4000
 
 const HEIGHT_CLASSES =
-    "h-[180px] sm:h-[260px] md:h-[350px] lg:h-[420px] xl:h-[480px]"
+    "h-[180px] sm:h-[260px] md:h-[350px] lg:h-[420px] xl:h-[500px]"
 
 interface SlidePageProps {
     slides: Slide[]
@@ -104,7 +104,7 @@ const SlidePage = ({ slides, loading = false }: SlidePageProps) => {
 
     return (
         <div
-            className="mx-auto w-full"
+            className="mx-auto w-[1250px]"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)}

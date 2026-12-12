@@ -44,7 +44,7 @@ const HomePage = () => {
     useEffect(() => {
         const fetchDataHomePage = async () => {
             const response = await api.get('/products/home-page')
-            console.log(response.data)
+            
             setBestsellers(response.data.bestsellers)
             setNews(response.data.news)
             setHots(response.data.hots)

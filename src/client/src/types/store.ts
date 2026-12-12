@@ -13,6 +13,7 @@ import type {
     PendingOrder, 
     Post, 
     Product, 
+    QrOrder, 
     RevenueLast6Month, 
     Review, 
     ShippingAddress, 
@@ -218,6 +219,7 @@ export interface OrderState {
 
     getOrderByAdmin: (page: number) => void;
     updateOrderStatus: (orderId: string, status: string) => Promise<void>;
+    updatePaymentStatus: (orderId: string, paymentStatus: string) => void;
     deleteOrder: (orderId: string) => void;
 
     // user
@@ -228,7 +230,7 @@ export interface OrderState {
         voucherId: string,
         paymentMethod: string
 
-    ) => Promise<boolean>;
+    ) => Promise<boolean | QrOrder | undefined> ;
 }
 
 interface PostResponse {

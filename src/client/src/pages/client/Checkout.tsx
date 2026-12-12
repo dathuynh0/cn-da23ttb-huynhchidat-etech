@@ -16,6 +16,14 @@ import { useForm } from "react-hook-form";
 import { useOrderStore } from "@/stores/useOrderStore";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useVoucherStore } from "@/stores/useVoucherStore";
+import ShipCod from '../../assets/shipcod.jpg'
+import VNPay from '../../assets/vnpay-icon.png'
+import QRCode from '../../assets/qrcode.svg'
+import type { QrOrder } from "@/types/other";
+import { useNavigate } from "react-router-dom";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { toast } from "sonner";
+import { orderService } from "@/services/orderService";
 
 
 type Option = { code: number; name: string };
@@ -26,20 +34,26 @@ const PAYMENT_METHODS: {
   value: PaymentMethod;
   label: string;
   description: string;
-  icon: React.ElementType;
+  icon: string;
 }[] = [
-  {
-    value: "vnpay",
-    label: "Thanh toán qua VNPAY",
-    description: "Thanh toán bằng thẻ ATM, thẻ quốc tế hoặc quét mã QR",
-    icon: CreditCard,
-  },
   {
     value: "cod",
     label: "Thanh toán khi nhận hàng (COD)",
     description: "Trả tiền mặt cho nhân viên giao hàng khi nhận sản phẩm",
-    icon: Banknote,
+    icon: ShipCod,
   },
+  {
+    value: "qrcode",
+    label: "TK Online: Chuyển khoản qua ngân hàng - MBank",
+    description: "Quét mã QR chuyển khoản",
+    icon: QRCode,
+  },
+  {
+    value: "vnpay",
+    label: "Thanh toán qua VNPAY",
+    description: "Thanh toán bằng thẻ ATM, thẻ quốc tế hoặc quét mã QR",
+    icon: VNPay,
+  }
 ];
 
 interface ItemCart {
@@ -98,7 +112,17 @@ const calcDiscount = (v: Voucher | null, total: number) => {
 
 const selected = JSON.parse(localStorage.getItem('selected'))
 
+const removeFromLocalCart = (items: { sku: string; color: string }[]) => {
+    const cartLocal: ItemCart[] = JSON.parse(localStorage.getItem('cart') ?? '[]')
+    const remaining = cartLocal.filter(
+        c => !items.some(i => i.sku === c.sku && i.color === c.color)
+    )
+    localStorage.setItem('cart', JSON.stringify(remaining))
+    localStorage.removeItem('selected')
+}
+
 const Checkout = () => {
+    const navigate = useNavigate()
     const createOrder = useOrderStore(s => s.createOrder)
     const user = useAuthStore(s => s.user)
     const accessToken = useAuthStore(s => s.accessToken)
@@ -114,6 +138,8 @@ const Checkout = () => {
     const [voucherCode, setVoucherCode] = useState("");
     const [voucherError, setVoucherError] = useState("");
     const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
+
+    const [qr, setQr] = useState<QrOrder>()
 
     const { register, handleSubmit, setValue, getValues, watch, reset } = useForm<FormValue>({
         defaultValues: {
@@ -241,26 +267,38 @@ const Checkout = () => {
         }
     }
 
-    const onSubmit = (data: FormValue) => {
+    useEffect(() => {
+        if (!qr) return
+        const timer = setInterval(async () => {
+            try {
+                const { paymentStatus } = await orderService.getOrderStatus(qr.orderId)
+                if (paymentStatus === 'paid') {
+                    clearInterval(timer)
+                    toast.success('Thanh toán thành công')
+                    navigate('/order-success', { replace: true })
+                }
+            } catch (error) {
+                console.error(error)
+            }
+        }, 3000)
+        return () => clearInterval(timer)
+    }, [qr, navigate])
+
+    const onSubmit = async (data: FormValue) => {
         const { userId, address, items, voucherId, paymentMethod } = data
 
-        const success = createOrder(userId, address, items, voucherId, paymentMethod)
-        if (!success) return
+        const result = await createOrder(userId, address, items, voucherId, paymentMethod)
+        if (!result) return // lỗi, hoặc đang chuyển sang VNPay
 
-        if (!accessToken) {
-            const cartLocal: ItemCart[] = JSON.parse(localStorage.getItem('cart') ?? '[]')
-
-            const remaining = cartLocal.filter(
-                c => !items.some(i => i.sku === c.sku && i.color === c.color)
-            )
-
-            localStorage.setItem('cart', JSON.stringify(remaining))
+        if (typeof result === 'object') {
+            setQr(result) // chỉ mở QR, CHƯA xóa giỏ
+            return
         }
 
-        if (paymentMethod === 'cod') {
-            localStorage.removeItem('selected')
-            window.location.href = '/order-success'
-        }
+        // COD thành công
+        if (!accessToken) removeFromLocalCart(items)
+        else localStorage.removeItem('selected')
+        navigate('/order-success', { replace: true })
     }
 
     return (
@@ -351,31 +389,39 @@ const Checkout = () => {
                         <Input {...register('address.detail')} placeholder="Vd: 123 Phạm Ngũ Lão, Phường 1"/>
                     </Field>
 
-                    <div className="space-y-4 border p-3 rounded-md">
+                    <div className="space-y-2 rounded-md border p-3">
                         <h2 className="font-semibold">Phương thức thanh toán</h2>
 
                         <RadioGroup
                             value={paymentMethod}
                             onValueChange={(v) => {
-                                setPaymentMethod(v as PaymentMethod);
-                                setValue("paymentMethod", v);
+                                setPaymentMethod(v as PaymentMethod)
+                                setValue("paymentMethod", v)
                             }}
+                            className="gap-1"
                         >
-                            {PAYMENT_METHODS.map(({ value, label, description, icon: Icon }) => (
+                            {PAYMENT_METHODS.map(({ value, label, description, icon }) => (
                                 <Label
                                     key={value}
                                     htmlFor={value}
                                     className={cn(
-                                    "flex items-center gap-3 rounded-lg border p-2 cursor-pointer transition-colors",
-                                    paymentMethod === value
-                                        && "bg-blue-50"
+                                        "flex cursor-pointer items-center gap-3 border-b p-2 transition-all",
+                                        paymentMethod === value
+                                            ? "border-blue-600 bg-blue-50"
+                                            : "hover:border-blue-300 hover:bg-muted/40"
                                     )}
                                 >
-                                    <RadioGroupItem id={value} value={value} />
-                                    <Icon className="size-6 shrink-0 text-muted-foreground" />
-                                    <div className="flex-1">
-                                        <p className="font-medium">{label}</p>
-                                        <p className="text-sm text-muted-foreground">{description}</p>
+                                    <RadioGroupItem id={value} value={value} className="shrink-0" />
+
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md p-1">
+                                        <img src={icon} alt={label} className="h-full w-full object-contain" />
+                                    </div>
+
+                                    <div className="min-w-0 flex-1">
+                                        <p className="font-semibold leading-tight">{label}</p>
+                                        <p className="text-sm font-normal leading-snug text-muted-foreground">
+                                            {description}
+                                        </p>
                                     </div>
                                 </Label>
                             ))}
@@ -536,6 +582,16 @@ const Checkout = () => {
                     </Button>
                 </div>
             </form>
+            <Dialog open={!!qr} onOpenChange={(open) => !open && setQr(null)}>
+                <DialogContent className="max-w-sm text-center">
+                    <DialogHeader>
+                        <DialogTitle>Quét mã để thanh toán</DialogTitle>
+                    </DialogHeader>
+                    <img src={qr?.qrUrl} alt="Mã QR" className="mx-auto w-72" />
+                    <p className="font-bold text-red-600">Tổng tiền: {qr?.amount.toLocaleString('vi-VN')}đ</p>
+                    <p className="text-sm">Nội dung: Thanh toan don hang {qr?.orderCode}</p>
+                </DialogContent>
+            </Dialog>
         </section>
     )
 }

@@ -100,16 +100,6 @@ const CollectionPage = () => {
                         page={page}
                         products={products}
                     />
-
-                    {total > 1 && (
-                        <div className="mt-6 flex justify-center">
-                            <ClientPagination
-                                currentPage={page}
-                                totalPage={total}
-                                onChange={handleChangePage}
-                            />
-                        </div>
-                    )}
                 </div>
             </div>
 

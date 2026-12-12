@@ -30,13 +30,14 @@ interface Props {
 
 const formatVND = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫"
 const EditOrder = ({ order, onClose }: Props) => {
-    const { updateOrderStatus } = useOrderStore()
+    const { updateOrderStatus, updatePaymentStatus } = useOrderStore()
     const printRef = useRef<HTMLDivElement>(null);
     const handlePrint = useReactToPrint({
         contentRef: printRef,
         documentTitle: `Phieu-nhap-${order?.orderCode}`,
     });
     const [status, setStatus] = useState(order.status)
+    const [paymentStatus, setPaymentStatus] = useState(order.paymentStatus)
 
     const handleUpdateOrder = (orderId: string, status: string) => {
         updateOrderStatus(orderId, status)
@@ -93,10 +94,14 @@ const EditOrder = ({ order, onClose }: Props) => {
                             <Input value={order.paymentMethod} disabled/>
                         </Field>
                         <Field>
-                            <FieldLabel>
+                            <FieldLabel htmlFor="paymentStatus">
                                 Trạng thái thanh toán
                             </FieldLabel>
-                            <Input value={order.paymentStatus === 'pending' ? 'Đang chờ' : order.paymentStatus === 'paid' ? 'Đã thanh toán' : 'Thanh toán thất bại'} disabled/>
+                            <NativeSelect id="paymentStatus" value={paymentStatus} onChange={(e) => updatePaymentStatus(order._id, e.target.value)}>
+                                <NativeSelectOption value="pending">Đang chờ</NativeSelectOption>
+                                <NativeSelectOption value="paid">Đã thanh toán</NativeSelectOption>
+                                <NativeSelectOption value="failed">Thanh toán thất bại</NativeSelectOption>
+                            </NativeSelect>
                         </Field>
                     </div>
                     <div className="flex items-center gap-2">

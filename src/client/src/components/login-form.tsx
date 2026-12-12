@@ -43,7 +43,11 @@ export function LoginForm({
   } 
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className={cn("flex flex-col gap-6", className)} {...props}>
+    <form 
+      onSubmit={handleSubmit(onSubmit)}
+      className={cn("flex flex-col gap-6 bg-white p-6 rounded-xl shadow-md", className)}
+      {...props}
+    >
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-bold">Đăng nhập</h1>

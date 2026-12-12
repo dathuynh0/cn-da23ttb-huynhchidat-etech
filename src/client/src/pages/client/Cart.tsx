@@ -32,6 +32,7 @@ const isSame = (a: ItemSelect, b: ItemSelect) =>
 const Cart = () => {
     const accessToken = useAuthStore(s => s.accessToken)
     const carts = useCartStore(s => s.carts)
+    const getProductFromCart = useCartStore(s => s.getProductFromCart)
     const updateQuantity = useCartStore(s => s.updateQuantity)
     const deleteProductFromCart = useCartStore(s => s.deleteProductFromCart)
     const [cartLocalStore, setCartLocalStore] = useState<ItemCart[]>(() => {
@@ -41,8 +42,8 @@ const Cart = () => {
             return []
         }
     })
-    const items = accessToken ? carts?.items : cartLocalStore ?? []
-
+    const items: ItemCart[] = (accessToken ? carts?.items : cartLocalStore) ?? []
+    
     const [selected, setSelected] = useState<ItemSelect[]>([])
 
     const toSelect = (item: any): ItemSelect => ({
@@ -89,6 +90,10 @@ const Cart = () => {
             return next
         })
     }
+
+    useEffect(() => {
+        if (accessToken) getProductFromCart()
+    }, [accessToken, getProductFromCart])
 
     useEffect(() => {
         document.title = 'Giỏ hàng'

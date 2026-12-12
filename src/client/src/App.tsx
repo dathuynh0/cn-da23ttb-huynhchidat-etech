@@ -1,5 +1,5 @@
 import { Toaster } from 'sonner'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Login from './layouts/login'
 import ClientLayout from './layouts/client'
 import AdminLayout from './layouts/admin'
@@ -48,7 +48,10 @@ function App() {
       <Routes>
         <Route element={<ProtectedRoute />}>
           {/* Client route */}
-          <Route path='/*' element={<ClientLayout />}>
+          <Route path='/' element={<ClientLayout />}>
+          
+            <Route path='/login' element={<Login />}/>
+            <Route path='/register' element={<Register />}/>
             <Route index element={<HomePage/>}/>
             <Route path='products/:slug' element={<ProductDetail/>}/>
             <Route path='carts' element={<Cart/>}/>
@@ -65,6 +68,11 @@ function App() {
               <Route path='orders/order-detail/:id' element={<OrderDetail/>}/>
               <Route path='change-password' element={<ChangePassword/>}/>
             </Route>
+
+            {/* NotFound */}
+            
+            <Route path='/404' element={<NotFound />}/>
+            <Route path='*' element={<Navigate to={'/404'} replace/>}/>
           </Route>
           {/* Admin route */}
           <Route path='/admin' element={<AdminLayout />}>
@@ -90,9 +98,6 @@ function App() {
           </Route>
         </Route>
 
-        <Route path='/login' element={<Login />}/>
-        <Route path='/register' element={<Register />}/>
-        <Route path='/404' element={<NotFound />}/>
       </Routes>
     </>
   )

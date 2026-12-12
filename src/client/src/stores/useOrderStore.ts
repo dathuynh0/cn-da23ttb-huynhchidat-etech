@@ -36,6 +36,20 @@ export const useOrderStore = create<OrderState>((set, get) => ({
         }
     },
 
+    updatePaymentStatus: async (orderId, paymentStatus) => {
+        try {
+            const { message } = await orderService.updatePaymentStatus(orderId, paymentStatus)
+            set((state) => ({
+                orders: state.orders.map(o => o._id === orderId ? { ...o, paymentStatus } : o)
+            }))
+            
+            toast.success(message)
+        } catch (error: any) {
+            console.error(error)
+            toast.error(error.response.data.message)
+        }
+    },
+
     deleteOrder: async (orderId) => {
         try {
             set({ orderLoading: true })
@@ -68,9 +82,12 @@ export const useOrderStore = create<OrderState>((set, get) => ({
 
                 toast.success(message)
                 return true
-            } else {
+            } else if (paymentMethod === 'vnpay') {
                 const { paymentUrl } = await orderService.createOrder(userId,address, items, voucherId, paymentMethod)
                 window.location.href= paymentUrl
+            } else if (paymentMethod === 'qrcode') {
+                const { orderId, orderCode, amount, qrUrl } = await orderService.createOrder(userId,address, items, voucherId, paymentMethod)
+                return { orderId, orderCode, amount, qrUrl }
             }
         } catch (error: any) {
             console.error(error);

@@ -17,6 +17,15 @@ export const orderService = {
         return response.data
     },
 
+    updatePaymentStatus: async (orderId: string, paymentStatus: string) => {
+        const response = await api.patch('/admin/orders/payment-status', {
+            orderId,
+            paymentStatus
+        })
+
+        return response.data
+    },
+
     deleteOrder: async (orderId: string) => {
         const response = await api.delete(`/admin/orders/${orderId}`, { withCredentials: true })
 
@@ -47,6 +56,12 @@ export const orderService = {
         const response = await api.patch('/orders/cancel', {
             orderId
         })
+
+        return response.data
+    },
+
+    getOrderStatus: async (orderId: string) => {
+        const response = await api.get(`/orders/${orderId}/status`)
 
         return response.data
     }

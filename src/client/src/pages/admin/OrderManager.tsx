@@ -9,7 +9,12 @@ import type { Order } from "@/types/other"
 import { Eye, Trash2 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { useReactToPrint } from "react-to-print"
+
+const PAYMENT_BADGE = {
+    cod: { label: 'Thanh toán khi nhận hàng', className: 'bg-orange-100 text-orange-900' },
+    vnpay: { label: 'Thanh toán qua VNPay', className: 'bg-teal-100 text-teal-900' },
+    qrcode: { label: 'Chuyển khoản ngân hàng', className: 'bg-blue-100 text-blue-900' },
+}
 
 const OrderManager = () => {
     const orders = useOrderStore(s => s.orders)
@@ -93,10 +98,9 @@ const OrderManager = () => {
                                                 }
                                             </TableCell>
                                             <TableCell>
-                                                {
-                                                    o.paymentMethod === 'cod' ? <Badge variant={'ghost'} className="bg-orange-100 text-orange-900">Thanh toán khi nhận hàng</Badge>
-                                                    : <Badge variant={'ghost'} className="bg-teal-100 text-teal-900">Thanh toán quan VNPay</Badge>
-                                                }
+                                                <Badge variant="ghost" className={PAYMENT_BADGE[o.paymentMethod]?.className}>
+                                                    {PAYMENT_BADGE[o.paymentMethod]?.label}
+                                                </Badge>
                                             </TableCell>
                                             <TableCell>
                                                 <Button

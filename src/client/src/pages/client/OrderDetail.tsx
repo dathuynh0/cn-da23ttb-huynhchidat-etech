@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 const PAYMENT_METHOD_LABEL: Record<string, string> = {
     cod: 'Thanh toán khi nhận hàng (COD)',
     vnpay: 'VNPay',
+    qrcode: 'Chuyển khoản ngân hàng'
 }
 
 const PAYMENT_STATUS_CONFIG: Record<string, { label: string; className: string }> = {

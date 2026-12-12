@@ -6,6 +6,8 @@ import { Badge } from "../ui/badge";
 import { ShoppingCart, Star } from "lucide-react";
 import { Button } from "../ui/button";
 import { useProductStore } from "@/stores/useProductStore";
+import { useCategoryStore } from "@/stores/useCategoryStore";
+import { useMemo } from "react";
 
 interface Product {
     _id: string;
@@ -18,7 +20,7 @@ interface Product {
         url: string;
     },
     ratingAvg: number;
-    variants: Variant;
+    variants: Variant[];
 }
 
 interface ProductCardProps {
@@ -37,7 +39,7 @@ const navBtn =
 export const ProductCard = ({ product }: ProductCardProps) => {
     const countViewProduct = useProductStore(s => s.countViewProduct)
 
-    const variant = product.variants[0];
+    const variant = product.variants.find(v => v.main === true);
     const price = variant?.price ?? 0;
     const salePrice = variant?.salePrice ?? 0;
 
@@ -98,13 +100,50 @@ export const ProductCard = ({ product }: ProductCardProps) => {
     )
 }
 
+const CategoryCard = ({ url, name, slug }: { url: string; name: string; slug: string }) => {
+    return (
+        <Link
+            to={`/collections/${slug}`}
+            className="bg-white p-2 border rounded-md flex items-center gap-1"
+        >
+            <img className="size-10 object-cover" src={url} alt={name} />
+            <p className="font-medium">{name}</p>
+        </Link>
+    )
+}
 
 const ProductList = ({ data, title }: ProductListProps) => {
     const isHot = title === 'Sản phẩm bán chạy'
 
+    const categories = useCategoryStore(s => s.categories)
+    const parentCategory = useMemo(
+        () => categories.find(c => c.name.trim().toLowerCase() === title.trim().toLowerCase()),
+        [categories, title]
+    )
+
     return (
         <div className={`group/list relative p-2 lg:p-4 lg:rounded-lg mx-auto max-w-[1250px] space-y-4 ${isHot ? 'bg-red-800' : ''}`}>
             <h2 className={`text-2xl font-bold ${isHot ? 'text-white' : ''}`}>{title}</h2>
+            {!!parentCategory?.children?.length && (
+                <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {parentCategory.children.map(category => (
+                        <Link
+                            key={category._id}
+                            to={`/collections/${category.slug}`}
+                            className="flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:border-blue-600 hover:text-blue-600"
+                        >
+                            {category.image?.url && (
+                                <img
+                                    src={category.image.url}
+                                    alt={category.name}
+                                    className="h-5 w-5 object-contain"
+                                />
+                            )}
+                            {category.name}
+                        </Link>
+                    ))}
+                </div>
+            )}
             <Carousel>
                 <CarouselContent>
                     {
