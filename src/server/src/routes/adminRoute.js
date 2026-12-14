@@ -86,6 +86,7 @@ import {
     getAllUser
 } from '../controllers/userController.js'
 import { createSlide, deleteSlide, getSlides, updateSlide, updateStatusSlide } from '../controllers/slideController.js'
+import { getReservations, updateReservationStatus } from '../controllers/reservationController.js'
 
 const router = express.Router()
 
@@ -173,5 +174,9 @@ router.post('/slides', authorization, isAdmin, upload.single('image'), createSli
 router.put('/slides', authorization, isAdmin, upload.single('image'), updateSlide)
 router.patch('/slides/status', authorization, isAdmin, updateStatusSlide)
 router.delete('/slides/:slideId', authorization, isAdmin, deleteSlide)
+
+// reservation
+router.get('/reservations', authorization, isAdmin, getReservations)
+router.patch('/reservations/:reservationId', authorization, isAdmin, updateReservationStatus)
 
 export default router

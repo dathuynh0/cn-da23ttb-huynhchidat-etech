@@ -11,7 +11,7 @@ import {
     SidebarGroupAction,
     SidebarGroupContent
 } from "@/components/ui/sidebar"
-import { Award, FileText, Handshake, LayoutDashboard, Megaphone, Package, ShoppingCart, Store, Tags, Ticket, User2, Users, Warehouse } from "lucide-react"
+import { Award, CalendarClock, FileText, Handshake, LayoutDashboard, Megaphone, Package, ShoppingCart, Store, Tags, Ticket, User2, Users, Warehouse } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu"
 import { Label } from "../ui/label"
 import { NavLink, useLocation } from "react-router-dom"
@@ -72,6 +72,11 @@ const items = [
         name: 'Khuyến mãi',
         icon: Ticket,
         url: '/admin/vouchers'
+    },
+    {
+        name: 'Đặt trước',
+        icon: CalendarClock,
+        url: '/admin/reservations'
     }
 ]
 

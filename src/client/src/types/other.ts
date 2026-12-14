@@ -310,7 +310,8 @@ export interface ChatMessage {
     sessionId: string;
     message: string;
     sender: 'user' | 'bot';
-    products?: ChatProduct[]
+    products?: ChatProduct[];
+    requestUrl?: string;
 }
 
 export interface Slide {
@@ -326,4 +327,17 @@ export interface QrOrder {
     orderCode: string
     amount: number
     qrUrl: string
+}
+
+export interface Reservation {
+    _id: string;
+    fullName: string;
+    phone: string;
+    email: string;
+    productName: string;
+    storage: string;
+    color: string;
+    note: string;
+    status: "pending" | "contacted" | "confirmed" | "cancelled";
+    createdAt: string;
 }

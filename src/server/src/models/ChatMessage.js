@@ -30,6 +30,10 @@ const chatMessageSchema = new mongoose.Schema({
         price: Number,
         salePrice: Number,
     }],
+    requestUrl: { 
+        type: String, 
+        default: null 
+    }
 },
 {
     timeseries: true

@@ -13,6 +13,12 @@ import {
 const PAGE_SIZE = 12
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+const IN_STOCK = {
+    variants: {
+        $elemMatch: { status: 'active', 'attributes.stock': { $gt: 0 } }
+    }
+}
+
 const toNumber = (value) => {
     if (value === undefined || value === null || value === '') return null
     const n = Number(value)
@@ -26,7 +32,12 @@ const getProduct = async (req, res) => {
         const skip = (page - 1) * PAGE_SIZE
         
         let query = {
-            'variants.status': 'active'
+            variants: {
+                $elemMatch: {
+                    status: 'active',
+                    'attributes.stock': { $gt: 0 }
+                }
+            }
         }
 
         if (slug) {
@@ -117,107 +128,53 @@ const getCategoryIds = async (slug) => {
 }
 
 const getProductsByCategorySlug = async (slug) => {
-  const ids = await getCategoryIds(slug)
-  if (!ids.length) return []
+    const ids = await getCategoryIds(slug)
+    if (!ids.length) return []
 
- return Product.find({
-        categoryId: { $in: ids }
+    const products = await Product.find({
+        categoryId: { $in: ids },
+        ...IN_STOCK
     })
-    .select({
-        _id: 1,
-        name: 1,
-        slug: 1,
-        image: 1,
-        ratingAvg: 1,
-        variants: {
-            $elemMatch: {
-                main: true
-            }
-        }
-    })
-    .populate('categoryId', 'name')
-    .sort({ createdAt: -1 })
-    .lean()
+        .select('name slug image ratingAvg categoryId variants')
+        .populate('categoryId', 'name')
+        .sort({ createdAt: -1 })
+        .lean()
+
+    return products.map(toCard)
+}
+
+const toCard = (product) => {
+    const available = product.variants.filter(
+        v => v.status === 'active' && v.attributes?.some(a => a.stock > 0)
+    )
+    const variant = available.find(v => v.main) || available[0]
+    return { ...product, variants: [variant] }
+}
+
+const findCards = async (filter, sort = {}) => {
+    const products = await Product.find({ ...filter, ...IN_STOCK })
+        .select('name slug image ratingAvg categoryId variants')
+        .populate('categoryId', 'name')
+        .sort(sort)
+        .limit(20)
+        .lean()
+
+    return products.map(toCard)
 }
 
 const getProductByHomePage = async (req, res) => {
     try {
-        // sản phẩm bán chạy
-        const bestsellers = await Product.find({ 'variants.status': 'active' })
-        .select({
-            _id: 1,
-            name: 1,
-            slug: 1,
-            image: 1,
-            ratingAvg: 1,
-            variants: {
-                $elemMatch: {
-                    main: true
-                }
-            }
-        })
-        .populate('categoryId', 'name')
-        .sort({ soldCount: -1 })
-        .limit(20)
+        const [bestsellers, news, hots, phones, laptops, accessories, posts] = await Promise.all([
+            findCards({}, { soldCount: -1 }),      // bán chạy
+            findCards({}, { createdAt: -1 }),      // mới
+            findCards({ hot: true }),              // hot
+            getProductsByCategorySlug('dien-thoai'),
+            getProductsByCategorySlug('laptop'),
+            getProductsByCategorySlug('phu-kien'),
+            Post.find({ status: 'active' }).sort({ createdAt: -1 }).limit(5)
+        ])
 
-        // sản phẩm mới
-        const news = await Product.find()
-        .select({
-            _id: 1,
-            name: 1,
-            slug: 1,
-            image: 1,
-            ratingAvg: 1,
-            variants: {
-                $elemMatch: {
-                    main: true
-                }
-            }
-        })
-        .populate('categoryId', 'name')
-        .sort({ createdAt: -1 })
-        .limit(20)
-
-        // sản phẩm hot
-        const hots = await Product.find({ hot: true })
-        .select({
-            _id: 1,
-            name: 1,
-            slug: 1,
-            image: 1,
-            ratingAvg: 1,
-            variants: {
-                $elemMatch: {
-                    main: true
-                }
-            }
-        })
-        .populate('categoryId', 'name')
-        .limit(20)
-
-        // điện thoại | slug: dien-thoai
-        const phones = await getProductsByCategorySlug('dien-thoai')
-
-        // laptop | laptop: laptop
-        const laptops = await getProductsByCategorySlug('laptop')
-
-        // phụ kiện
-        const accessories = await getProductsByCategorySlug('phu-kien')
-
-        // Bài viết
-        const posts = await Post.find({ status: 'active' })
-        .sort({ createdAt: -1 })
-        .limit(3)
-
-        return res.status(200).json({
-            bestsellers,
-            news,
-            hots,
-            phones,
-            laptops,
-            accessories,
-            posts
-        })
+        return res.status(200).json({ bestsellers, news, hots, phones, laptops, accessories, posts })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getProductByHomePage ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })

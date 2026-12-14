@@ -193,6 +193,11 @@ export function ChatBot() {
                                     </div>
                                   </a>
                                 ))}
+                                {msg.requestUrl && (
+                                  <a href={msg.requestUrl} className="mt-2 block text-sm text-blue-600 underline">
+                                    Bấm vào đây để đăng ký mua
+                                  </a>
+                                )}
                             </BubbleContent>
                         </Bubble>
                     </Message>

@@ -40,13 +40,12 @@ const ProductDetail = () => {
  
     useEffect(() => {
         if (!slug) return
+
         const fetchProduct = async () => {
             const data = await getProductBySlug(slug)
-            
-            setProduct(data.product)
-            setRelated(data.related)
+            setProduct(data?.product ?? null)
+            setRelated(data?.related ?? [])
         }
-
         fetchProduct()
     }, [slug])
 
@@ -63,7 +62,7 @@ const ProductDetail = () => {
     }, [product])
 
     const rating = Number(product?.ratingAvg) || 0
-    const variant = product?.variants[variantIdx]
+    const variant = product?.variants?.[variantIdx] ?? product?.variants?.[0]
     const attribute = variant?.attributes[colorIdx]
  
     const handleSelectVariant = (index: number) => {
@@ -89,16 +88,16 @@ const ProductDetail = () => {
         if (!product || !variant || !attribute) return
 
         if (accessToken) {
-            await addToCart(product._id, variant.sku, attribute.color, qty)
+            await addToCart(product?._id, variant?.sku, attribute?.color, qty)
             return
         }
 
         const cart: ItemCart[] = JSON.parse(localStorage.getItem('cart') || '[]')
 
         const existed = cart.some((c: any) =>
-            c.productId._id === product._id &&
-            c.sku === variant.sku &&
-            c.color === attribute.color
+            c.productId?._id === product?._id &&
+            c.sku === variant?.sku &&
+            c.color === attribute?.color
         )
         if (existed) {
             toast.error('Sản phẩm đã có trong giỏ')
@@ -196,7 +195,7 @@ const ProductDetail = () => {
                             />
                         </div>
                     </Card>
-                    {images.length > 1 && (
+                    {images?.length > 1 && (
                         <div className="mt-4 flex gap-2 overflow-x-auto">
                             {images.map((img, i) => (
                                 <Button
@@ -219,24 +218,24 @@ const ProductDetail = () => {
                 {/* Cột phải */}
                 <div className="space-y-6">
                     <div className="flex flex-wrap items-center gap-3">
-                        <h1 className="text-xl font-bold md:text-2xl">{product?.name} {product?.variants[variantIdx].ram} {product?.variants[variantIdx].storage}</h1>
-                        <div className="flex items-center gap-1 text-sm">
+                        <h1 className="text-xl font-bold md:text-2xl">
+                            {product?.name} {variant?.ram} {variant?.storage}
+                        </h1>
                             <Star className={`h-4 w-4 ${rating > 0 ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`} />
                             <span className="font-medium">{rating > 0 ? rating.toFixed(1) : 'Chưa có đánh giá'}</span>
                             {!!product?.ratingCount && <span className="text-muted-foreground">({product?.ratingCount} đánh giá)</span>}
-                        </div>
                     </div>
                     {/* price */}
                     <div className="flex items-center gap-3 text-xl">
                         <p className="font-bold text-red-600">
                             {
-                                product?.variants[variantIdx].salePrice !== 0
-                                ? `${Number(product?.variants[variantIdx].salePrice).toLocaleString('vi-VN')}đ`
-                                : `${Number(product?.variants[variantIdx].price).toLocaleString('vi-VN')}đ`
+                                product?.variants[variantIdx]?.salePrice !== 0
+                                ? `${Number(product?.variants[variantIdx]?.salePrice).toLocaleString('vi-VN')}đ`
+                                : `${Number(product?.variants[variantIdx]?.price).toLocaleString('vi-VN')}đ`
                             }
                         </p>
                         {
-                            product?.variants[variantIdx].salePrice !== 0 && <p className="text-muted-foreground line-through">{Number(product?.variants[variantIdx].price).toLocaleString('vi-VN')}đ</p>
+                            product?.variants[variantIdx]?.salePrice !== 0 && <p className="text-muted-foreground line-through">{Number(product?.variants[variantIdx]?.price).toLocaleString('vi-VN')}đ</p>
                         }
                     </div>
                     {/* phiên bản */}
@@ -244,7 +243,7 @@ const ProductDetail = () => {
                         product?.variants.length >= 1 && 
                         <div className="flex flex-col gap-2">
                             <h3 className="font-bold">Phiên bản</h3>
-                            <ul className="flex items-center gap-3">
+                            <ul className="flex flex-wrap gap-3">
                                 {
                                     product?.variants.map((variant, index) => {
                                         return (
@@ -269,7 +268,7 @@ const ProductDetail = () => {
                     {/* Màu sắc */}
                     <div className="flex flex-col gap-2">
                         <h3 className="font-bold">Màu sắc</h3>
-                        <ul className="flex items-center gap-3">
+                        <ul className="flex flex-wrap gap-3">
                             {
                                 variant?.attributes.map((attribute, index) => {
                                     const isActive = index === colorIdx
@@ -385,8 +384,8 @@ const ProductDetail = () => {
                             <CarouselContent className="-ml-3 md:-ml-4">
                             {related.map((r) => (
                                 <CarouselItem
-                                key={r._id}
-                                className="basis-1/2 pl-3 md:basis-1/3 md:pl-4 lg:basis-1/6"
+                                    key={r._id}
+                                    className="basis-1/2 pl-3 md:basis-1/3 md:pl-4 lg:basis-1/6"
                                 >
                                 <ProductCard product={r} />
                                 </CarouselItem>

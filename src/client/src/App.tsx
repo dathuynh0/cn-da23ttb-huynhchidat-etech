@@ -39,6 +39,8 @@ import PostPage from './pages/client/PostPage'
 import PostDetail from './pages/client/PostDetail'
 import CollectionPage from './pages/client/CollectionPage'
 import SlideManagerPage from './pages/admin/SlideManagerPage'
+import ReservePage from './pages/client/ReservePage'
+import ReservationManager from './pages/admin/ReservationManager'
 
 function App() {
 
@@ -69,8 +71,9 @@ function App() {
               <Route path='change-password' element={<ChangePassword/>}/>
             </Route>
 
+            <Route path='reserve' element={<ReservePage/>}/>
+
             {/* NotFound */}
-            
             <Route path='/404' element={<NotFound />}/>
             <Route path='*' element={<Navigate to={'/404'} replace/>}/>
           </Route>
@@ -95,6 +98,7 @@ function App() {
             <Route path='vouchers' element={<VoucherManager />}/>
             <Route path='vouchers/create' element={<CreateVoucher />}/>
             <Route path='slides' element={<SlideManagerPage />}/>
+            <Route path='reservations' element={<ReservationManager/>}/>
           </Route>
         </Route>
 

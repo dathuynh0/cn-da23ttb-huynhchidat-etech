@@ -18,6 +18,7 @@ import supplierRoute from './routes/supplierRoute.js'
 import slideRoute from './routes/slideRoute.js'
 import adminRoute from './routes/adminRoute.js'
 import chatRoute from './routes/chatRoute.js'
+import reservationRoute from './routes/reservationRoute.js'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import { v2 as cloudinary } from 'cloudinary'
@@ -61,6 +62,7 @@ app.use('/api/comments', postCommentRoute)
 app.use('/api/favorites', favoriteRoute)
 app.use('/api/suppliers', supplierRoute)
 app.use('/api/slides', slideRoute)
+app.use('/api/reservations', reservationRoute)
 
 
 // admin routes

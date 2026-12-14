@@ -14,6 +14,7 @@ import type {
     Post, 
     Product, 
     QrOrder, 
+    Reservation, 
     RevenueLast6Month, 
     Review, 
     ShippingAddress, 
@@ -356,4 +357,21 @@ export interface ChatBotState {
     fetchMessage: () => void;
     createMessage: (userId: string, message: string) => void;
     refreshChat: () => void;
+}
+
+export interface ReservationState {
+    reservations: Reservation[];
+    total: number;
+
+    createReservation: (
+        fullName: string, 
+        phone: string, 
+        email: string, 
+        productName: string, 
+        storage: string, 
+        color: string, 
+        note: string 
+    ) => void;
+    getReservations: (page: number, status: string) => void;
+    updateReservationStatus: (reservationId: string, status: string) => void;
 }

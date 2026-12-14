@@ -22,6 +22,7 @@ const getAllPostUser = async (req, res) => {
 
         const [posts, total] = await Promise.all([
             Post.find(filter)
+            .sort({ createdAt: -1 })
             .populate('authorId', 'avatar fullName')
             .limit(limit)
             .skip(skip),
@@ -44,6 +45,7 @@ const getAllPost = async (req, res) => {
 
         const [posts, total] = await Promise.all([
             Post.find()
+            .sort({ createdAt: -1 })
             .populate('authorId', 'avatar fullName')
             .limit(limit)
             .skip(skip),
