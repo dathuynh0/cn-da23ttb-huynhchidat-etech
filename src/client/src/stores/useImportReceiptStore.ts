@@ -32,16 +32,12 @@ export const useImportReceiptStore = create<ImportReceiptState>((set, get) => ({
         }
     },
 
-    getImport: async (page) => {
+    getImport: async (page, search) => {
         try {
-            set({ importLoading: true })
-
-            const { importReceipts, total } = await importReceiptService.getImport(page)
+            const { importReceipts, total } = await importReceiptService.getImport(page, search)
             set({ importReceipts, total })
         } catch (error) {
             console.error(error)
-        } finally {
-            set({ importLoading: false })
         }
     }
 }))

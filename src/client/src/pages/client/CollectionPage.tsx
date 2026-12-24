@@ -22,41 +22,20 @@ const CollectionPage = () => {
 
     const [searchParams, setSearchParams] = useSearchParams()
     const page = Number(searchParams.get('page')) || 1
-    const minPrice = Number(searchParams.get('minPrice')) || null
-    const maxPrice = Number(searchParams.get('maxPrice')) || null
+    const queryString = searchParams.toString() 
+
     const search = searchParams.get('search')
 
     const getCategoriesUser = useCategoryStore(s => s.getCategoriesUser)
 
     useEffect(() => {
-        getProduct(slug, page, minPrice, maxPrice, search)
-    }, [slug, page, minPrice, maxPrice, search]) 
+        getProduct(slug, Object.fromEntries(new URLSearchParams(queryString)))
+    }, [slug, queryString, getProduct])
 
     useEffect(() => {
         getCategoriesUser()
         document.title = `${search ? `Kết quả của ${search}` : 'Tất cả sản phẩm'} `
     }, [])
-
-    const handleChangePage = (newPage: number) => {
-        setSearchParams(pre => {
-            pre.set('page', String(newPage))
-
-            return pre
-        })
-
-        window.scrollTo({ top: 0, 'behavior': 'smooth' })
-    }
-
-    const handleFilterChange = ({ min, max }: PriceRange) => {
-        setSearchParams((prev) => {
-            const next = new URLSearchParams(prev);
-            next.set("minPrice", String(min))
-            next.set("maxPrice", String(max))
-
-            next.delete("page"); // đổi bộ lọc thì quay về trang 1
-            return next;
-        });
-    }
 
     if (productLoading) {
         return <CategoryPageLoading/>
@@ -80,11 +59,7 @@ const CollectionPage = () => {
 
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-10 lg:gap-4">
                 <aside className="hidden lg:col-span-2 lg:block">
-                    <CategoryFilter
-                        minPrice={minPrice}
-                        maxPrice={maxPrice}
-                        onChange={handleFilterChange}
-                    />
+                    <CategoryFilter  />
                 </aside>
 
                 <div className="min-w-0 lg:col-span-8">
@@ -108,14 +83,7 @@ const CollectionPage = () => {
                     <SheetHeader>
                         <SheetTitle>Bộ lọc</SheetTitle>
                     </SheetHeader>
-                    <CategoryFilter
-                        minPrice={minPrice}
-                        maxPrice={maxPrice}
-                        onChange={(...args) => {
-                            handleFilterChange(...args)
-                            setOpenFilter(false)
-                        }}
-                    />
+                    <CategoryFilter />
                 </SheetContent>
             </Sheet>
         </section>

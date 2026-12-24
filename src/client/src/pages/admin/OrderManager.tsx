@@ -3,6 +3,7 @@ import PaginationAdmin from "@/components/admin/PaginationAdmin"
 import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useOrderStore } from "@/stores/useOrderStore"
 import type { Order } from "@/types/other"
@@ -20,13 +21,42 @@ const OrderManager = () => {
     const orders = useOrderStore(s => s.orders)
     const { total, getOrderByAdmin } = useOrderStore()
     const [searchParams, setSearchParams] = useSearchParams()
-    const page = parseInt(searchParams.get('page')) || 1
+    const page = Number(searchParams.get('page')) || 1
+    const search = searchParams.get('search') || ''
+    const status = searchParams.get('status') || 'all'
 
     const [edit, setEdit] = useState<Order | null>(null)
 
+    const [keyword, setKeyword] = useState(search)
+
     useEffect(() => {
-        getOrderByAdmin(page)
-    }, [page])
+        const timer = setTimeout(() => {
+            if (keyword === search) return
+            setSearchParams((prev) => {
+                const next = new URLSearchParams(prev)
+                if (keyword) next.set('search', keyword)
+                else next.delete('search')
+                next.set('page', '1')
+                return next
+            })
+        }, 400)
+
+        return () => clearTimeout(timer)
+    }, [keyword])
+
+    const handleStatusChange = (value: string) => {
+        setSearchParams((prev) => {
+            const next = new URLSearchParams(prev)
+            if (value === 'all') next.delete('status')
+            else next.set('status', value)
+            next.set('page', '1')
+            return next
+        })
+    }
+
+    useEffect(() => {
+        getOrderByAdmin(page, search, status)
+    }, [page, search, status])
 
     return (
         <section className="p-4 space-y-3">
@@ -46,7 +76,22 @@ const OrderManager = () => {
                 </BreadcrumbList>
             </Breadcrumb>
 
-            <h1 className="text-lg font-bold">Quản lý đơn hàng</h1>
+            <div className="flex items-center justify-between">
+                <h1 className="text-lg font-bold">Quản lý đơn hàng</h1>
+
+                <NativeSelect
+                    value={status}
+                    onChange={(e) => handleStatusChange(e.target.value)}
+                    className="sm:w-48"
+                >
+                    <NativeSelectOption value="all">Tất cả trạng thái</NativeSelectOption>
+                    <NativeSelectOption value="pending">Chờ xác nhận</NativeSelectOption>
+                    <NativeSelectOption value="confirmed">Đã xác nhận</NativeSelectOption>
+                    <NativeSelectOption value="shipping">Đang giao</NativeSelectOption>
+                    <NativeSelectOption value="delivered">Đã giao</NativeSelectOption>
+                    <NativeSelectOption value="canceled">Đã hủy</NativeSelectOption>
+                </NativeSelect>
+            </div>
             <div className="overflow-y-auto border rounded-lg">
                 <Table>
                     <TableHeader>

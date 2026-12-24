@@ -6,6 +6,7 @@ import {
 import Order from '../models/Order.js'
 import Cart from '../models/Cart.js'
 import Product from '../models/Product.js'
+import { confirmReservationDeposit } from './reservationController.js'
 
 const vnpay = new VNPay({
     tmnCode: process.env.VNP_TMN_CODE,
@@ -127,15 +128,26 @@ const vnpayReturn = async (req, res) => {
     }
 }
 
+
 const sepayWebhook = async (req, res) => {
     try {
-        if (req.headers.authorization !== `Apikey ${process.env.SEPAY_API_KEY}`) {
+        const key = process.env.SEPAY_API_KEY
+        if (!key || req.headers.authorization !== `Apikey ${key}`) {
             return res.status(401).json({ success: false })
         }
 
         const { content, transferAmount, transferType } = req.body
+        if (transferType !== 'in') return res.json({ success: true })
+
+        const depositCode = content?.toUpperCase().match(/DT[0-9A-F]{10}/)?.[0]
+        if (depositCode) {
+            await confirmReservationDeposit(req.body, depositCode)
+            return res.json({ success: true })
+        }
+
+        // ĐƠN HÀNG: cập nhật model Order
         const orderCode = content?.toUpperCase().match(/DH[0-9A-F]{8}/)?.[0]
-        if (transferType !== 'in' || !orderCode) return res.json({ success: true })
+        if (!orderCode) return res.json({ success: true })
 
         // chỉ đổi 1 lần, webhook gửi lại cũng không trừ kho 2 lần
         const order = await Order.findOneAndUpdate(

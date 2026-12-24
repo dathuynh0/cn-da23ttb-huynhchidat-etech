@@ -341,11 +341,11 @@ const Checkout = () => {
                     <div className="flex items-center gap-4">
                         <Field>
                             <FieldLabel>Họ và tên</FieldLabel>
-                            <Input {...register('address.fullName')} placeholder="Vd: Nguyễn Hoàng Nam"/>
+                            <Input {...register('address.fullName')} placeholder="Vd: Nguyễn Hoàng Nam" disabled={addressMode === 'address-default'}/>
                         </Field>
                         <Field>
                             <FieldLabel>Số điện thoại</FieldLabel>
-                            <Input {...register('address.phone')} type="tel" placeholder="Vd: 0337937146"/>
+                            <Input {...register('address.phone')} type="tel" placeholder="Vd: 0337937146" disabled={addressMode === 'address-default'}/>
                         </Field>
                     </div>
                     <div className="flex items-center gap-4">
@@ -356,7 +356,8 @@ const Checkout = () => {
                                 {...register("address.province", {
                                     onChange: () => setValue("address.ward", ""), // đổi tỉnh thì reset xã
                                 })}
-                                >
+                                disabled={addressMode === 'address-default'}
+                            >
                                 <NativeSelectOption value="">Chọn tỉnh / thành phố</NativeSelectOption>
                                 {provinces?.map((p) => (
                                     <NativeSelectOption key={p.code} value={p.name}>
@@ -371,8 +372,8 @@ const Checkout = () => {
                             <NativeSelect
                                 className="w-full"
                                 {...register("address.ward")}
-                                disabled={!provinceCode}
-                                >
+                                disabled={!provinceCode || addressMode === 'address-default'}
+                            > 
                                 <NativeSelectOption value="">
                                     {provinceCode ? "- Chọn xã / phường -" : "Vui lòng chọn tỉnh trước"}
                                 </NativeSelectOption>
@@ -386,7 +387,7 @@ const Checkout = () => {
                         </div>
                     <Field>
                         <FieldLabel>Địa chỉ cụ thể</FieldLabel>
-                        <Input {...register('address.detail')} placeholder="Vd: 123 Phạm Ngũ Lão, Phường 1"/>
+                        <Input {...register('address.detail')} placeholder="Vd: 123 Phạm Ngũ Lão, Phường 1" disabled={addressMode === 'address-default'}/>
                     </Field>
 
                     <div className="space-y-2 rounded-md border p-3">

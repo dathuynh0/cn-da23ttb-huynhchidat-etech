@@ -15,8 +15,13 @@ export const importReceiptService = {
         return response.data
     },
 
-    getImport: async (page: string) => {
-        const response = await api.get('/admin/imports', { withCredentials: true })
+    getImport: async (page: string, search: string) => {
+        const response = await api.get('/admin/imports', {
+            params: {
+                page,
+                search
+            }
+        })
 
         return response.data
     }

@@ -236,18 +236,33 @@ const getOrderStatus = async (req, res) => {
 // admin
 const getOrder = async (req, res) => {
     try {
-        const page = parseInt(req.query.page)
+        const page = Math.max(parseInt(req.query.page) || 1, 1)
         const limit = 20
         const skip = (page - 1) * limit
+
+        const search = (req.query.search || '').trim()
+        const status = (req.query.status || '').trim()
+        const filter = {}
+
+        if (search) {
+            // Escape ký tự đặc biệt của regex
+            const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            filter.code = { $regex: escaped, $options: 'i' }
+        }
+
+        if (status && status !== 'all') {
+            filter.status = status
+        }
+
         const [orders, total] = await Promise.all([
-            Order.find()
-            .limit(limit)
-            .skip(skip)
-            .sort({ createdAt: -1 }),
-            Order.countDocuments()
+            Order.find(filter)
+                .sort({ createdAt: -1 })
+                .limit(limit)
+                .skip(skip),
+            Order.countDocuments(filter)
         ])
 
-        return res.status(200).json({ orders, total: Math.ceil(total/limit) })
+        return res.status(200).json({ orders, total: Math.ceil(total / limit) })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getOrder ', error)
         return res.status(500).json({ message: 'Lỗi server' })

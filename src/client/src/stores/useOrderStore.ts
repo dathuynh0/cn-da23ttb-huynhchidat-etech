@@ -8,9 +8,9 @@ export const useOrderStore = create<OrderState>((set, get) => ({
     total: 1,
     orderLoading: false,
 
-    getOrderByAdmin: async (page) => {
+    getOrderByAdmin: async (page, search, status) => {
         try {
-            const { orders, total } = await orderService.getOrderByAdmin(page)
+            const { orders, total } = await orderService.getOrderByAdmin(page, search, status)
 
             set({ orders, total })
         } catch (error) {

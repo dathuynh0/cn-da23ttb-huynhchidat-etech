@@ -10,7 +10,7 @@ const importItemSchema = new mongoose.Schema({
         type: String, 
         required: true 
     },
-     color: {
+    color: {
         type: String,
         required: true,
         trim: true

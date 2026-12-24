@@ -51,7 +51,7 @@ const Navbar = () => {
                 <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5">
                     <p className="flex items-center gap-2 font-semibold">
                         <Phone className="h-3.5 w-3.5" />
-                        Hotline miễn phí 1800.2099
+                        Hotline miễn phí 0337937146
                     </p>
                     <div className="flex items-center gap-4">
                         <Link to="/#" className="flex items-center gap-1.5 hover:text-white">

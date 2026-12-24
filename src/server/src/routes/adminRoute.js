@@ -86,7 +86,7 @@ import {
     getAllUser
 } from '../controllers/userController.js'
 import { createSlide, deleteSlide, getSlides, updateSlide, updateStatusSlide } from '../controllers/slideController.js'
-import { getReservations, updateReservationStatus } from '../controllers/reservationController.js'
+import { confirmDeposit, getReservations, markRefunded, updateReservationStatus } from '../controllers/reservationController.js'
 
 const router = express.Router()
 
@@ -178,5 +178,7 @@ router.delete('/slides/:slideId', authorization, isAdmin, deleteSlide)
 // reservation
 router.get('/reservations', authorization, isAdmin, getReservations)
 router.patch('/reservations/:reservationId', authorization, isAdmin, updateReservationStatus)
+router.patch('/:reservationId/deposit', authorization, isAdmin, confirmDeposit)
+router.patch('/:reservationId/refund', authorization, isAdmin, markRefunded)
 
 export default router

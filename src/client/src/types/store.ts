@@ -7,6 +7,7 @@ import type {
     Category, 
     ChatMessage, 
     Comment, 
+    DepositMethod, 
     ImportReceipt, 
     Order, 
     OrderItems, 
@@ -160,14 +161,8 @@ export interface ProductState {
     total: number;
     productLoading: boolean;
 
-    getProduct: (
-        slug: string,
-        page: number,
-        minPrice: number,
-        maxPrice: number,
-        search: string
-    ) => void;
-    getAllProduct: (page: number) => void;
+    getProduct: (slug: string | undefined, params: Record<string, string>) => Promise<void>;
+    getAllProduct: (page: number, name: string) => void;
     getProductByAdmin: () => void;
     getProductById: (productId: string) => void;
     getProductBySlug: (slug: string) => Promise<ProductSlug>;
@@ -210,7 +205,7 @@ export interface ImportReceiptState {
         items: [],
         note: string
     ) => Promise<boolean>;
-    getImport: (page: string) => void;
+    getImport: (page: string, search: string) => void;
 }
 
 export interface OrderState {
@@ -218,7 +213,7 @@ export interface OrderState {
     total: number;
     orderLoading: boolean;
 
-    getOrderByAdmin: (page: number) => void;
+    getOrderByAdmin: (page: number, search: string, status: string) => void;
     updateOrderStatus: (orderId: string, status: string) => Promise<void>;
     updatePaymentStatus: (orderId: string, paymentStatus: string) => void;
     deleteOrder: (orderId: string) => void;
@@ -364,14 +359,16 @@ export interface ReservationState {
     total: number;
 
     createReservation: (
-        fullName: string, 
-        phone: string, 
-        email: string, 
-        productName: string, 
-        storage: string, 
-        color: string, 
-        note: string 
-    ) => void;
-    getReservations: (page: number, status: string) => void;
-    updateReservationStatus: (reservationId: string, status: string) => void;
+        fullName: string,
+        phone: string,
+        email: string,
+        productName: string,
+        storage: string,
+        color: string,
+        note: string
+    ) => Promise<Reservation>;
+    getReservations: (page: number, status: string, paymentStatus?: string) => Promise<void>;
+    updateReservationStatus: (reservationId: string, status: string, cancelReason?: string) => Promise<void>;
+    confirmDeposit: (reservationId: string, method: DepositMethod, transactionId?: string) => Promise<void>;
+    markRefunded: (reservationId: string) => Promise<void>;
 }

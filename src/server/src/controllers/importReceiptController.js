@@ -64,20 +64,29 @@ const createImportReceipt = async (req, res) => {
 
 const getImport = async (req, res) => {
     try {
-        const page = parseInt(req.query.page) || 1
+        const page = Math.max(parseInt(req.query.page) || 1, 1)
         const limit = 20
-        const skip = (page -1) * limit
+        const skip = (page - 1) * limit
+
+        const search = (req.query.search || '').trim()
+        const filter = {}
+
+        if (search) {
+            // Escape ký tự đặc biệt của regex
+            const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            filter.code = { $regex: escaped, $options: 'i' }
+        }
 
         const [importReceipts, total] = await Promise.all([
-            ImportReceipt.find()
-            .populate('supplierId', '_id name')
-            .sort({ createdAt: -1 })
-            .limit(limit)
-            .skip(),
-            ImportReceipt.countDocuments()
+            ImportReceipt.find(filter)
+                .populate('supplierId', '_id name')
+                .sort({ createdAt: -1 })
+                .limit(limit)
+                .skip(skip),
+            ImportReceipt.countDocuments(filter)
         ])
 
-        return res.status(200).json({ importReceipts, total: Math.ceil(total/limit) })
+        return res.status(200).json({ importReceipts, total: Math.ceil(total / limit) })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getImport: ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })

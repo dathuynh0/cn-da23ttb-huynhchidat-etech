@@ -317,7 +317,7 @@ const getTop10CustomersByOrders = async (req, res) => {
         const topCustomers = await Order.aggregate([
             { $match: { status: 'delivered' } },
             { $group: { _id: '$userId', totalOrders: { $sum: 1 }, totalSpent: { $sum: '$finalPrice' } } },
-            { $sort: { totalOrders: -1 } },
+            { $sort: { totalSpent: -1, totalOrders: -1 } },
             { $limit: 10 },
             { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'user', pipeline: [{ $project: { name: 1, email: 1, fullName: 1 } }] } },
         ])

@@ -53,11 +53,11 @@ const LowStock = ({ outOfStock, lowStock }: Props) => {
                     </p>
                 ) : (
                     <ul className='space-y-3 overflow-y-auto pr-1'>
-                        {list.map(v => {
+                        {list.map((v, index) => {
                             const isOut = v.quantity === 0
 
                             return (
-                                <li key={v.sku} className='flex items-center gap-3'>
+                                <li key={`${tab}-${v._id ?? v.sku}-${index}`} className='flex items-center gap-3'>
                                     {v.image ? (
                                         <img
                                             src={v.image.url}

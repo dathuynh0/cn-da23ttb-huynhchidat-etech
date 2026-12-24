@@ -64,7 +64,7 @@ function PaginationLink({
 
 function PaginationPrevious({
   className,
-  text = "Sau",
+  text = "Trước",
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (
@@ -82,7 +82,7 @@ function PaginationPrevious({
 
 function PaginationNext({
   className,
-  text = 'Trước',
+  text = 'Sau',
   ...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
   return (

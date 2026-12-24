@@ -341,3 +341,28 @@ export interface Reservation {
     status: "pending" | "contacted" | "confirmed" | "cancelled";
     createdAt: string;
 }
+
+export type PaymentStatus = "unpaid" | "paid" | "failed" | "refund_pending" | "refunded" | "forfeited"
+export type DepositMethod = "bank_transfer" | "cash"
+
+export interface ReservationInput {
+    fullName: string
+    phone: string
+    email: string
+    productName: string
+    storage: string
+    color: string
+    note: string
+}
+
+export interface Reservation extends ReservationInput {
+    _id: string
+    code?: string
+    depositAmount?: number
+    productPrice?: number | null
+    payment?: { status: PaymentStatus; method?: string; transactionId?: string; paidAt?: string; refundedAt?: string }
+    status: "pending" | "contacted" | "confirmed" | "completed" | "cancelled"
+    cancelReason?: string
+    expiresAt?: string
+    createdAt: string
+}

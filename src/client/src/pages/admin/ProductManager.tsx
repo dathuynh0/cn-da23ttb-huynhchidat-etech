@@ -8,7 +8,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useProductStore } from "@/stores/useProductStore"
 import { Edit, Plus, Star, Trash, Trash2 } from "lucide-react"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 
 const ProductManager = () => {
@@ -16,12 +16,31 @@ const ProductManager = () => {
     const products = useProductStore.getState().products
     const { productLoading, getAllProduct, total, deleteProduct } = useProductStore()
 
-    const [searchParams, setSetParams] = useSearchParams()
+    const [searchParams, setSearchParams] = useSearchParams()
     const page = parseInt(searchParams.get('page')) || 1
+    const search = searchParams.get('search') || ''
+
+    // Ô input có state riêng để gõ mượt
+    const [keyword, setKeyword] = useState(search)
 
     useEffect(() => {
-        getAllProduct(page)
-    }, [page])
+        const timer = setTimeout(() => {
+            if (keyword === search) return
+            setSearchParams((prev) => {
+                const next = new URLSearchParams(prev)
+                if (keyword) next.set('search', keyword)
+                else next.delete('search')
+                next.set('page', '1')
+                return next
+            })
+        }, 1000)
+
+        return () => clearTimeout(timer)
+    }, [keyword])
+
+    useEffect(() => {
+        getAllProduct(page, search)
+    }, [page, search])
 
     if (productLoading) {
         return (
@@ -53,7 +72,7 @@ const ProductManager = () => {
                 <h1 className="text-lg font-bold">Quản lý sản phẩm</h1>
 
                 <div className="flex items-center gap-2">
-                    <Input placeholder="Tìm kiếm sản phẩm..." className="min-w-xs"/>
+                    <Input placeholder="Tìm kiếm sản phẩm..." className="min-w-xs" value={keyword} onChange={(e) => setKeyword(e.target.value)}/>
                     <Button
                         variant='ghost'
                         className='bg-blue-900 text-white'

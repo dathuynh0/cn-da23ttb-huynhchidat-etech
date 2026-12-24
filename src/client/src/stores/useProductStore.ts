@@ -8,11 +8,11 @@ export const useProductStore = create<ProductState>((set, get) => ({
     total: 1,
     productLoading: false,
 
-    getAllProduct: async (page) => {
+    getAllProduct: async (page, name) => {
         try {
             set({ productLoading: true })
 
-            const { products, total } = await productService.getAllProduct(page)
+            const { products, total } = await productService.getAllProduct(page, name)
             set({ products, total })
         } catch (error) {
             console.error(error)
@@ -227,20 +227,18 @@ export const useProductStore = create<ProductState>((set, get) => ({
         }
     },
 
-    getProduct: async (slug, page, minPrice, maxPrice, search) => {
+    getProduct: async (slug, params) => {
+        set({ productLoading: true })
         try {
-            set({ productLoading: true })
-
-            const { products, totalPage } = await productService.getProduct(slug, page, minPrice, maxPrice, search)
-
-            set({ products, total: totalPage })
+            const data = await productService.getProduct(slug, params)
+            set({ products: data.products, total: data.totalPage })
         } catch (error) {
-            console.error(error)
+            console.error('Lỗi khi gọi getProduct', error)
         } finally {
             set({ productLoading: false })
         }
     },
-
+    
     countViewProduct: async (productId) => {
         await productService.countViewProduct(productId)
     }

@@ -1,5 +1,6 @@
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
+import { Link } from 'react-router-dom'
 
 type OrderStatusKey = 'pending' | 'confirmed' | 'processing' | 'delivered' | 'canceled'
 type OrderStatus = Record<OrderStatusKey, number>
@@ -30,8 +31,11 @@ const OrderStatusChart = ({ orderStatus }: Props) => {
 
     return (
         <Card className='w-full'>
-            <CardHeader>
+            <CardHeader className='flex items-center justify-between'>
                 <CardTitle className='font-bold'>Trạng thái đơn hàng</CardTitle>
+                <Link to={'/admin/orders'} className='text-muted-foreground'>
+                    Xem chi tiết
+                </Link>
             </CardHeader>
             <CardContent>
                 {total === 0 ? (

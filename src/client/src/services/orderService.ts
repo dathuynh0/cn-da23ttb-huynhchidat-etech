@@ -2,8 +2,14 @@ import api from "@/lib/axios"
 import type { OrderItems, ShippingAddress } from "@/types/other"
 
 export const orderService = {
-    getOrderByAdmin: async (page: number) => {
-        const response = await api.get(`/admin/orders?page=${page}`, { withCredentials: true })
+    getOrderByAdmin: async (page: number, search: string, status: string) => {
+        const response = await api.get(`/admin/orders`, {
+            params: {
+                page,
+                search,
+                status
+            }
+        })
 
         return response.data
     },

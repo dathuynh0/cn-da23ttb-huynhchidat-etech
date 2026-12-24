@@ -16,7 +16,6 @@ import type { ImportReceipt } from "@/types/other"
 import { Spinner } from "@/components/ui/spinner"
 import { useSearchParams } from "react-router-dom"
 import PaginationAdmin from "@/components/admin/PaginationAdmin"
-import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useReactToPrint } from 'react-to-print';
 import PrintImport from "@/components/admin/PrintImport"
@@ -32,6 +31,9 @@ const WarehouseManager = () => {
 
     const [searchParams, setSearchParams] = useSearchParams()
     const page = parseInt(searchParams.get('page')) || 1 
+    const search = searchParams.get('search')
+
+    const [code, setCode] = useState('')
 
     const [selected, setSelected] = useState<ImportReceipt | null>(null)
     const printRef = useRef<HTMLDivElement>(null);
@@ -65,8 +67,23 @@ const WarehouseManager = () => {
     }, [])
 
     useEffect(() => {
-        getImport(page)
-    }, [page])
+        const timer = setTimeout(() => {
+            if (code === search) return
+            setSearchParams((prev) => {
+                const next = new URLSearchParams(prev)
+                if (code) next.set('search', code)
+                else next.delete('search')
+                next.set('page', '1')
+                return next
+            })
+        }, 1000)
+
+        return () => clearTimeout(timer)
+    })
+
+    useEffect(() => {
+        getImport(page, search)
+    }, [page, search])
 
     const productMap = useMemo(
         () => Object.fromEntries((products || []).map((p) => [p._id, p])),
@@ -312,7 +329,7 @@ const WarehouseManager = () => {
 
             <div className="flex items-center justify-between">
                 <h2 className="font-bold">Lịch sử nhập hàng</h2>
-                <Input className="max-w-md" placeholder="Tìm theo mã"/>
+                <Input className="max-w-md" placeholder="Tìm theo mã" value={code} onChange={(e) => setCode(e.target.value)}/>
             </div>
                 <div className="overflow-x-auto rounded-md border">
                     <Table>

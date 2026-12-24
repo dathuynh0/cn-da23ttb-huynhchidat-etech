@@ -3,8 +3,13 @@ import type { Variant } from "@/types/other";
 import type { Avatar } from "@/types/user";
 
 export const productService = {
-    getAllProduct: async (page: number) => {
-        const response = await api.get(`/admin/products?page=${page}`, { withCredentials: true })
+    getAllProduct: async (page: number, name: string) => {
+        const response = await api.get(`/admin/products`, { 
+            params: {
+                page,
+                search: name
+            }    
+        })
 
         return response.data
     },
@@ -136,21 +141,9 @@ export const productService = {
         return response.data
     },
 
-    getProduct: async (
-        slug?: string,
-        page: number = 1,
-        minPrice?: number,
-        maxPrice?: number,
-        search?: string
-    ) => {
+    getProduct: async (slug?: string, params: Record<string, string> = {}) => {
         const response = await api.get('/products', {
-            params: {
-                slug: slug ?? undefined,
-                page,
-                minPrice: minPrice ?? undefined,
-                maxPrice: maxPrice ?? undefined,
-                search: search ?? undefined
-            },
+            params: { ...params, slug },
         })
 
         return response.data

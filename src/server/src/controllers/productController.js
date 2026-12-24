@@ -25,55 +25,71 @@ const toNumber = (value) => {
     return Number.isFinite(n) ? n : null
 }
 
+const toList = (value) =>
+    value ? String(value).split(',').map(v => v.trim()).filter(Boolean) : []
+
 const getProduct = async (req, res) => {
     try {
-        const { slug, search, minPrice, maxPrice } = req.query
-        const page = Number(req.query.page || 1)
+        const { slug, search } = req.query
+        const page = Math.max(Number(req.query.page) || 1, 1)
         const skip = (page - 1) * PAGE_SIZE
-        
-        let query = {
-            variants: {
-                $elemMatch: {
-                    status: 'active',
-                    'attributes.stock': { $gt: 0 }
-                }
-            }
+
+        const brandNames = toList(req.query.brand)
+        const rams = toList(req.query.ram)
+        const storages = toList(req.query.storage)
+        const min = toNumber(req.query.minPrice ?? req.query.min)
+        const max = toNumber(req.query.maxPrice ?? req.query.max)
+
+        // Mọi điều kiện về phiên bản phải nằm chung một $elemMatch
+        const variantCondition = {
+            status: 'active',
+            'attributes.stock': { $gt: 0 }
         }
+
+        if (rams.length) variantCondition.ram = { $in: rams }
+        if (storages.length) variantCondition.storage = { $in: storages }
+
+        if (min !== null || max !== null) {
+            variantCondition.price = {}
+            if (min !== null) variantCondition.price.$gte = min
+            if (max !== null) variantCondition.price.$lte = max
+        }
+
+        const query = { variants: { $elemMatch: variantCondition } }
 
         if (slug) {
             const category = await Category.findOne({ slug })
+            if (!category) {
+                return res.status(404).json({ message: 'Không tìm thấy danh mục' })
+            }
 
             const children = await Category.find({ parentId: category._id }).select('_id')
             query.categoryId = { $in: [category._id, ...children.map(c => c._id)] }
+        }
+
+        if (brandNames.length) {
+            const brands = await Brand.find({ name: { $in: brandNames } }).select('_id')
+            query.brandId = { $in: brands.map(b => b._id) }
         }
 
         if (search) {
             query.name = { $regex: escapeRegex(search.trim()), $options: 'i' }
         }
 
-        const min = toNumber(minPrice)
-        const max = toNumber(maxPrice)
-
-        if (min !== null || max !== null) {
-            const priceCondition = {}
-            if (min !== null) priceCondition.$gte = min
-            if (max !== null) priceCondition.$lte = max
-            query.variants = { $elemMatch: { price: priceCondition } }
-        }
-
         const [products, totalItems] = await Promise.all([
             Product.find(query)
-            .skip(skip)
-            .limit(PAGE_SIZE)
-            .lean(),
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(PAGE_SIZE)
+                .lean(),
             Product.countDocuments(query)
         ])
-        
-        return res.status(200).json({ 
+
+        return res.status(200).json({
             message: 'Lấy dữ liệu sản phẩm thành công',
             products,
             totalPage: Math.ceil(totalItems / PAGE_SIZE)
-         })
+        })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getProduct ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
@@ -184,19 +200,28 @@ const getProductByHomePage = async (req, res) => {
 // admin
 const getAllProduct = async (req, res) => {
     try {
-        const page = parseInt(req.query.page) || 1
+        const page = Math.max(parseInt(req.query.page) || 1, 1)
         const limit = 20
         const skip = (page - 1) * limit
 
+        const search = (req.query.search || '').trim()
+        const filter = {}
+
+        if (search) {
+            // Escape ký tự đặc biệt của regex để tránh lỗi/injection
+            const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+            filter.name = { $regex: escaped, $options: 'i' }
+        }
+
         const [products, total] = await Promise.all([
-            Product.find()
-            .sort({ createdAt: -1 })
-            .limit(limit)
-            .skip(skip),
-            Product.countDocuments()
+            Product.find(filter)
+                .sort({ createdAt: -1 })
+                .limit(limit)
+                .skip(skip),
+            Product.countDocuments(filter)
         ])
 
-        return res.status(200).json({ products, total: Math.ceil(total/limit) })
+        return res.status(200).json({ products, total: Math.ceil(total / limit) })
     } catch (error) {
         console.error('Lỗi khi gọi hàm getAllProduct ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
