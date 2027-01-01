@@ -366,3 +366,14 @@ export interface Reservation extends ReservationInput {
     expiresAt?: string
     createdAt: string
 }
+
+export type FavoriteItem = {
+    _id: string;
+    productId: string;
+    variantId: string;
+    productName: string;
+    slug: string;
+    image?: string;
+    category: unknown;
+    variant?: { _id: string; price: number; salePrice?: number; sku: string };
+};

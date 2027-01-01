@@ -41,6 +41,7 @@ import CollectionPage from './pages/client/CollectionPage'
 import SlideManagerPage from './pages/admin/SlideManagerPage'
 import ReservePage from './pages/client/ReservePage'
 import ReservationManager from './pages/admin/ReservationManager'
+import FavoritePage from './pages/client/FavoritePage'
 
 function App() {
 
@@ -69,6 +70,7 @@ function App() {
               <Route path='orders' element={<Orders/>}/>
               <Route path='orders/order-detail/:id' element={<OrderDetail/>}/>
               <Route path='change-password' element={<ChangePassword/>}/>
+              <Route path='favorites' element={<FavoritePage/>}/>
             </Route>
 
             <Route path='reserve' element={<ReservePage/>}/>

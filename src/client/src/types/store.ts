@@ -23,7 +23,8 @@ import type {
     TopCustomer, 
     UnsoldProduct, 
     Variant, 
-    Voucher
+    Voucher,
+    FavoriteItem
 } from "./other"
 import type { Supplier } from "./other"
 
@@ -372,3 +373,14 @@ export interface ReservationState {
     confirmDeposit: (reservationId: string, method: DepositMethod, transactionId?: string) => Promise<void>;
     markRefunded: (reservationId: string) => Promise<void>;
 }
+
+export type FavoriteState = {
+    favorites: FavoriteItem[];
+    loading: boolean;
+    pendingIds: string[];
+
+    fetchFavorites: () => Promise<void>;
+    toggleFavorite: (productId: string, variantId: string) => Promise<void>;
+    removeFavorite: (favoriteId: string) => Promise<void>;
+    clearFavorites: () => void; // gọi khi đăng xuất
+};

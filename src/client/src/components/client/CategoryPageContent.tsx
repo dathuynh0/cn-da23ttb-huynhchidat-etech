@@ -5,6 +5,7 @@ import { ProductCard } from "./ProductList";
 import { useProductStore } from "@/stores/useProductStore";
 import ClientPagination from "./ClientPagination";
 import { useSearchParams } from "react-router-dom";
+import Empty from "@/assets/empty.png";
 
 interface CategoryPageContentProps {
     name: string;
@@ -58,7 +59,25 @@ const CategoryPageContent = ({ name, page, products }: CategoryPageContentProps)
 
             {
                 products.length === 0 ? (
-                    <p className="text-muted-foreground">Chưa có sản phẩm nào trong danh mục này</p>
+                    <div className="col-span-full flex w-full flex-col items-center justify-center gap-3 rounded-2xl px-4 py-10 text-center sm:py-16">
+                        <img
+                            src={Empty}
+                            alt=""
+                            className="h-32 w-32 object-contain sm:h-48 sm:w-48"
+                        />
+                        <h3 className="text-base font-semibold sm:text-lg">
+                            Chưa có sản phẩm
+                        </h3>
+                        <p className="max-w-sm text-sm text-muted-foreground">
+                            Không có sản phẩm nào trong danh mục này. Bạn hãy khám phá các sản phẩm khác nhé.
+                        </p>
+                        <a
+                            href="/"
+                            className="mt-2 inline-flex h-10 items-center justify-center rounded-xl bg-blue-800 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                        >
+                            Về trang chủ
+                        </a>
+                    </div>
                 ) : (
                     <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                        {

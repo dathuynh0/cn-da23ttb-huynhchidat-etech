@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
 import { Button } from "../ui/button"
 import { useAuthStore } from "@/stores/useAuthStore"
 import { useNavigate } from "react-router-dom"
-import { ChevronDown, History, Home, LayoutDashboard, LogOut, ShoppingBag, UserIcon } from "lucide-react"
+import { ChevronDown, Heart, History, Home, LayoutDashboard, LogOut, ShoppingBag, UserIcon } from "lucide-react"
 
 const InforUser = () => {
     const user = useAuthStore(s => s.user)
@@ -61,6 +61,10 @@ const InforUser = () => {
                         <DropdownMenuItem onClick={() => navigate("/account/profile")}>
                             <UserIcon />
                             Tài khoản
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => navigate('/account/favorites')}>
+                            <Heart />
+                            Sản phẩm yêu thích
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => navigate('/account/orders')}>
                             <ShoppingBag />

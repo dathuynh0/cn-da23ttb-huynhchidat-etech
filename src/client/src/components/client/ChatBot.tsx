@@ -56,6 +56,7 @@ import { Textarea } from "../ui/textarea"
 import { useChatBotStore } from "@/stores/useChatBotStore"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useAuthStore } from "@/stores/useAuthStore"
+import BotContent from "./BotContent"
 
 function TypingIndicator() {
   return (
@@ -176,7 +177,11 @@ export function ChatBot() {
                             variant={msg.sender === 'bot' ? 'secondary' : 'outline'}
                         >
                             <BubbleContent>
-                                {msg.message}
+                                {msg.sender === "bot" ? (
+                                  <BotContent text={msg.message} />
+                                ) : (
+                                  <p className="whitespace-pre-wrap">{msg.message}</p>
+                                )}
                                 {msg.products?.map((p) => (
                                   <a
                                     key={p.sku}

@@ -2,14 +2,22 @@ import { ChatBot } from '@/components/client/ChatBot'
 import Footer from '@/components/client/Footer'
 import Navbar from '@/components/client/Navbar'
 import { Button } from '@/components/ui/button'
+import { useAuthStore } from '@/stores/useAuthStore'
+import { useFavoriteStore } from '@/stores/useFavoriteStore'
 import { cn } from 'cn'
-import { BotIcon, Houses, X } from 'lucide-react'
-import { useState } from 'react'
+import { BotIcon, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 
 const ClientLayout = () => {
   const openChatBot = JSON.parse(localStorage.getItem('openChat'))
   const [openChat, setOpenChat] = useState<boolean>(openChatBot || false)
+  const fetchFavorites = useFavoriteStore(s => s.fetchFavorites);
+  const user = useAuthStore(s => s.user);
+
+  useEffect(() => {
+      if (user) fetchFavorites();
+  }, [user, fetchFavorites]);
 
   const toggleChat = () => {
     setOpenChat((pre) => {

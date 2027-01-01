@@ -1,7 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useAuthStore } from "@/stores/useAuthStore"
 import { cn } from "cn"
-import { KeyRound, ShoppingBag, User } from "lucide-react"
+import { Heart, KeyRound, ShoppingBag, User } from "lucide-react"
 import { useEffect } from "react"
 import { Link, Outlet } from "react-router-dom"
 
@@ -15,6 +15,11 @@ const nav = [
         title: 'Đổi mật khẩu',
         icon: <KeyRound className="h-5 w-5"/>,
         url: '/account/change-password'
+    },
+    {
+        title: 'Sản phẩm yêu thích',
+        icon: <Heart className="h-5 w-5"/>,
+        url: '/account/favorites'
     },
     {
         title: 'Đơn hàng',
