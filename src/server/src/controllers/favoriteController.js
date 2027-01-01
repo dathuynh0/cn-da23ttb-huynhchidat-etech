@@ -17,17 +17,17 @@ const addFavorite = async (req, res) => {
 
         const existing = await Favorite.findOne({ productId, variantId, userId })
         if (existing) {
-            return res.status(400).json({ message: 'Bạn đã thêm sản phâm này rồi' })
+            return res.status(409).json({ message: 'Bạn đã thêm sản phẩm này rồi' })
         }
 
-        const favorite = await Favorite.create({
-            productId,
-            variantId,
-            userId
-        })
+        const favorite = await Favorite.create({ productId, variantId, userId })
 
         return res.status(201).json({ message: 'Thêm sản phẩm thành công', favorite })
     } catch (error) {
+        // Lỗi trùng unique index khi có 2 request cùng lúc
+        if (error.code === 11000) {
+            return res.status(409).json({ message: 'Bạn đã thêm sản phẩm này rồi' })
+        }
         console.error('Lỗi khi gọi hàm addFavorite: ', error.message)
         return res.status(500).json({ message: 'Lỗi server' })
     }
@@ -37,22 +37,25 @@ const getFavorite = async (req, res) => {
     try {
         const userId = req.user._id
 
-        const favorites = await Favorite.find({ userId })
-            .populate('productId')
-        
-        const format = favorites.map(f => {
-            const product = f.productId
+        const favorites = await Favorite.find({ userId }).populate('productId')
 
-            const variant = product.variants.find(v => v._id.toString() === f.variantId.toString())
+        const format = favorites
+            .filter(f => f.productId) // bỏ qua sản phẩm đã bị xóa
+            .map(f => {
+                const product = f.productId
+                const variant = product.variants.find(v => v._id.toString() === f.variantId.toString())
 
-            return {
-                _id: f._id,
-                productName: product.name,
-                image: product.image.url,
-                category: product.category,
-                variant
-            }
-        })
+                return {
+                    _id: f._id,
+                    productId: product._id,
+                    variantId: f.variantId,
+                    productName: product.name,
+                    slug: product.slug,
+                    image: product.image?.url,
+                    category: product.category,
+                    variant
+                }
+            })
 
         return res.status(200).json({ favorites: format })
     } catch (error) {
@@ -65,10 +68,10 @@ const deleteFavorite = async (req, res) => {
     try {
         const { favoriteId } = req.params
 
-        const deleteFavorite = await Favorite.findOneAndDelete({ _id: favoriteId, userId: req.user._id })
+        const deleted = await Favorite.findOneAndDelete({ _id: favoriteId, userId: req.user._id })
 
-        if (!deleteFavorite) {
-            return res.status(404).json({ message: 'Xóa sản phẩm yêu thích thất bại' })
+        if (!deleted) {
+            return res.status(404).json({ message: 'Không tìm thấy sản phẩm yêu thích' })
         }
 
         return res.status(200).json({ message: 'Xóa sản phẩm yêu thích thành công' })
