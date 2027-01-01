@@ -23,8 +23,8 @@
 ### 1. Clone dự án
 
 ```bash
-git clone <https://github.com/dathuynh0/cn-da23ttb-huynhchidat-etech>
-cd <cn>
+git clone https://github.com/dathuynh0/cn-da23ttb-huynhchidat-etech
+cd cn
 ```
 
 ### 2. Chạy Backend (cổng 8080)
