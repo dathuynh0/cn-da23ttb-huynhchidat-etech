@@ -1,9 +1,5 @@
 import mongoose from 'mongoose'
 
-// products: id, name, slug, description, specifications[schema], image, imageList[], variants[schema], 
-// categoryId, brandId, supplierId, countView, soldCount, ratingAvg, ratingCount, hot, status, 
-// createdAt, updatedAt
-
 const imageSchema = new mongoose.Schema({
     url: {
         type: String

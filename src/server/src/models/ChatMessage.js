@@ -36,8 +36,10 @@ const chatMessageSchema = new mongoose.Schema({
     }
 },
 {
-    timeseries: true
+    timestamps: true
 })
+
+chatMessageSchema.index({ sessionId: 1, createdAt: -1 })
 
 const ChatMessage = mongoose.model('ChatMessage', chatMessageSchema)
 
